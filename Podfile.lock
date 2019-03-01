@@ -1,0 +1,41 @@
+PODS:
+  - GoogleWebRTC (1.1.24717)
+  - RxAtomic (4.4.1)
+  - RxCocoa (4.4.1):
+    - RxSwift (~> 4.0)
+  - RxStarscream (0.9):
+    - RxCocoa (~> 4.0)
+    - RxSwift (~> 4.0)
+    - Starscream (~> 3.0)
+  - RxSwift (4.4.1):
+    - RxAtomic (~> 4.4)
+  - Starscream (3.0.5)
+
+DEPENDENCIES:
+  - GoogleWebRTC (= 1.1.24717)
+  - RxAtomic (~> 4.4.1)
+  - RxCocoa (~> 4.4.1)
+  - RxStarscream (~> 0.9)
+  - RxSwift (~> 4.4.1)
+  - Starscream (<= 3.0.5)
+
+SPEC REPOS:
+  https://github.com/cocoapods/specs.git:
+    - GoogleWebRTC
+    - RxAtomic
+    - RxCocoa
+    - RxStarscream
+    - RxSwift
+    - Starscream
+
+SPEC CHECKSUMS:
+  GoogleWebRTC: 80c5e7207527fa31b29e8ab813d68f761675ab62
+  RxAtomic: f8d6adc1ccb87a767811269e4875887bc74dbf19
+  RxCocoa: 2f35a76bf8887872e28a1914112395b11b8e0e64
+  RxStarscream: 8f3a9d2e6e03dbc136f29b1db9874fc3478c991b
+  RxSwift: 92fcf68dfef21f3e2ab1965363d9e7b3d787597e
+  Starscream: faf918b2f2eff7d5dd21180646bf015a669673bd
+
+PODFILE CHECKSUM: 83052c6c88f2c317c94aabebf54c4f35f381de34
+
+COCOAPODS: 1.5.3
