@@ -13,7 +13,7 @@ The library includes everything you need to embed video and voice communication 
   s.license      = "All rights reserved."
   s.author             = { "Alexander Zaytsev" => "alexander.zaytev@mind.com" }
   s.platform     = :ios, "9.0"
-  s.source       = { :git => "https://bitbucket.org/alexander_zaytsev/ios.git" }
+  s.source       = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git" }
   s.swift_version = '4.2'
   s.source_files  = "MindAPI/**/*.{h,m,swift}"
   s.exclude_files = "Classes/Exclude"
