@@ -4,7 +4,8 @@ import WebRTC
 import Foundation
 
 class WebRtcPublication: NSObject, StateChangeCallback {
-
+    private static let TAG: String = "mind.WebRtcPublication";
+    
     private let url: String;
     private let token: String;
     public var connection: Connection!;
@@ -20,11 +21,12 @@ class WebRtcPublication: NSObject, StateChangeCallback {
     }
 
     func open(mode: StreamingMode, videoDevice: AVCaptureDevice) -> Observable<Bool> {
+        Logger.log(WebRtcPublication.TAG, "Open publication to `" + self.url + "`");
         self.mode = mode
         self.videoDevice = videoDevice
         return Observable<Bool>.create({ observer in
 
-            print("set resultObserver")
+            Logger.log(WebRtcPublication.TAG, "set resultObserver")
             self.resultObserver = observer;
             self.openInternal(initialRecoverDelay: 0, token: self.token, mode: mode, videoDevice: videoDevice).subscribe(
                     onNext: { result in
@@ -35,7 +37,7 @@ class WebRtcPublication: NSObject, StateChangeCallback {
     }
 
     func openInternal(initialRecoverDelay: Int, token: String, mode: StreamingMode, videoDevice: AVCaptureDevice) -> Observable<Bool> {
-
+        Logger.log(WebRtcPublication.TAG, "Open publication internal to `" + self.url + "`");
         return Observable<Bool>.create({ observer in
             var recoverDelay = initialRecoverDelay;
             if (self.connection == nil) {
@@ -54,15 +56,15 @@ class WebRtcPublication: NSObject, StateChangeCallback {
     func stateChanged(state: State, error: ErrorCode) {
         switch (state) {
         case State.IDLE:
-            print("State: IDLE")
+            Logger.log(WebRtcPublication.TAG, "State: IDLE")
         case State.CONNECTING:
-            print("State: CONNECTING")
+            Logger.log(WebRtcPublication.TAG, "State: CONNECTING")
         case State.RUNNING:
             self.resultObserver.onNext(true);
             self.recoverDelay = 0;
         case State.CONNECTING_FAILED, State.RUNNING_FAILED:
             self.recoverDelay = min(self.recoverDelay + 1, 10);
-            print("WebRTC publication to `" + self.url + "` failed, but it will be recovered in " + self.recoverDelay.description + " seconds")
+            Logger.log(WebRtcPublication.TAG, "WebRTC publication to `" + self.url + "` failed, but it will be recovered in " + self.recoverDelay.description + " seconds")
             self.close();
             self.openInternal(initialRecoverDelay: self.recoverDelay, token: token, mode: self.mode, videoDevice: self.videoDevice).delaySubscription(Double(recoverDelay), scheduler: MainScheduler.instance).subscribe(
                     onNext: { result in
@@ -77,4 +79,5 @@ class WebRtcPublication: NSObject, StateChangeCallback {
             connection.stop();
         }
     }
+
 }
