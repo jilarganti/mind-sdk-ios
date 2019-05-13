@@ -18,17 +18,11 @@ The library includes everything you need to embed video and voice communication 
   s.source_files  = "MindAPI/**/*.{h,m,swift}"
   s.exclude_files = "Classes/Exclude"
 
-  # s.framework  = "SomeFramework"
-  # s.frameworks = "SomeFramework", "AnotherFramework"
-
-  # s.library   = "iconv"
-  # s.libraries = "iconv", "xml2"
-
   s.dependency 'RxSwift', '~> 4.4.1'
-  s.dependency 'Starscream', '<= 3.0.5'
+  s.dependency 'Starscream', '= 3.0.6'
   s.dependency 'RxCocoa', '~> 4.4.1'
   s.dependency 'RxStarscream', '~> 0.9'
   s.dependency 'GoogleWebRTC', '=1.1.24717'
-  s.dependency 'RxAtomic'
+  s.dependency 'RxAtomic', '~> 4.4.1'
 
 end

@@ -7,7 +7,7 @@ target 'MindAPI' do
   use_frameworks!
 
   pod 'RxSwift', '~> 4.4.1'
-  pod 'Starscream', '<= 3.0.5'
+  pod 'Starscream', '= 3.0.6'
   pod 'RxCocoa', '~> 4.4.1'
   pod 'RxStarscream', '~> 0.9'
   pod 'GoogleWebRTC', '=1.1.24717'
