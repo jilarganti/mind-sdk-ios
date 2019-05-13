@@ -7,10 +7,44 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		99A57AFA57AB168F32A1A6FB /* Pods_MindAPI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6384657AA9F8B6C8D7A15DA6 /* Pods_MindAPI.framework */; };
+		9C8C4891226FCFCF00148C72 /* ConferenceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4882226FCFCE00148C72 /* ConferenceListener.swift */; };
+		9C8C4892226FCFCF00148C72 /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4883226FCFCE00148C72 /* Message.swift */; };
+		9C8C4893226FCFCF00148C72 /* WebRtcSubscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4884226FCFCE00148C72 /* WebRtcSubscription.swift */; };
+		9C8C4894226FCFCF00148C72 /* MindError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4885226FCFCE00148C72 /* MindError.swift */; };
+		9C8C4895226FCFCF00148C72 /* ParticipantRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4886226FCFCE00148C72 /* ParticipantRole.swift */; };
+		9C8C4896226FCFCF00148C72 /* HttpHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4887226FCFCE00148C72 /* HttpHelper.swift */; };
+		9C8C4897226FCFCF00148C72 /* MindAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4888226FCFCE00148C72 /* MindAPI.swift */; };
+		9C8C4898226FCFCF00148C72 /* Participant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4889226FCFCE00148C72 /* Participant.swift */; };
+		9C8C4899226FCFCF00148C72 /* Conference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488A226FCFCE00148C72 /* Conference.swift */; };
+		9C8C489A226FCFCF00148C72 /* ConferenceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488B226FCFCE00148C72 /* ConferenceLayout.swift */; };
+		9C8C489B226FCFCF00148C72 /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488C226FCFCE00148C72 /* Recording.swift */; };
+		9C8C489C226FCFCF00148C72 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488D226FCFCE00148C72 /* Connection.swift */; };
+		9C8C489D226FCFCF00148C72 /* ConferenceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488E226FCFCE00148C72 /* ConferenceProfile.swift */; };
+		9C8C489E226FCFCF00148C72 /* WebRtcPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C488F226FCFCE00148C72 /* WebRtcPublication.swift */; };
+		9C8C489F226FCFCF00148C72 /* StreamingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8C4890226FCFCF00148C72 /* StreamingMode.swift */; };
 		9CCB56F22228B62A0097BE1C /* MindAPI.h in Headers */ = {isa = PBXBuildFile; fileRef = 9CCB56F02228B62A0097BE1C /* MindAPI.h */; settings = {ATTRIBUTES = (Public, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		58007FD0A0A55E61BFC6F052 /* Pods-MindAPI.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MindAPI.release.xcconfig"; path = "Pods/Target Support Files/Pods-MindAPI/Pods-MindAPI.release.xcconfig"; sourceTree = "<group>"; };
+		604BD13AC88EC1724CE2AB0C /* Pods-MindAPI.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MindAPI.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MindAPI/Pods-MindAPI.debug.xcconfig"; sourceTree = "<group>"; };
+		6384657AA9F8B6C8D7A15DA6 /* Pods_MindAPI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_MindAPI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9C8C4882226FCFCE00148C72 /* ConferenceListener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceListener.swift; sourceTree = "<group>"; };
+		9C8C4883226FCFCE00148C72 /* Message.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
+		9C8C4884226FCFCE00148C72 /* WebRtcSubscription.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcSubscription.swift; sourceTree = "<group>"; };
+		9C8C4885226FCFCE00148C72 /* MindError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindError.swift; sourceTree = "<group>"; };
+		9C8C4886226FCFCE00148C72 /* ParticipantRole.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParticipantRole.swift; sourceTree = "<group>"; };
+		9C8C4887226FCFCE00148C72 /* HttpHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HttpHelper.swift; sourceTree = "<group>"; };
+		9C8C4888226FCFCE00148C72 /* MindAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindAPI.swift; sourceTree = "<group>"; };
+		9C8C4889226FCFCE00148C72 /* Participant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Participant.swift; sourceTree = "<group>"; };
+		9C8C488A226FCFCE00148C72 /* Conference.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Conference.swift; sourceTree = "<group>"; };
+		9C8C488B226FCFCE00148C72 /* ConferenceLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceLayout.swift; sourceTree = "<group>"; };
+		9C8C488C226FCFCE00148C72 /* Recording.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
+		9C8C488D226FCFCE00148C72 /* Connection.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		9C8C488E226FCFCE00148C72 /* ConferenceProfile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceProfile.swift; sourceTree = "<group>"; };
+		9C8C488F226FCFCE00148C72 /* WebRtcPublication.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcPublication.swift; sourceTree = "<group>"; };
+		9C8C4890226FCFCF00148C72 /* StreamingMode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StreamingMode.swift; sourceTree = "<group>"; };
 		9CCB56ED2228B62A0097BE1C /* MindAPI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MindAPI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		9CCB56F02228B62A0097BE1C /* MindAPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MindAPI.h; sourceTree = "<group>"; };
 		9CCB56F12228B62A0097BE1C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -21,17 +55,37 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				99A57AFA57AB168F32A1A6FB /* Pods_MindAPI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		4EE4A493A4393F08D6484293 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				604BD13AC88EC1724CE2AB0C /* Pods-MindAPI.debug.xcconfig */,
+				58007FD0A0A55E61BFC6F052 /* Pods-MindAPI.release.xcconfig */,
+			);
+			name = Pods;
+			sourceTree = "<group>";
+		};
+		710A23EC3749C70AC0AF44CC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6384657AA9F8B6C8D7A15DA6 /* Pods_MindAPI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		9CCB56E32228B62A0097BE1C = {
 			isa = PBXGroup;
 			children = (
 				9CCB56EF2228B62A0097BE1C /* MindAPI */,
 				9CCB56EE2228B62A0097BE1C /* Products */,
+				4EE4A493A4393F08D6484293 /* Pods */,
+				710A23EC3749C70AC0AF44CC /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -46,6 +100,21 @@
 		9CCB56EF2228B62A0097BE1C /* MindAPI */ = {
 			isa = PBXGroup;
 			children = (
+				9C8C488A226FCFCE00148C72 /* Conference.swift */,
+				9C8C488B226FCFCE00148C72 /* ConferenceLayout.swift */,
+				9C8C4882226FCFCE00148C72 /* ConferenceListener.swift */,
+				9C8C488E226FCFCE00148C72 /* ConferenceProfile.swift */,
+				9C8C488D226FCFCE00148C72 /* Connection.swift */,
+				9C8C4887226FCFCE00148C72 /* HttpHelper.swift */,
+				9C8C4883226FCFCE00148C72 /* Message.swift */,
+				9C8C4888226FCFCE00148C72 /* MindAPI.swift */,
+				9C8C4885226FCFCE00148C72 /* MindError.swift */,
+				9C8C4889226FCFCE00148C72 /* Participant.swift */,
+				9C8C4886226FCFCE00148C72 /* ParticipantRole.swift */,
+				9C8C488C226FCFCE00148C72 /* Recording.swift */,
+				9C8C4890226FCFCF00148C72 /* StreamingMode.swift */,
+				9C8C488F226FCFCE00148C72 /* WebRtcPublication.swift */,
+				9C8C4884226FCFCE00148C72 /* WebRtcSubscription.swift */,
 				9CCB56F02228B62A0097BE1C /* MindAPI.h */,
 				9CCB56F12228B62A0097BE1C /* Info.plist */,
 			);
@@ -70,6 +139,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9CCB56F52228B62A0097BE1C /* Build configuration list for PBXNativeTarget "MindAPI" */;
 			buildPhases = (
+				E0866104F5EDAABE30B8189B /* [CP] Check Pods Manifest.lock */,
 				9CCB56E82228B62A0097BE1C /* Headers */,
 				9CCB56E92228B62A0097BE1C /* Sources */,
 				9CCB56EA2228B62A0097BE1C /* Frameworks */,
@@ -94,6 +164,7 @@
 				TargetAttributes = {
 					9CCB56EC2228B62A0097BE1C = {
 						CreatedOnToolsVersion = 10.1;
+						LastSwiftMigration = 1010;
 					};
 				};
 			};
@@ -124,11 +195,51 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		E0866104F5EDAABE30B8189B /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-MindAPI-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		9CCB56E92228B62A0097BE1C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9C8C489B226FCFCF00148C72 /* Recording.swift in Sources */,
+				9C8C4899226FCFCF00148C72 /* Conference.swift in Sources */,
+				9C8C4894226FCFCF00148C72 /* MindError.swift in Sources */,
+				9C8C4891226FCFCF00148C72 /* ConferenceListener.swift in Sources */,
+				9C8C4893226FCFCF00148C72 /* WebRtcSubscription.swift in Sources */,
+				9C8C489F226FCFCF00148C72 /* StreamingMode.swift in Sources */,
+				9C8C4898226FCFCF00148C72 /* Participant.swift in Sources */,
+				9C8C489A226FCFCF00148C72 /* ConferenceLayout.swift in Sources */,
+				9C8C489C226FCFCF00148C72 /* Connection.swift in Sources */,
+				9C8C4895226FCFCF00148C72 /* ParticipantRole.swift in Sources */,
+				9C8C4897226FCFCF00148C72 /* MindAPI.swift in Sources */,
+				9C8C4892226FCFCF00148C72 /* Message.swift in Sources */,
+				9C8C489E226FCFCF00148C72 /* WebRtcPublication.swift in Sources */,
+				9C8C4896226FCFCF00148C72 /* HttpHelper.swift in Sources */,
+				9C8C489D226FCFCF00148C72 /* ConferenceProfile.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,7 +370,9 @@
 		};
 		9CCB56F62228B62A0097BE1C /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 604BD13AC88EC1724CE2AB0C /* Pods-MindAPI.debug.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
@@ -277,6 +390,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.mind.MindAPI;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 4.2;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -284,7 +398,9 @@
 		};
 		9CCB56F72228B62A0097BE1C /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 58007FD0A0A55E61BFC6F052 /* Pods-MindAPI.release.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
