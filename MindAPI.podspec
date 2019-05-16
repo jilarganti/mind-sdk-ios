@@ -2,7 +2,7 @@
 Pod::Spec.new do |s|
 
   s.name         = "MindAPI"
-  s.version      = "0.0.3"
+  s.version      = "0.0.4"
   s.summary      = "Mind iOS SDK is a library that provides high level object-oriented API which greatly simplifies the use of Mind API from iOS code"
 
   s.description  = <<-DESC

@@ -45,11 +45,30 @@ class WebRtcPublication: NSObject, StateChangeCallback {
             } else {
                 self.connection.stop();
             }
-            self.connection.enableAudioVideo(mode);
-            self.connection.setVideoCapture(videoDevice: videoDevice);
-//            self.connection.setLayout(layout);
-            self.connection.start(serverUrl: self.url, token: token, pattern: PubSubPattern.PUBLISH);
+
+            if (mode.audio || mode.video) {
+                self.connection.enableAudioVideo(mode);
+                self.connection.setVideoCapture(videoDevice: videoDevice);
+                self.connection.start(serverUrl: self.url, token: token, pattern: PubSubPattern.PUBLISH);
+            }
+            else {
+                self.sendUnpublish();
+                observer.onNext(true);
+            }
+
             return Disposables.create()
+        })
+    }
+
+    func sendUnpublish() {
+        Logger.log(WebRtcPublication.TAG, "Send unpublish");
+
+        HttpHelper.doPost(url: self.url + "/unpublish", token: self.token, requestBody: [String: Any]()).subscribe(onNext: {
+            dictionary in
+            //all is ok, nothing to do
+        }, onError: {
+            error in
+            Logger.log(WebRtcPublication.TAG, "Unpublish error: " + error.localizedDescription)
         })
     }
 
