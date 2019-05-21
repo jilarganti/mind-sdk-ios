@@ -40,7 +40,7 @@ class WebRtcSubscription: NSObject, StateChangeCallback {
             self.connection = Connection(self)
             self.connection.enableAudioVideo(mode);
             self.connection.setLayout(layout);
-            self.connection.start(serverUrl: self.url, token: token, pattern: PubSubPattern.SUBSCRIBE);
+            self.connection.start(serverUrl: self.url + "/subscribe", token: token, pattern: PubSubPattern.SUBSCRIBE);
             return Disposables.create()
         })
     }

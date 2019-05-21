@@ -49,7 +49,7 @@ class WebRtcPublication: NSObject, StateChangeCallback {
             if (mode.audio || mode.video) {
                 self.connection.enableAudioVideo(mode);
                 self.connection.setVideoCapture(videoDevice: videoDevice);
-                self.connection.start(serverUrl: self.url, token: token, pattern: PubSubPattern.PUBLISH);
+                self.connection.start(serverUrl: self.url + "/publish", token: token, pattern: PubSubPattern.PUBLISH);
             }
             else {
                 self.sendUnpublish();
