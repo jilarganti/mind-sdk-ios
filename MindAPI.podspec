@@ -1,28 +1,21 @@
+Pod::Spec.new do |spec|
 
-Pod::Spec.new do |s|
+  spec.name             = "MindAPI"
+  spec.version          = "1.0.0-SNAPSHOT"
+  spec.license          = { :type => "BSD 3-Clause", :file => "LICENSE" }
+  spec.summary          = "Mind iOS SDK"
+  spec.homepage         = "https://gitlab.com/mindlabs/api/sdk/ios"
+  spec.author           = "Mind Labs"
+  spec.platform         = :ios, "10.0"
+  spec.source           = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git", :tag => spec.version }
+  spec.source_files     = "MindAPI/**/*.{swift}"
+  spec.swift_version    = "5.0"
 
-  s.name         = "MindAPI"
-  s.version      = "0.0.4"
-  s.summary      = "Mind iOS SDK is a library that provides high level object-oriented API which greatly simplifies the use of Mind API from iOS code"
-
-  s.description  = <<-DESC
-The library includes everything you need to embed video and voice communication into an existing ios-application or create a new one from scratch
-                   DESC
-
-  s.homepage     = "http://api.mind.com/"
-  s.license      = "All rights reserved."
-  s.author             = { "Alexander Zaytsev" => "alexander.zaytev@mind.com" }
-  s.platform     = :ios, "9.0"
-  s.source       = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git" }
-  s.swift_version = '4.2'
-  s.source_files  = "MindAPI/**/*.{h,m,swift}"
-  s.exclude_files = "Classes/Exclude"
-
-  s.dependency 'RxSwift', '~> 4.4.1'
-  s.dependency 'Starscream', '= 3.0.6'
-  s.dependency 'RxCocoa', '~> 4.4.1'
-  s.dependency 'RxStarscream', '~> 0.9'
-  s.dependency 'GoogleWebRTC', '=1.1.24717'
-  s.dependency 'RxAtomic', '~> 4.4.1'
+  spec.dependency "RxSwift", "~> 4.4.1"
+  spec.dependency "Starscream", "= 3.0.6"
+  spec.dependency "RxCocoa", "~> 4.4.1"
+  spec.dependency "RxStarscream", "~> 0.9"
+  spec.dependency "GoogleWebRTC", "= 1.1.24717"
+  spec.dependency "RxAtomic", "~> 4.4.1"
 
 end
