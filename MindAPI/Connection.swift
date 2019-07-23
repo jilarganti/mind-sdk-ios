@@ -92,7 +92,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func enableAudioVideo(_ mode: StreamingMode) {
-        Logger.log(Connection.TAG, "enableAudioVideo: " + mode.audio.description + ", " + mode.video.description);
+        print("enableAudioVideo: " + mode.audio.description + ", " + mode.video.description);
         let wasChanges = (self.audioEnabled != mode.audio || self.videoEnabled != mode.video);
         self.audioEnabled = mode.audio;
         self.videoEnabled = mode.video;
@@ -111,9 +111,9 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func start(serverUrl: String, token: String, pattern: PubSubPattern) -> Bool {
-        Logger.log(Connection.TAG, "Connection start: " + serverUrl + ", " + pattern.rawValue);
+        print("Connection start: " + serverUrl + ", " + pattern.rawValue);
         if (pattern == PubSubPattern.UNDEFINED) {
-            Logger.log(Connection.TAG, "Start: returns false, puttern argument is UNDEFINED")
+            print("Start: returns false, puttern argument is UNDEFINED")
             return false
         }
         self.serverUrl = serverUrl;
@@ -126,14 +126,14 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
         }
         startInternal();
 
-        Logger.log(Connection.TAG, "API start: returns true")
+        print("API start: returns true")
         return true;
     }
 
     func startInternal() {
         self.callStateChangeCallback(state: State.CONNECTING, error: ErrorCode.NONE);
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "startInternal: connection is stopped");
+            print("startInternal: connection is stopped");
             return;
         }
         do {
@@ -155,7 +155,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 //                throw Error("Create Peerconnection Media Stream failed.");
 //            }
         } catch let error {
-            Logger.log(Connection.TAG, "startInternal: " + error.localizedDescription);
+            print("startInternal: " + error.localizedDescription);
 //            callStateChangeCallback(State.CONNECTING_FAILED, Error.CREATE_PEERCONNECTION);
 //            isStopped = true;
 //            stopInternal();
@@ -194,13 +194,13 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 //                    self.localAudioSender.track = self.localAudioTrack
 
                 } catch MindError.runtimeError(let errorMessage) {
-                    Logger.log(Connection.TAG, "startInternal: " + errorMessage);
+                    print("startInternal: " + errorMessage);
                     self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.INIT_AUDIO_TRACK);
                     isStopped = true;
                     stopInternal();
                     return;
                 } catch {
-                    Logger.log(Connection.TAG, "startInternal: unknown error");
+                    print("startInternal: unknown error");
                     self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.INIT_AUDIO_TRACK);
                     isStopped = true;
                     stopInternal();
@@ -211,7 +211,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
             if (videoEnabled) {
                 do {
                     if (videoDevice == nil) {
-                        Logger.log(Connection.TAG, "startInternal: video is enabled but video device are not set, video will be disabled");
+                        print("startInternal: video is enabled but video device are not set, video will be disabled");
                     } else {
 
                         let videoSource: RTCVideoSource = self.factory.videoSource()
@@ -249,10 +249,10 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
                             return $0.maxFrameRate < $1.maxFrameRate
                         }.last!
 
-                        Logger.log(Connection.TAG, "Selected video format: " + selectedFormat!.description)
+                        print("Selected video format: " + selectedFormat!.description)
 
                         self.videoCapturer!.startCapture(with: videoDevice!, format: selectedFormat!, fps: Int(fps.maxFrameRate), completionHandler: { error in
-                            Logger.log(Connection.TAG, "Capturing started");
+                            print("Capturing started");
                         })
 
                         if (self.localVideoTrack == nil) {
@@ -278,20 +278,20 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 //                        }
                     }
                 } catch MindError.runtimeError(let errorMessage) {
-                    Logger.log(Connection.TAG, "startInternal: " + errorMessage);
+                    print("startInternal: " + errorMessage);
                     callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.INIT_VIDEO_TRACK);
                     isStopped = true;
                     stopInternal();
                     return;
                 } catch {
-                    Logger.log(Connection.TAG, "startInternal: Failed");
+                    print("startInternal: Failed");
                     callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.INIT_VIDEO_TRACK);
                     isStopped = true;
                     stopInternal();
                     return;
                 }
             }
-            Logger.log(Connection.TAG, "PeerConnection senders: " + peerConnection.senders.count.description)
+            print("PeerConnection senders: " + peerConnection.senders.count.description)
         }
 
         do {
@@ -310,7 +310,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
                 }
             }
         } catch let error {
-            Logger.log(Connection.TAG, "startInternal: " + error.localizedDescription);
+            print("startInternal: " + error.localizedDescription);
             self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.CREATE_PEERCONNECTION);
             self.isStopped = true;
             self.stopInternal();
@@ -320,13 +320,13 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
     func onCreateSdp(_ sdp: RTCSessionDescription) {
 //        print("onCreateSdp: " + sdp.sdp);
-        Logger.log(Connection.TAG, "onCreateSdp");
+        print("onCreateSdp");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "onCreateSdp: connection is stopped");
+            print("onCreateSdp: connection is stopped");
             return;
         }
         if (self.peerConnection == nil) {
-            Logger.log(Connection.TAG, "onCreateSuccessInternal: peerConnection is equal to null");
+            print("onCreateSuccessInternal: peerConnection is equal to null");
             return;
         }
         do {
@@ -342,20 +342,20 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
             }
             self.localSdp = RTCSessionDescription(type: sdp.type, sdp: sdpDescription);
 //            print("onCreateSuccessInternal: set local sp type" + String(sdp.type.rawValue) + "\n" + sdp.description);
-            Logger.log(Connection.TAG, "onCreateSuccessInternal: set local sp type" + String(sdp.type.rawValue));
+            print("onCreateSuccessInternal: set local sp type" + String(sdp.type.rawValue));
             self.peerConnection.setLocalDescription(self.localSdp, completionHandler: {
                 error in
                 if (error != nil) {
-                    Logger.log(Connection.TAG, "SET SDP SUCCESS")
+                    print("SET SDP SUCCESS")
                 }
             })
         } catch RuntimeError.main(let message) {
-            Logger.log(Connection.TAG, "onCreateSdpError: " + message);
+            print("onCreateSdpError: " + message);
             self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.CREATE_PEERCONNECTION);
             self.isStopped = true;
             self.stopInternal();
         } catch {
-            Logger.log(Connection.TAG, "onCreateSdpError");
+            print("onCreateSdpError");
             self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.CREATE_PEERCONNECTION);
             self.isStopped = true;
             self.stopInternal();
@@ -363,7 +363,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func onCreateSdpFailed(_ error: Error) {
-        Logger.log(Connection.TAG, "onCreateSdpFailed");
+        print("onCreateSdpFailed");
         if (!self.isStopped && self.peerConnection != nil) {
             self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.NETWORK_ISNT_AVAILABLE);
             self.isStopped = true;
@@ -373,38 +373,38 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
 
     func onSetSdp() {
-        Logger.log(Connection.TAG, "onSetSdp");
+        print("onSetSdp");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "onSetSdp: connection is stopped");
+            print("onSetSdp: connection is stopped");
             return;
         }
         if (self.peerConnection == nil) {
-            Logger.log(Connection.TAG, "onSetSdp: peerConnection is equal to null");
+            print("onSetSdp: peerConnection is equal to null");
             return;
         }
         if (self.peerConnection.remoteDescription == nil) {
             if (self.localSdpFlag) {
-                Logger.log(Connection.TAG, "onSetSdp: repeated call for local SDP, ignore");
+                print("onSetSdp: repeated call for local SDP, ignore");
             } else {
                 self.localSdpFlag = true;
-                Logger.log(Connection.TAG, "onSetSdp: local SDP set succesfully");
+                print("onSetSdp: local SDP set succesfully");
             }
         } else {
             if (self.remoteSdpFlag) {
-                Logger.log(Connection.TAG, "onSetSuccessInternal: repeated call for remote SDP, ignore");
+                print("onSetSuccessInternal: repeated call for remote SDP, ignore");
             } else {
                 self.remoteSdpFlag = true;
-                Logger.log(Connection.TAG, "onSetSuccessInternal: remote SDP set succesfully");
+                print("onSetSuccessInternal: remote SDP set succesfully");
                 self.addRemoteIceCandidatesInternal();
             }
         }
     }
 
     func prepareAndSendSdpOffer() {
-        Logger.log(Connection.TAG, "prepareAndSendSdpOffer");
+        print("prepareAndSendSdpOffer");
         var candidates = getLocalCandidates();
         if (candidates.count == 0) {
-            Logger.log(Connection.TAG, "No local Ice candidates have been discovered!");
+            print("No local Ice candidates have been discovered!");
             return;
         }
 
@@ -431,18 +431,18 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
             self.handleRemoteSdp(remoteSdpResponse: dictionary);
         }, onError: {
             error in
-            Logger.log(Connection.TAG, error.localizedDescription)
+            print(error.localizedDescription)
             self.callStateChangeCallback(state: State.RUNNING_FAILED, error: ErrorCode.NONE);
         })
     }
 
     func handleRemoteSdp(remoteSdpResponse: [String: Any]) {
         if (self.remoteSdpFlag) {
-            Logger.log(Connection.TAG, "Double SDP field in serverUrl answer");
+            print("Double SDP field in serverUrl answer");
         }
         let remoteSdp = RTCSessionDescription(type: RTCSdpType.answer, sdp: remoteSdpResponse["sdp"] as! String);
 //        print("handleRemoteSdp: receives remote " + remoteSdp.description);
-        Logger.log(Connection.TAG, "handleRemoteSdp");
+        print("handleRemoteSdp");
         if (!self.setRemoteSdp(sdp: remoteSdp)) {
             print("handleRemoteSdp: connection is stopped, don't wait remote candidates from serverUrl");
             return;
@@ -453,51 +453,51 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
         for candidate in candidates {
             var rtcIceCandidate: RTCIceCandidate = RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: candidate["sdpMid"] as! String)
 //            print("onIceGatheringChangeToCompleteInternal: receives remote candidate " + rtcIceCandidate.description);
-            Logger.log(Connection.TAG, "onIceGatheringChangeToCompleteInternal: receives remote candidate");
+            print("onIceGatheringChangeToCompleteInternal: receives remote candidate");
             if (!addRemoteCandidate(candidate: rtcIceCandidate)) {
-                Logger.log(Connection.TAG, "handleRemoteSdp: connection is stopped, don't wait next remote candidates from serverUrl");
+                print("handleRemoteSdp: connection is stopped, don't wait next remote candidates from serverUrl");
             }
         }
     }
 
     func addRemoteCandidate(candidate: RTCIceCandidate) -> Bool {
-        Logger.log(Connection.TAG, "addRemoteCandidate");
+        print("addRemoteCandidate");
 
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "addRemoteCandidate: returns false, connection is stopped");
+            print("addRemoteCandidate: returns false, connection is stopped");
             return false;
         }
         self.remoteCandidates.append(candidate)
         if (self.remoteSdpFlag) {
             self.addRemoteIceCandidatesInternal();
         }
-        Logger.log(Connection.TAG, "addRemoteCandidate: returns true");
+        print("addRemoteCandidate: returns true");
         return true;
     }
 
     func setRemoteSdp(sdp: RTCSessionDescription) -> Bool {
-        Logger.log(Connection.TAG, "setRemoteSdp");
+        print("setRemoteSdp");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "setRemoteSdp: returns false, connection is stopped");
+            print("setRemoteSdp: returns false, connection is stopped");
             return false;
         }
         if (self.remoteSdp != nil) {
-            Logger.log(Connection.TAG, "Double SDP field in serverUrl answer");
+            print("Double SDP field in serverUrl answer");
         }
         self.remoteSdp = sdp;
         self.setRemoteSdpInternal();
-        Logger.log(Connection.TAG, "setRemoteSdp: returns true");
+        print("setRemoteSdp: returns true");
         return true;
     }
 
     func setRemoteSdpInternal() {
-        Logger.log(Connection.TAG, "setRemoteSdpInternal");
+        print("setRemoteSdpInternal");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "setRemoteSdpInternal: connection is stopped");
+            print("setRemoteSdpInternal: connection is stopped");
             return;
         }
         if (self.peerConnection == nil) {
-            Logger.log(Connection.TAG, "setRemoteSdpInternal: peerConnection is equal to null");
+            print("setRemoteSdpInternal: peerConnection is equal to null");
             return;
         }
         var sdpDescription = remoteSdp.sdp;
@@ -508,62 +508,62 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 //                sdpDescription = preferCodec(sdpDescription, VIDEO_CODEC_VP8, false);
         }
         self.remoteSdp = RTCSessionDescription(type: remoteSdp.type, sdp: sdpDescription);
-        Logger.log(Connection.TAG, "setRemoteSdpInternal: set remote " + String(remoteSdp.type.rawValue));
+        print("setRemoteSdpInternal: set remote " + String(remoteSdp.type.rawValue));
         self.peerConnection.setRemoteDescription(remoteSdp) {
             error in
             if (error == nil) {
-                Logger.log(Connection.TAG, "setRemoteSdpInternal: success");
+                print("setRemoteSdpInternal: success");
             } else {
-                Logger.log(Connection.TAG, "setRemoteSdpInternal: " + error!.localizedDescription);
+                print("setRemoteSdpInternal: " + error!.localizedDescription);
             }
         };
     }
 
     func getLocalCandidates() -> [RTCIceCandidate] {
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "getLocalCandidates: returns null, connection is stopped");
+            print("getLocalCandidates: returns null, connection is stopped");
             return [];
         }
-        Logger.log(Connection.TAG, "getLocalCandidates: returns " + String(self.localCandidates.count));
+        print("getLocalCandidates: returns " + String(self.localCandidates.count));
         return localCandidates;
     }
 
     func getLocalSdpDescription() -> String {
-        Logger.log(Connection.TAG, "getLocalSdpDescription");
+        print("getLocalSdpDescription");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "getLocalSdpDescription: returns null, connection is stopped");
+            print("getLocalSdpDescription: returns null, connection is stopped");
             return "";
         }
         if (self.localSdp == nil) {
-            Logger.log(Connection.TAG, "Connection isn't stopped but localSdp is null");
+            print("Connection isn't stopped but localSdp is null");
         }
-        Logger.log(Connection.TAG, "getLocalSdpDescription: returns offer SDP description");
+        print("getLocalSdpDescription: returns offer SDP description");
         return self.localSdp.sdp.replacingOccurrences(of: "\\\\", with: "\\");
     }
 
     func addRemoteIceCandidatesInternal() {
-        Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal");
+        print("addRemoteIceCandidatesInternal");
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal: connection is stopped");
+            print("addRemoteIceCandidatesInternal: connection is stopped");
             return;
         }
         if (self.peerConnection == nil) {
-            Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal: peerConnection is equal to null");
+            print("addRemoteIceCandidatesInternal: peerConnection is equal to null");
             return;
         }
         do {
             if (self.remoteCandidates.count == 0) {
-                Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal: there are no remote candidates in the list");
+                print("addRemoteIceCandidatesInternal: there are no remote candidates in the list");
             } else {
                 for candidate in self.remoteCandidates {
 //                    print("addRemoteIceCandidatesInternal: add remote candidate\n\t" + candidate.description);
-                    Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal: add remote candidate");
+                    print("addRemoteIceCandidatesInternal: add remote candidate");
                     self.peerConnection.add(candidate);
                 }
             }
             self.remoteCandidates = [];
         } catch {
-            Logger.log(Connection.TAG, "addRemoteIceCandidatesInternal: adding remote IceCandidate failed");
+            print("addRemoteIceCandidatesInternal: adding remote IceCandidate failed");
             self.callStateChangeCallback(state: State.CONNECTING_FAILED, error: ErrorCode.NETWORK_ISNT_AVAILABLE);
             self.isStopped = true;
             self.stopInternal();
@@ -572,7 +572,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
 
     func callStateChangeCallback(state: State, error: ErrorCode) {
-        Logger.log(Connection.TAG, "callStateChangeCallback: " + state.rawValue + ", error: " + error.rawValue);
+        print("callStateChangeCallback: " + state.rawValue + ", error: " + error.rawValue);
         let stateChanged = (self.state != state);
         self.state = state;
 
@@ -584,7 +584,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
 
     func stop() {
-        Logger.log(Connection.TAG, "Connection stop")
+        print("Connection stop")
         tag = "Connection"
         self.serverUrl = nil;
         self.pattern = PubSubPattern.UNDEFINED;
@@ -593,7 +593,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func stopInternal() {
-        Logger.log(Connection.TAG, "Connection stop internal")
+        print("Connection stop internal")
         self.iceGatheringState = nil;
         self.iceConnectionState = nil;
         self.signalingState = nil;
@@ -626,15 +626,15 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {
-        Logger.log(Connection.TAG, "onSignalingChange: " + self.toString(self.signalingState) + " -> " + self.toString(stateChanged))
+        print("onSignalingChange: " + self.toString(self.signalingState) + " -> " + self.toString(stateChanged))
         self.signalingState = stateChanged;
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didAdd stream: RTCMediaStream) {
 //        print("onAddStream: " + stream.description)
-        Logger.log(Connection.TAG, "onAddStream: " + stream.streamId + " audio:" + String(stream.audioTracks.count) + " video: " + String(stream.videoTracks.count))
+        print("onAddStream: " + stream.streamId + " audio:" + String(stream.audioTracks.count) + " video: " + String(stream.videoTracks.count))
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "onAddStreamInternal: connection is stopped");
+            print("onAddStreamInternal: connection is stopped");
             return;
         }
         if (self.pattern == PubSubPattern.SUBSCRIBE && stream.videoTracks.count > 0) {
@@ -644,19 +644,19 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didRemove stream: RTCMediaStream) {
-        Logger.log(Connection.TAG, "onRemoveStreamInternal: " + stream.description);
+        print("onRemoveStreamInternal: " + stream.description);
         self.remoteMediaStream = nil;
         self.remoteVideoTrack = nil;
     }
 
     func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {
-        Logger.log(Connection.TAG, "onRenegotiationNeeded: we don't support it")
+        print("onRenegotiationNeeded: we don't support it")
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {
-        Logger.log(Connection.TAG, "onIceConnectionChange: " + self.toString(self.iceConnectionState) + " -> " + self.toString(newState));
+        print("onIceConnectionChange: " + self.toString(self.iceConnectionState) + " -> " + self.toString(newState));
         if (self.isStopped) {
-            Logger.log(Connection.TAG, "onIceConnectionChangeInternal: connection is stopped");
+            print("onIceConnectionChangeInternal: connection is stopped");
             return;
         }
         if (newState == RTCIceConnectionState.connected) {
@@ -675,7 +675,7 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
-        Logger.log(Connection.TAG, "onIceGatheringChange: " + self.toString(self.iceGatheringState) + " -> " + self.toString(newState));
+        print("onIceGatheringChange: " + self.toString(self.iceGatheringState) + " -> " + self.toString(newState));
         self.iceGatheringState = newState;
         if (RTCIceGatheringState.complete == newState) {
             self.prepareAndSendSdpOffer();
@@ -684,16 +684,16 @@ class Connection: NSObject, RTCPeerConnectionDelegate {
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didGenerate candidate: RTCIceCandidate) {
 //        print("onLocalIceCandidate: " + candidate.description);
-        Logger.log(Connection.TAG, "onLocalIceCandidate");
+        print("onLocalIceCandidate");
         localCandidates.append(candidate);
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {
-        Logger.log(Connection.TAG, "onIceCandidatesRemoved: we don't support it")
+        print("onIceCandidatesRemoved: we don't support it")
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
-        Logger.log(Connection.TAG, "onDataChannel: " + dataChannel.description)
+        print("onDataChannel: " + dataChannel.description)
     }
 
 //    func preferCodec(sdpDescription: String, codec: String, isAudio: Bool) -> String {

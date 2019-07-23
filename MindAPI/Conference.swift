@@ -77,7 +77,7 @@ public class Conference : NSObject {
 
         return Observable<Participant>.create({ observer in
             let url = URL(string: self.url)!;
-            Logger.log(Conference.TAG, "Connecting to websocket by url: " + url.description)
+            print("Connecting to websocket by url: " + url.description)
             var request = URLRequest(url: url)
             request.setValue("Bearer " + participantToken, forHTTPHeaderField: "Authorization")
             self.ws = WebSocket(request: request)
@@ -89,7 +89,7 @@ public class Conference : NSObject {
 
                 switch response {
                 case .connected:
-                    Logger.log(Conference.TAG, "WebSocket connection opened")
+                    print("WebSocket connection opened")
                     self.getConference(detailed: true).subscribe(
                             onNext: { conferenceData in
 //                                print(conferenceData)
@@ -106,7 +106,7 @@ public class Conference : NSObject {
                                 if (missedPongCount <= 3) {
                                     self.ws.write(string: "ping");
                                 } else {
-                                    Logger.log(Conference.TAG, "WebSocket failed: missed pong");
+                                    print("WebSocket failed: missed pong");
                                     self.onFailure(recoverDelay);
                                 }
                             });
@@ -115,7 +115,7 @@ public class Conference : NSObject {
                     if ("pong" == text) {
                         self.lastPongTime = Date();
                     } else {
-                        Logger.log(Conference.TAG, "onMessage: " + text);
+                        print("onMessage: " + text);
                         do {
                             let data = text.data(using: .utf8)!
                             let notification = try JSONSerialization.jsonObject(with: data, options: .allowFragments) as! [String: Any]
@@ -128,15 +128,15 @@ public class Conference : NSObject {
                             case "deleted":
                                 self.deleteModelItem(location: notification["location"] as! String, fire: true);
                             default:
-                                Logger.log(Conference.TAG, "Corrupted message from server: " + text);
+                                print("Corrupted message from server: " + text);
                             }
                         } catch let error {
-                            Logger.log(Conference.TAG, "Corrupted message from server: " + text);
+                            print("Corrupted message from server: " + text);
                         }
                     }
 
                 case .disconnected(let error):
-                    Logger.log(Conference.TAG, "WebSocket disconnected")
+                    print("WebSocket disconnected")
                     if (self.closed) {
                         return;
                     }
@@ -144,7 +144,7 @@ public class Conference : NSObject {
                     if (error != nil) {
                         code = error!._code
                     }
-                    Logger.log(Conference.TAG, "WebSocket connection close with code: " + code.description);
+                    print("WebSocket connection close with code: " + code.description);
                     switch code {
                     case 4000:
                         self.listener.onConferenceEnded();
@@ -155,9 +155,9 @@ public class Conference : NSObject {
                         self.onFailure(recoverDelay);
                     }
                 case .data(_):
-                    Logger.log(Conference.TAG, "Data")
+                    print("Data")
                 case .pong:
-                    Logger.log(Conference.TAG, "Pong")
+                    print("Pong")
                 }
             })
             return Disposables.create()
@@ -169,7 +169,7 @@ public class Conference : NSObject {
             return;
         }
         let recoverDelay = min(recoverDelay + 1, 10);
-        Logger.log(Conference.TAG, "WebSocket connection failed, but it will be recovered in " + recoverDelay.description + " seconds");
+        print("WebSocket connection failed, but it will be recovered in " + recoverDelay.description + " seconds");
         self.exit();
         self.joinInternal(initialRecoverDelay: recoverDelay, participantId: participantId, participantToken: participantToken).delaySubscription(Double(recoverDelay), scheduler: MainScheduler.instance).subscribe();
     }
@@ -305,10 +305,10 @@ public class Conference : NSObject {
 //        let participant = self.getParticipantById(participantId: participantId);
 
         if let participants = self.participants.enumerated().first(where: { $0.element.id == participantId }) {
-            Logger.log(Conference.TAG, "exists")
+            print("exists")
             // do something with foo.offset and foo.element
         } else {
-            Logger.log(Conference.TAG, "not exists")
+            print("not exists")
             // item could not be found
         }
 
