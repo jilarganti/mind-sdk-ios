@@ -2,6 +2,6 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "self:MindAPI.xcodeproj">
+      location = "self:MindSDK.xcodeproj">
    </FileRef>
 </Workspace>

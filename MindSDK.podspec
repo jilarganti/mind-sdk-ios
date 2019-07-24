@@ -1,6 +1,6 @@
 Pod::Spec.new do |spec|
 
-  spec.name             = "MindAPI"
+  spec.name             = "MindSDK"
   spec.version          = "1.0.0-SNAPSHOT"
   spec.license          = { :type => "BSD 3-Clause", :file => "LICENSE" }
   spec.summary          = "Mind iOS SDK"
@@ -8,7 +8,7 @@ Pod::Spec.new do |spec|
   spec.author           = "Mind Labs"
   spec.platform         = :ios, "10.0"
   spec.source           = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git", :tag => spec.version }
-  spec.source_files     = "MindAPI/**/*.{swift}"
+  spec.source_files     = "Sources/**/*.{swift}"
   spec.swift_version    = "5.0"
 
   spec.dependency "RxSwift", "~> 4.4.1"
