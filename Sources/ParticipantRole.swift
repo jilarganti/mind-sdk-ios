@@ -1,7 +1,11 @@
-import Foundation
+public enum ParticipantRole: String {
 
-public enum ParticipantRole: String, Codable {
-case ATTENDEE = "attendee"
-case SPEAKER = "speaker"
-case MODERATOR = "moderator"
+    case ATTENDEE = "attendee"
+    case SPEAKER = "speaker"
+    case MODERATOR = "moderator"
+
+    static func fromString(_ string: String) -> ParticipantRole {
+        return ParticipantRole(rawValue: string)!
+    }
+    
 }

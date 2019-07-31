@@ -1,59 +1,154 @@
-import RxSwift
-import RxCocoa
 import Foundation
-import WebRTC
+import Promises
 
-public class Participant  : NSObject {
-    let conference: Conference;
-    public let id: String;
-    let url: String;
-    var name: String;
-    var role: ParticipantRole;
-    var online: Bool;
+public class Participant {
+  
+    class func fromJSON(_ context: ConferenceContext, _ json: [String: Any]) -> Participant {
+        return Participant(context, json["id"] as! String,
+                           json["name"] as! String,
+                           ParticipantRole.fromString(json["role"] as! String),
+                           ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
+                           ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
+    }
+    
+    // Thread-Safety: immutable references to thread-safe objects
+    private let context: ConferenceContext
+    private let subscription: WebRtcSubscription
+    private let secondarySubscription: WebRtcSubscription
+    
+    // Thread-Safety: accessed only on the main thread
+    private let id: String
+    private var name: String
+    private var role: ParticipantRole
+    var media: ParticipantMedia
+    var secondaryMedia: ParticipantMedia
 
-
-    private let media: StreamingMode;
-    private let publication: WebRtcPublication;
-    private let subscription: WebRtcSubscription;
-
-    private let secondaryMedia: StreamingMode;
-    private let secondaryPublication: WebRtcPublication;
-    private let secondarySubscription: WebRtcSubscription;
-
-
-    init(conference: Conference, id: String, name: String, role: ParticipantRole, online: Bool, media: StreamingMode, secondaryMedia: StreamingMode) {
-        self.conference = conference
+    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+        self.context = context
         self.id = id
-        self.url = conference.url + "participants/" + id
         self.name = name
         self.role = role
-        self.online = online
-
         self.media = media
-        self.subscription = WebRtcSubscription(url: self.url + "/media", token: self.conference.participantToken);
-        self.publication = WebRtcPublication(url: self.url + "/media", token: self.conference.participantToken);
-
+        self.subscription = WebRtcSubscription("/participants" + id + "/media", context)
         self.secondaryMedia = secondaryMedia
-
-        self.secondaryPublication = WebRtcPublication(url: self.url + "/secondaryMedia", token: self.conference.participantToken);
-        self.secondarySubscription = WebRtcSubscription(url: self.url + "/secondaryMedia", token: self.conference.participantToken);
-
+        self.secondarySubscription = WebRtcSubscription("/participants/" + id + "/secondaryMedia", context)
     }
 
-    public func setMediaStream(mode: StreamingMode, videoDevice: AVCaptureDevice) -> Observable<Bool> {
-        if (self.id != self.conference.me.id) {
-//            throw MindError.illegalAction("MediaStream can be set for local participant only");
+    public func getId() -> String {
+        return id
+    }
+
+    public func getName() -> String {
+        return name
+    }
+    
+    public func setName(_ name: String) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/participants/" + self.id, [ "name":  name ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        self.name = name
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
         }
-        return self.publication.open(mode: mode, videoDevice: videoDevice);
+        return result
     }
 
-    public func stop() {
-        self.publication.close();
-        self.subscription.close();
+    func updateName(_ name: String) -> Bool {
+        if (self.name != name) {
+            self.name = name
+            return true
+        } else {
+            return false
+        }
+    }
+    
+    public func getRole() -> ParticipantRole {
+        return role
     }
 
-    func updateEntireModel(participantData: [String: Any], listener: ConferenceListener) {
+    public func setRole(_ role: ParticipantRole) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/participants/" + self.id, [ "name":  role.rawValue ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        self.role = role
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
+    }
 
+    func updateRole(_ role: ParticipantRole) -> Bool {
+        if (self.role != role) {
+            self.role = role
+            return true
+        } else {
+            return false
+        }
+    }
+
+    public func getMedia() -> ParticipantMedia {
+        return media
+    }
+    
+    func updateMedia(_ media: ParticipantMedia) -> Bool {
+        if (self.media != media) {
+            self.media = media
+            return true
+        } else {
+            return false
+        }
+    }
+
+    func getMediaStream(_ mode: StreamingMode) -> MediaStream {
+        if (subscription.getMode() != mode) {
+            subscription.close();
+            subscription.open(mode, [:]);
+        }
+        return subscription.getMediaStream();
+    }
+
+    public func getSecondaryMedia() -> ParticipantMedia {
+        return secondaryMedia
+    }
+    
+    func updateSecondaryMedia(_ secondaryMedia: ParticipantMedia) -> Bool {
+        if (self.secondaryMedia != secondaryMedia) {
+            self.secondaryMedia = secondaryMedia
+            return true
+        } else {
+            return false
+        }
+    }
+
+    func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
+        if (secondarySubscription.getMode() != mode) {
+            secondarySubscription.close();
+            secondarySubscription.open(mode, [:]);
+        }
+        return secondarySubscription.getMediaStream();
+    }
+
+    func stop() {
+        subscription.close()
+        secondarySubscription.close()
     }
 
 }

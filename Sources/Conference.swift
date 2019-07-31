@@ -1,32 +1,28 @@
-import RxSwift
-import RxCocoa
-import Starscream
-import RxStarscream
 import Foundation
-import WebRTC
+import Promises
 
-public class Conference : NSObject {
-    private static let TAG: String = "mind.Conference";
-    
-    var id: String
-    let url: String;
-    let listener: ConferenceListener;
-    var profile: ConferenceProfile?;
-    var name: String!;
-    var participants: Array<Participant>!;
-    let messages: Array<Message>;
-    var recording: Recording!;
-    var me: Participant!;
-    var participantId: String!;
-    var participantToken: String!;
+public class Conference {
 
-//    private transient OkHttpClient httpClient;
-//    private transient ObservableEmitter<Participant> joinEmitter;
-    private var pingSubscription: Disposable!;
-    private var subscription: WebRtcSubscription! = nil;
-    private var ws: WebSocket!;
-    private var lastPongTime: Date!;
-    private var closed: Bool = false;
+    private let uri: String
+    private let listener: ConferenceListener
+    private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
+    private let subscription: WebRtcSubscription
+
+    // Thread-Safety: accessed only on the context thread
+    private var ws: ConferenceWebSocket!
+    private var recoveryDelay: Int = 0
+    private var recoveryWorkItem: DispatchWorkItem!
+ 
+    // Thread-Safety: accessed only on the main thread
+    private var name: String!
+    private var profile: ConferenceProfile!
+    private var me: Me!
+    private var participants: [Participant]
+    private var messages: [Message]
+    private var index: [String: Any]
+    private var recordingURL: String!
+    private var recordingStarted: Bool = false
+    private var layout: ConferenceLayout!
 
     /**
      * Creates and returns Conference object that represents the conference with a given URL. The second
@@ -34,314 +30,486 @@ public class Conference : NSObject {
      * actions of the remote participants. The created object isn't operational till local participant {@link
      * Conference#join joined} conference.
      *
-     * @param serverUrl     The URL of the Mind API server
-     * @param applicationId The ID of the application
-     * @param conferenceId  The ID of the conference
-     * @param listener      The conference listener to get notifications about the actions of remote participants
+     * - Parameter uri: The URI of the conference
+     * - Parameter listener: The conference listener to get notifications about the actions of remote participants
      */
-
-    public init(serverUrl: String, applicationId: String, conferenceId: String, listener: ConferenceListener) {
-        self.id = conferenceId;
-        self.url = (serverUrl.hasSuffix("/") ? serverUrl : serverUrl + "/") + applicationId + "/" + conferenceId + "/"
-        self.listener = listener;
-        self.profile = nil;
-        self.name = nil;
-        self.participants = []
-        self.messages = [];
-        self.recording = nil;
-        self.me = nil;
-        self.participantId = nil;
-        self.participantToken = nil;
+    public init(uri: String, listener: ConferenceListener) {
+        self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        self.listener = listener
+        self.profile = nil
+        self.name = nil
+        self.participants = [Participant]()
+        self.messages = [Message]()
+        self.index = [String: Any]()
+        context = ConferenceContext(self.uri)
+        subscription = WebRtcSubscription("/media", context)
     }
-
 
     /**
-     * Joins conference on behalf of a local participant with a given ID and token. The joining is asynchronous operation
-     * which assumes establishing a connection with the server and loading the current conference state. The method
-     * returns a Observable<{@link Participant}> that resolves to a {@link Participant} object which represents the local participant.
+     * Joins the conference on behalf of a participant with a given token. The joining is asynchronous operation which
+     * assumes establishing a WebSocket connection with the server and loading the current conference state. The method
+     * returns a {@link CompletableFuture} that either resolves to a {@link Me} (if joining succeed) or throws an
+     * exception (if joining failed). Any failure of the WebSocket connection that happened after the {@link
+     * CompletableFuture} had been resolved, would be recovered automatically, so that the {@link Me} will stay online
+     * till we {@link Conference#exit() exit} the conference.
      *
-     * @param participantId    The ID of the participant who is joining the conference
-     * @param participantToken The token of the participant who is joining the conference
-     * @return The Observable of a {@link Participant} for the local participant
+     * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
+     * - Returns: The {@link CompletableFuture} that resolves to {@link Me}.
      */
-
-    public func join(participantId: String, participantToken: String) -> Observable<Participant> {
-
-        self.participantId = participantId
-        self.participantToken = participantToken
-        self.subscription = WebRtcSubscription(url: self.url + "media", token: participantToken);
-        return joinInternal(initialRecoverDelay: 0, participantId: participantId, participantToken: participantToken)
+    public func join(token: String) -> Promise<Me> {
+        let result = Promise<Me>.pending()
+        recordingURL = self.uri + "recording?access_token=" + token
+        context.prepare(token)
+        context.execute {
+            self.ws = ConferenceWebSocket(self.context)
+            var joined = false
+            let recover: ((Error) -> Void) = { error in
+                self.context.execute {
+                    if (joined) {
+                        print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
+                        self.recoveryWorkItem = self.context.schedule({ self.ws.open() }, self.recoveryDelay * 1000)
+                        self.recoveryDelay = min(self.recoveryDelay + 1, 10)
+                    } else {
+                        result.reject(error)
+                    }
+                }
+            }
+            self.ws.onOpened = {
+                self.context.execute {
+                    print("Participant session opened")
+                    self.context.newHttpGet("/?detailed=true", { data, response, error in
+                        self.context.executeOnMainThread {
+                            do {
+                                if let error = error {
+                                    throw error
+                                }
+                                guard let data = data else { return }
+                                guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                if self.me == nil {
+                                    self.me = Me.fromJSON(self.context, (json["participants"] as! [Any])[0] as! [String: Any])
+                                    self.index["/participants/" + self.me.getId()] = self.me
+                                    self.updateEntireModel(json, false)
+                                } else {
+                                    self.updateEntireModel(json, true)
+                                }
+                                self.context.execute {
+                                    self.recoveryDelay = 0
+                                    if (!joined) {
+                                        joined = true
+                                        result.fulfill(self.me)
+                                    }
+                                }
+                            } catch {
+                                recover(error)
+                            }
+                        }
+                    })
+                }
+            }
+            self.ws.onMessageReceived = { message in
+                self.context.execute {
+                    do {
+                        let json = try JSONSerialization.jsonObject(with: message.data(using: .utf8)!, options: []) as! [String: Any]
+                        switch (json["type"] as! String) {
+                            case "created":
+                                self.createModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
+                            case "updated":
+                                self.updateModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
+                            case "deleted":
+                                self.deleteModelItem(json["location"] as! String, true)
+                            default:
+                                break
+                        }
+                    } catch {
+                        recover(error)
+                    }
+                }
+            }
+            self.ws.onStagnated = {
+                self.context.execute {
+                    print("Participant session stagnated")
+                }
+            }
+            self.ws.onRecovered = {
+                print("Participant session recovered")
+            }
+            self.ws.onClosed = { code in
+                self.context.execute {
+                    switch (code) {
+                        case 4000:
+                            self.context.executeOnMainThread {
+                                self.listener.onConferenceEnded()
+                                self.exit()
+                            }
+                        case 4001:
+                            self.context.executeOnMainThread {
+                                self.listener.onParticipantExpelled(self.me)
+                                self.exit()
+                            }
+                        default:
+                            recover(fatalError("WebSocket closed: \(code)"))
+                            break
+                    }
+                }
+            }
+            self.ws.open()
+        }
+        return result
+    }
+    
+    /**
+     * Leaves the conference if it has been {@link Conference#join(String) joined}. The leaving is a asynchronous
+     * operation which assumes closing all connections with the server and freeing all allocated resources. The method
+     * returns a {@link CompletableFuture} that either resolves (if leaving succeed) or throws an exception (if leaving
+     * failed). After leaving all the objects related to the conference shouldn't be used again.
+     */
+    public func exit() -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            if self.recoveryWorkItem != nil {
+                self.recoveryWorkItem.cancel()
+            }
+            if self.me != nil {
+                self.me.stop()
+            }
+            for participant in self.participants {
+                participant.stop()
+            }
+            self.subscription.close()
+            if self.ws != nil{
+                self.ws.close()
+                self.ws = nil
+            }
+            self.context.destroy()
+            result.fulfill(())
+        }
+        return result
     }
 
-    func joinInternal(initialRecoverDelay: Int, participantId: String, participantToken: String) -> Observable<Participant> {
+    /**
+     * Returns the ID of the conference. The ID is unique and never changes.
+     *
+     * - Returns: The ID of the conference.
+     */
+    public func getId() -> String {
+        return uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
+    }
 
-        return Observable<Participant>.create({ observer in
-            let url = URL(string: self.url)!;
-            print("Connecting to websocket by url: " + url.description)
-            var request = URLRequest(url: url)
-            request.setValue("Bearer " + participantToken, forHTTPHeaderField: "Authorization")
-            self.ws = WebSocket(request: request)
-            self.ws.connect()
-            self.ws.rx.response.subscribe(onNext: { (response: WebSocketEvent) in
+    /**
+     * Returns the conference profile which defines the quality of the conference media stream and the quality of the
+     * conference recording.
+     *
+     * - Returns: The profile of the conference.
+     */
+    public func getProfile() -> ConferenceProfile {
+        return profile
+    }
 
-                var recoverDelay: Int = initialRecoverDelay;
-                self.closed = false;
+    /**
+     * Returns the current name of the conference.
+     *
+     * - Returns: The current name of the conference
+     */
+    public func getName() -> String {
+        return name
+    }
 
-                switch response {
-                case .connected:
-                    print("WebSocket connection opened")
-                    self.getConference(detailed: true).subscribe(
-                            onNext: { conferenceData in
-//                                print(conferenceData)
-                                self.updateEntireModel(conferenceData: conferenceData)
-                                observer.onNext(self.me);
-                            })
-                    self.pingSubscription = Observable<Int>.interval(1.0, scheduler: MainScheduler.instance).subscribe(
-                            onNext: { iteration in
-
-                                if self.lastPongTime == nil {
-                                    self.lastPongTime = Date()
-                                }
-                                var missedPongCount = ((Date().timeIntervalSince1970 - self.lastPongTime.timeIntervalSince1970));
-                                if (missedPongCount <= 3) {
-                                    self.ws.write(string: "ping");
-                                } else {
-                                    print("WebSocket failed: missed pong");
-                                    self.onFailure(recoverDelay);
-                                }
-                            });
-                    recoverDelay = 0;
-                case .message(let text):
-                    if ("pong" == text) {
-                        self.lastPongTime = Date();
-                    } else {
-                        print("onMessage: " + text);
-                        do {
-                            let data = text.data(using: .utf8)!
-                            let notification = try JSONSerialization.jsonObject(with: data, options: .allowFragments) as! [String: Any]
-
-                            switch (notification["type"] as! String) {
-                            case "created":
-                                self.createModelItem(id: notification["location"] as! String, data: notification["resource"] as! [String: Any], fire: true);
-                            case "updated":
-                                self.updateModelItem(location: notification["location"] as! String, data: notification["resource"] as! [String: Any], fire: true);
-                            case "deleted":
-                                self.deleteModelItem(location: notification["location"] as! String, fire: true);
-                            default:
-                                print("Corrupted message from server: " + text);
-                            }
-                        } catch let error {
-                            print("Corrupted message from server: " + text);
-                        }
+    /**
+     * Changes the name of the conference. Only a {@link ParticipantRole#MODERATOR MODERATOR} can change the name of
+     * the conference. This is an asynchronous operation, that's why this method returns a {@link CompletableFuture}
+     * that resolves when the name changing is completed.
+     *
+     * - Parameter name: The new name for the conference
+     * - Returns: The {@link CompletableFuture} that resolves when the renaming is completed
+     */
+    public func setName(_ name: String) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/", [ "name":  name ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
                     }
-
-                case .disconnected(let error):
-                    print("WebSocket disconnected")
-                    if (self.closed) {
-                        return;
+                    self.context.executeOnMainThread {
+                        self.name = name
+                        result.fulfill(())
                     }
-                    var code = 0;
-                    if (error != nil) {
-                        code = error!._code
-                    }
-                    print("WebSocket connection close with code: " + code.description);
-                    switch code {
-                    case 4000:
-                        self.listener.onConferenceEnded();
-                    case 4001:
-                        self.listener.onParticipantExited(participant: self.me)
-                    default:
-                        //TODO
-                        self.onFailure(recoverDelay);
-                    }
-                case .data(_):
-                    print("Data")
-                case .pong:
-                    print("Pong")
+                } catch {
+                    result.reject(error)
                 }
             })
-            return Disposables.create()
-        })
-    }
-
-    private func onFailure(_ recoverDelay: Int) {
-        if (self.closed) {
-            return;
         }
-        let recoverDelay = min(recoverDelay + 1, 10);
-        print("WebSocket connection failed, but it will be recovered in " + recoverDelay.description + " seconds");
-        self.exit();
-        self.joinInternal(initialRecoverDelay: recoverDelay, participantId: participantId, participantToken: participantToken).delaySubscription(Double(recoverDelay), scheduler: MainScheduler.instance).subscribe();
+        return result
     }
 
-    func getConference(detailed: Bool) -> Observable<[String: Any]> {
-        var request = URLRequest(url: URL(string: self.url + "?detailed=" + detailed.description)!)
-        request.addValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer " + self.participantToken, forHTTPHeaderField: "Authorization")
-        request.httpMethod = "GET";
-        return URLSession.shared.rx.json(request: request).map { any -> [String: Any] in
-            any as! [String: Any]
+    /**
+     * Returns the local participant who the conference is tied to.
+     *
+     * - Returns: The local participant who the conference is tied to
+     */
+    public func getMe() -> Me {
+        return me
+    }
+
+    /**
+     * Returns the list of all remote participants.
+     *
+     * - Returns: The list of remote participants
+     */
+    public func getParticipants() -> [Participant]  {
+        return participants
+    }
+
+    /**
+     * Returns remote participant with the given ID or null, if remote participant with the given ID wasn't found.
+     *
+     * - Returns: The remote participant or null if it wasn't found
+     */
+    public func getParticipantById(_ participantId: String) -> Participant? {
+        return index["/participants/" + participantId] as? Participant
+    }
+
+    /**
+     * Checks whether the conference is at the moment being recorded or not.
+     *
+     * - Returns: The boolean value which indicates if the conference is at the moment being recorded or not.
+     */
+    public func isRecording() -> Bool {
+        return recordingStarted
+    }
+
+    /**
+     * Starts recording of the conference into a media file on the server. Only a participant who plays a role of
+     * {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can start the
+     * recording. The method is asynchronous and returns a {@link CompletableFuture} that resolves when operation is
+     * completed.
+     *
+     * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
+     */
+    public func startRecording() -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/recording/start", [:], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        self.recordingStarted = true
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
         }
+        return result
     }
 
-    public func getMediaStream(mode: StreamingMode, layout: ConferenceLayout) -> Observable<RTCVideoTrack> {
-        return self.subscription.open(token: self.participantToken, mode: mode, layout: layout);
+    /**
+     * Stops recording of the conference into a media file on the server. Only a participant who plays a role of
+     * {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can close the
+     * recording. The method is asynchronous and returns a {@link CompletableFuture} that resolves when operation is
+     * completed.
+     *
+     * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
+     */
+    public func stopRecording() -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/recording/start", [:], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        self.recordingStarted = false
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
     }
 
+    /**
+     * Returns personalized URL for downloading recording file. Any participant can get the URL, but only the one who
+     * plays a role of {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can
+     * actually used it for downloading the recording file.
+     *
+     * - Returns: The personalized URL for downloading recording file.
+     */
+    public func getRecordingURL() -> String {
+        return recordingURL
+    }
+    
+    /**
+     * This method returns {@link MediaStream} of the conference. The returned stream is a mix of all audios and videos
+     * (excluding an audio of the local participant) that participants are at the moment streaming to the conference.
+     * The videos in the {@link MediaStream} are arranged using {@link ConferenceLayout} specified as the second
+     * argument. The returned stream could include one video track and one audio track. The track set depends on the
+     * {@link StreamingMode} given as the first argument.
+     *
+     * - Parameter mode: The streaming mode which determines whether the returned {@link MediaStream} should
+     *                   include audio and video tracks.
+     *
+     * - Parameter layout: The layout for arranging videos in the returned {@link MediaStream}.
+     *
+     * - Returns: The {@link MediaStream} of the conference.
+     */
+    public func getMediaStream(_ mode: StreamingMode, _ layout: ConferenceLayout) -> MediaStream {
+        if (subscription.getMode() != mode || layout != self.layout) {
+            self.layout = layout;
+            subscription.close();
+            subscription.open(mode, [ "layout": layout.rawValue ]);
+        }
+        return subscription.getMediaStream();
+    }
 
-    func updateEntireModel(conferenceData: [String: Any]) {
-        updateConferenceModelItem(conferenceData: conferenceData, fire: false);
-
-        var participants = conferenceData["participants"] as! [[String: Any]];
-        for participant in participants {
-            let participantId = participant["id"] as! String
-            self.updateParticipantModelItem(participantData: participant, fire: false);
-            if (participantId == self.participantId) {
-                self.me = getParticipantById(participantId: participantId);
+    private func updateEntireModel(_ json: [String: Any], _ fire: Bool) {
+        updateModelItem("/", json, fire)
+        let participants = json["participants"] as! [[String: Any]]
+        var participantIds = Set<String>()
+        // Remove missing and offline participants
+        for i in 0..<participants.count {
+            let participant = participants[i]
+            if (participant["online"] as! Bool) {
+                participantIds.insert(participant["id"] as! String)
             }
         }
-    }
-
-
-    func createModelItem(id: String, data: [String: Any], fire: Bool) {
-        if (id.hasPrefix("/participants/")) {
-            createParticipantModelItem(participantData: data, fire: fire);
-        } else if (id.hasPrefix("/messages/")) {
-            //TODO
-//            Message message = new Gson().fromJson(dto, Message.class);
-//            if (message.isPersistent()) {
-//                this.messages.add(message);
-//                //                this.index.set(id, message); // FIXME: Do we really need to index messages, since they are never deleted?
-//            }
-//            if (fire) {
-//                this.listener.onConferenceMessageReceived(message);
-//            }
-        }
-    }
-
-    func createParticipantModelItem(participantData: [String: Any], fire: Bool) {
-
-        if (participantData["online"] as! Bool) {
-            let participantId = participantData["id"] as! String
-            let participantName = participantData["name"] as! String
-            let participantRole = ParticipantRole(rawValue: participantData["role"] as! String)!
-            let streamingMode = StreamingMode(video: (participantData["media"] as! [String: Bool])["video"]!, audio: (participantData["media"] as! [String: Bool])["audio"]!)
-            let secondaryStreamingMode = StreamingMode(video: (participantData["secondaryMedia"] as! [String: Bool])["video"]!, audio: (participantData["secondaryMedia"] as! [String: Bool])["audio"]!)
-
-            var newParticipant = Participant(conference: self, id: participantId, name: participantName, role: participantRole, online: true, media: streamingMode, secondaryMedia: secondaryStreamingMode);
-            self.participants.append(newParticipant)
-            if (fire) {
-                self.listener.onParticipantJoined(participant: newParticipant);
+        for i in (0..<self.participants.count).reversed() {
+            if(!participantIds.contains(self.participants[i].getId())) {
+                deleteModelItem("/participants/" + self.participants[i].getId(), fire)
             }
         }
-    }
-
-    func updateModelItem(location: String, data: [String: Any], fire: Bool) {
-        if ("/" == location) {
-            updateConferenceModelItem(conferenceData: data, fire: fire);
-        } else if (location.hasPrefix("/participants/")) {
-            updateParticipantModelItem(participantData: data, fire: fire);
-        }
-    }
-
-    func updateConferenceModelItem(conferenceData: [String: Any], fire: Bool) {
-        self.id = conferenceData["id"] as! String
-        self.profile = ConferenceProfile(rawValue: conferenceData["profile"] as! String)
-
-        var newConferenceName = conferenceData["name"] as! String
-
-        if (self.name != newConferenceName) {
-            self.name = newConferenceName;
-            if (fire) {
-                self.listener.onConferenceNameChanged(name: self.name);
-            }
-        }
-
-        var recordingLayout = ConferenceLayout(rawValue: (conferenceData["recording"] as! [String: Any])["layout"] as! String)!
-        var newRecording = Recording(layout: recordingLayout, started: (conferenceData["recording"] as! [String: Any])["started"] as! Bool)
-
-        if (self.recording == newRecording) {
-            self.recording = newRecording;
-            if (fire) {
-                if (self.recording.started) {
-                    self.listener.onConferenceRecordingStarted();
+        // Update existent participants and add new participants
+        for i in 0..<participants.count {
+            let participant = participants[i]
+            if (participant["online"] as! Bool) {
+                if (index["/participants/" + (participant["id"] as! String)] != nil) {
+                    updateModelItem("/participants/" + (participant["id"] as! String), participant, fire)
                 } else {
-                    self.listener.onConferenceRecordingStopped();
+                    createModelItem("/participants/" + (participant["id"] as! String), participant, fire)
                 }
             }
         }
-    }
-
-    func updateParticipantModelItem(participantData: [String: Any], fire: Bool) {
-        let participantId = participantData["id"] as! String
-        if (participantData["online"] as! Bool) {
-            var savedParticipant = self.getParticipantById(participantId: participantData["id"] as! String);
-            if (savedParticipant != nil) {
-                savedParticipant!.updateEntireModel(participantData: participantData, listener: listener);
-            } else {
-                self.createParticipantModelItem(participantData: participantData, fire: fire);
-            }
-        } else {
-            self.deleteParticipantModelItem(participantId: participantId, fire: fire);
+        // Add new messages
+        let messages = json["messages"] as! [[String: Any]]
+        for i in 0..<messages.count {
+            let message = messages[i]
+            createModelItem("/messages/" + (message["id"] as! String), message, fire)
         }
-
     }
 
-
-    func deleteModelItem(location: String, fire: Bool) {
-        if (location.hasPrefix("/participants/")) {
-            let id = location.replacingOccurrences(of: "/participants/", with: "");
-            if let participant = self.participants.enumerated().first(where: { $0.element.id == participantId }) {
-                self.participants.remove(at: participant.offset)
+    private func createModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
+        if (location.starts(with: "/participants/")) {
+            if (json["online"] as! Bool) {
+                let participant = Participant.fromJSON(context, json)
+                participants.append(participant)
+                index[location] = participant
                 if (fire) {
-                    self.listener.onParticipantExited(participant: participant.element);
+                    context.executeOnMainThread {
+                        self.listener.onParticipantJoined(participant)
+                    }
+                }
+            }
+        } else if (location.starts(with: "/messages/")) {
+            let message = Message.fromJSON(json)
+            if (message.isPersistent()) {
+                messages.append(message)
+                index[location] = message // FIXME: Do we really need to index messages, since they are never deleted?
+            }
+            if (fire) {
+                context.executeOnMainThread {
+                    self.listener.onConferenceMessageReceived(message)
                 }
             }
         }
     }
 
-//
-    func deleteParticipantModelItem(participantId: String, fire: Bool) {
-//        let participant = self.getParticipantById(participantId: participantId);
-
-        if let participants = self.participants.enumerated().first(where: { $0.element.id == participantId }) {
-            print("exists")
-            // do something with foo.offset and foo.element
-        } else {
-            print("not exists")
-            // item could not be found
+    private func updateModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
+        if (location == "/") {
+            profile = ConferenceProfile.fromString(json["profile"] as! String)
+            if (name != (json["name"] as! String)) {
+                name = json["name"] as! String
+                if (fire) {
+                    context.executeOnMainThread {
+                        self.listener.onConferenceNameChanged(self.name)
+                    }
+                }
+            }
+            let recording = json["recording"] as! [String: Any]
+            if (recordingStarted != recording["started"] as! Bool) {
+                recordingStarted = recording["started"] as! Bool
+                if (fire) {
+                    if (recordingStarted) {
+                        context.executeOnMainThread {
+                            self.listener.onConferenceRecordingStarted()
+                        }
+                    } else {
+                        context.executeOnMainThread {
+                            self.listener.onConferenceRecordingStopped()
+                        }
+                    }
+                }
+            }
+        } else if (location.starts(with: "/participants/")) {
+            if (json["online"] as! Bool) {
+                if (index[location] != nil) {
+                    let participant = index[location] as! Participant
+                    if (participant.updateName(json["name"] as! String)) {
+                        if (fire) {
+                            context.executeOnMainThread {
+                                self.listener.onParticipantNameChanged(participant, participant.getName())
+                            }
+                        }
+                    }
+                    if (participant.updateRole(ParticipantRole.fromString(json["role"] as! String))) {
+                        if (fire) {
+                            context.executeOnMainThread {
+                                self.listener.onParticipantRoleChanged(participant, participant.getRole())
+                            }
+                        }
+                    }
+                    if (participant.updateMedia(ParticipantMedia.fromJSON(json["media"] as! [String: Any]))) {
+                        if (fire) {
+                            context.executeOnMainThread {
+                                self.listener.onParticipantMediaChanged(participant, participant.getMedia().isVideo(), participant.getMedia().isAudio())
+                            }
+                        }
+                    }
+                    if (participant.updateSecondaryMedia(ParticipantMedia.fromJSON(json["secondaryMedia"] as! [String: Any]))) {
+                        if (fire) {
+                            context.executeOnMainThread {
+                                self.listener.onParticipantSecondaryMediaChanged(participant, participant.getSecondaryMedia().isVideo(), participant.getSecondaryMedia().isAudio())
+                            }
+                        }
+                    }
+                } else {
+                    createModelItem(location, json, fire)
+                }
+            } else {
+                deleteModelItem(location, fire)
+            }
         }
-
-
-//            if (participant != nil) {
-//            self.participants.remove(at: self.participants.штвуfirstIndex(where: participant!));
-//            if (fire) {
-//                self.listener.onParticipantExited(participant: participant!);
     }
 
-
-    func getParticipantById(participantId: String) -> Participant? {
-        for participant in self.participants {
-            if (participant.id == participantId) {
-                return participant;
+    private func deleteModelItem(_ location: String, _ fire: Bool) {
+        if (location.starts(with: "/participants/")) {
+            let participant = index[location] as! Participant
+            if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
+                self.participants.remove(at: participantIndex)
+                index.removeValue(forKey: location)
+                if (fire) {
+                    context.executeOnMainThread {
+                        self.listener.onParticipantExited(participant)
+                    }
+                }
             }
         }
-        return nil;
-    }
 
-
-    public func exit() {
-        self.closed = true;
-        if (self.ws != nil) {
-            if (self.pingSubscription != nil) {
-                self.pingSubscription.dispose();
-                self.pingSubscription = nil;
-            }
-            if (self.ws != nil) {
-                self.ws.disconnect(closeCode: CloseCode.normal.rawValue);
-                self.ws = nil;
-            }
-        }
     }
 
 }

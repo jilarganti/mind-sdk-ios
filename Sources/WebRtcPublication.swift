@@ -1,101 +1,146 @@
-import RxSwift
-import RxCocoa
 import WebRTC
-import Foundation
 
-class WebRtcPublication: NSObject, StateChangeCallback {
-    private static let TAG: String = "mind.WebRtcPublication";
+// Thread-Safety: any public method can be called on any thread
+class WebRtcPublication {
     
-    private let url: String;
-    private let token: String;
-    public var connection: Connection!;
+    private let publishURI: String
+    private let unpublishURI: String
+    private let context: ConferenceContext
 
-    private var resultObserver: AnyObserver<Bool>!;
-    private var recoverDelay = 0;
-    private var mode: StreamingMode!
-    private var videoDevice: AVCaptureDevice!
+    private var pc: RTCPeerConnection!
+    private var recoveryDelay:Int = 0
+    private var recoveryWorkItem: DispatchWorkItem!
+    private var httpTask: URLSessionDataTask!
 
-    init(url: String, token: String) {
-        self.url = url;
-        self.token = token;
+    private var mediaStream: MediaStream! // TODO: Should be volatile
+
+    init(_ mediaURI: String, _ context: ConferenceContext) {
+        self.publishURI = mediaURI + "/publish"
+        self.unpublishURI = mediaURI + "/unpublish"
+        self.context = context
     }
 
-    func open(mode: StreamingMode, videoDevice: AVCaptureDevice) -> Observable<Bool> {
-        print("Open publication to `" + self.url + "`");
-        self.mode = mode
-        self.videoDevice = videoDevice
-        return Observable<Bool>.create({ observer in
-
-            print("set resultObserver")
-            self.resultObserver = observer;
-            self.openInternal(initialRecoverDelay: 0, token: self.token, mode: mode, videoDevice: videoDevice).subscribe(
-                    onNext: { result in
-                        self.resultObserver.onNext(result);
-                    })
-            return Disposables.create()
-        })
+    func getMediaStream() -> MediaStream {
+        return mediaStream
     }
 
-    func openInternal(initialRecoverDelay: Int, token: String, mode: StreamingMode, videoDevice: AVCaptureDevice) -> Observable<Bool> {
-        print("Open publication internal to `" + self.url + "`");
-        return Observable<Bool>.create({ observer in
-            var recoverDelay = initialRecoverDelay;
-            if (self.connection == nil) {
-                self.connection = Connection(self)
-            } else {
-                self.connection.stop();
+    func open(_ mediaStream: MediaStream) {
+        self.mediaStream = mediaStream
+        context.execute {
+            let recover: ((Error) -> Void) = { error in
+                print("WebRTC publication to `\(self.publishURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
+                if (self.pc != nil) {
+                    self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
+//                    self.pc.dispose()
+                    self.pc = nil
+                }
+                if (self.httpTask != nil) {
+                    self.httpTask.cancel()
+                    self.httpTask = nil
+                }
+                if (self.recoveryWorkItem != nil) {
+                    self.recoveryWorkItem.cancel();
+                    self.recoveryWorkItem = nil;
+                }
+                self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
+                self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
-
-            if (mode.audio || mode.video) {
-                self.connection.enableAudioVideo(mode);
-                self.connection.setVideoCapture(videoDevice: videoDevice);
-                self.connection.start(serverUrl: self.url + "/publish", token: token, pattern: PubSubPattern.PUBLISH);
+            do {
+                self.pc = MindSDK.createPeerConnection()
+                self.pc.onIceGatheringStateChange = { iceGatheringState in
+                    if (iceGatheringState == .complete) {
+                        self.context.execute {
+                            var data = [String: Any]();
+                            data["type"] = "offer";
+                            data["sdp"] = self.pc.localDescription!.description
+                            data["candidates"] = [Any]();
+                            self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
+                                self.context.execute {
+                                    do {
+                                        if let error = error {
+                                            throw error
+                                        }
+                                        guard let data = data else { return }
+                                        guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                        let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
+                                        self.pc.setRemoteDescription(description, completionHandler: { error in
+                                            self.context.execute {
+                                                if let error = error {
+                                                    recover(error)
+                                                } else {
+                                                    let candidates = json["candidates"] as! [[String:Any]]
+                                                    for candidate in candidates {
+                                                        self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
+                                                    }
+                                                }
+                                            }
+                                        })
+                                    } catch {
+                                        recover(error)
+                                    }
+                                }
+                            })
+                        }
+                    }
+                }
+                self.pc.onIceConnectionStateChange = { iceConnectionState in
+                    self.context.execute {
+                        switch (iceConnectionState) {
+                        case .connected:
+                            self.recoveryDelay = 0;
+                        case .failed:
+                            recover(fatalError("Ice connection failed"));
+                        default:
+                            break;
+                        }
+                    }
+                }
+                let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
+                if (mediaStream.getAudioTrack() != nil) {
+                    self.pc.add(mediaStream.getAudioTrack(), streamIds: [])
+                }
+                if (mediaStream.getVideoTrack() != nil) {
+                    self.pc.add(mediaStream.getVideoTrack(), streamIds: [])
+                }
+                self.pc.offer(for: constraints, completionHandler: { description, error in
+                    self.context.execute {
+                        if let error = error {
+                            recover(error)
+                        } else {
+                            self.pc.setLocalDescription(description!, completionHandler: { error in
+                                if let error = error {
+                                    recover(error)
+                                }
+                            })
+                        }
+                    }
+                })
+            } catch {
+                recover(error)
             }
-            else {
-                self.sendUnpublish();
-                observer.onNext(true);
-            }
-
-            return Disposables.create()
-        })
-    }
-
-    func sendUnpublish() {
-        print("Send unpublish");
-
-        HttpHelper.doPost(url: self.url + "/unpublish", token: self.token, requestBody: [String: Any]()).subscribe(onNext: {
-            dictionary in
-            //all is ok, nothing to do
-        }, onError: {
-            error in
-            print("Unpublish error: " + error.localizedDescription)
-        })
-    }
-
-    func stateChanged(state: State, error: ErrorCode) {
-        switch (state) {
-        case State.IDLE:
-            print("State: IDLE")
-        case State.CONNECTING:
-            print("State: CONNECTING")
-        case State.RUNNING:
-            self.resultObserver.onNext(true);
-            self.recoverDelay = 0;
-        case State.CONNECTING_FAILED, State.RUNNING_FAILED:
-            self.recoverDelay = min(self.recoverDelay + 1, 10);
-            print("WebRTC publication to `" + self.url + "` failed, but it will be recovered in " + self.recoverDelay.description + " seconds")
-            self.close();
-            self.openInternal(initialRecoverDelay: self.recoverDelay, token: token, mode: self.mode, videoDevice: self.videoDevice).delaySubscription(Double(recoverDelay), scheduler: MainScheduler.instance).subscribe(
-                    onNext: { result in
-                        self.resultObserver.onNext(result);
-                    })
         }
     }
 
-    func close() {
-
-        if (self.connection != nil && self.connection.state != State.IDLE) {
-            connection.stop();
+    func close(_ explicitly: Bool) {
+        mediaStream = nil
+        context.execute {
+            if (self.pc != nil) {
+                self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
+//                self.pc.dispose();
+                self.pc = nil;
+            }
+            if (self.httpTask != nil) {
+                self.httpTask.cancel();
+                self.httpTask = nil;
+            }
+            if (self.recoveryWorkItem != nil) {
+                self.recoveryWorkItem.cancel()
+                self.recoveryWorkItem = nil
+            }
+            if (explicitly) {
+                self.httpTask = self.context.newHttpPost(self.unpublishURI, [:], {_,_,_ in })
+            }
+            self.recoveryDelay = 0
         }
     }
 

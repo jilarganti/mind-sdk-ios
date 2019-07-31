@@ -7,24 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */; };
+		C15BE53D22F2080B0035CD11 /* ConferenceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52822F2080A0035CD11 /* ConferenceListener.swift */; };
+		C15BE53E22F2080B0035CD11 /* MediaStreamListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52922F2080A0035CD11 /* MediaStreamListener.swift */; };
+		C15BE53F22F2080B0035CD11 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52A22F2080A0035CD11 /* Camera.swift */; };
+		C15BE54022F2080B0035CD11 /* MediaDeviceRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52B22F2080A0035CD11 /* MediaDeviceRegistry.swift */; };
+		C15BE54122F2080B0035CD11 /* Participant.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52C22F2080A0035CD11 /* Participant.swift */; };
+		C15BE54222F2080B0035CD11 /* ParticipantMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52D22F2080A0035CD11 /* ParticipantMedia.swift */; };
+		C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52E22F2080A0035CD11 /* MindSDK.swift */; };
+		C15BE54422F2080B0035CD11 /* Video.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52F22F2080A0035CD11 /* Video.swift */; };
+		C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */; };
+		C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */; };
+		C15BE54722F2080B0035CD11 /* ConferenceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53222F2080B0035CD11 /* ConferenceContext.swift */; };
+		C15BE54822F2080B0035CD11 /* ConferenceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53322F2080B0035CD11 /* ConferenceProfile.swift */; };
+		C15BE54922F2080B0035CD11 /* Me.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53422F2080B0035CD11 /* Me.swift */; };
+		C15BE54A22F2080B0035CD11 /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53522F2080B0035CD11 /* Message.swift */; };
+		C15BE54B22F2080B0035CD11 /* ConferenceWebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53622F2080B0035CD11 /* ConferenceWebSocket.swift */; };
+		C15BE54C22F2080B0035CD11 /* StreamingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53722F2080B0035CD11 /* StreamingMode.swift */; };
+		C15BE54D22F2080B0035CD11 /* ParticipantRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53822F2080B0035CD11 /* ParticipantRole.swift */; };
+		C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53922F2080B0035CD11 /* MediaStream.swift */; };
+		C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53A22F2080B0035CD11 /* Conference.swift */; };
+		C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53B22F2080B0035CD11 /* Microphone.swift */; };
 		C177010522E86AAA0042291A /* MindSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C17700FB22E86AAA0042291A /* MindSDK.framework */; };
 		C177010A22E86AAA0042291A /* MindSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177010922E86AAA0042291A /* MindSDKTests.swift */; };
-		C177012522E86B5B0042291A /* HttpHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011522E86B5A0042291A /* HttpHelper.swift */; };
-		C177012622E86B5B0042291A /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011622E86B5A0042291A /* Message.swift */; };
-		C177012722E86B5B0042291A /* StreamingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011722E86B5A0042291A /* StreamingMode.swift */; };
-		C177012822E86B5B0042291A /* Conference.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011822E86B5A0042291A /* Conference.swift */; };
-		C177012922E86B5B0042291A /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011922E86B5A0042291A /* Recording.swift */; };
-		C177012A22E86B5B0042291A /* ConferenceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011A22E86B5A0042291A /* ConferenceListener.swift */; };
-		C177012B22E86B5B0042291A /* ConferenceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011B22E86B5A0042291A /* ConferenceLayout.swift */; };
-		C177012C22E86B5B0042291A /* WebRtcPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011C22E86B5A0042291A /* WebRtcPublication.swift */; };
-		C177012D22E86B5B0042291A /* ConferenceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011D22E86B5A0042291A /* ConferenceProfile.swift */; };
-		C177012E22E86B5B0042291A /* WebRtcSubscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011E22E86B5A0042291A /* WebRtcSubscription.swift */; };
-		C177012F22E86B5B0042291A /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177011F22E86B5A0042291A /* Connection.swift */; };
-		C177013022E86B5B0042291A /* MindAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177012022E86B5A0042291A /* MindAPI.swift */; };
-		C177013122E86B5B0042291A /* ParticipantRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177012122E86B5B0042291A /* ParticipantRole.swift */; };
-		C177013222E86B5B0042291A /* Participant.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177012222E86B5B0042291A /* Participant.swift */; };
-		C177013322E86B5B0042291A /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177012322E86B5B0042291A /* Logger.swift */; };
-		C177013422E86B5B0042291A /* MindError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177012422E86B5B0042291A /* MindError.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,27 +43,32 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceLayout.swift; sourceTree = "<group>"; };
+		C15BE52822F2080A0035CD11 /* ConferenceListener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceListener.swift; sourceTree = "<group>"; };
+		C15BE52922F2080A0035CD11 /* MediaStreamListener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MediaStreamListener.swift; sourceTree = "<group>"; };
+		C15BE52A22F2080A0035CD11 /* Camera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		C15BE52B22F2080A0035CD11 /* MediaDeviceRegistry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MediaDeviceRegistry.swift; sourceTree = "<group>"; };
+		C15BE52C22F2080A0035CD11 /* Participant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Participant.swift; sourceTree = "<group>"; };
+		C15BE52D22F2080A0035CD11 /* ParticipantMedia.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParticipantMedia.swift; sourceTree = "<group>"; };
+		C15BE52E22F2080A0035CD11 /* MindSDK.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindSDK.swift; sourceTree = "<group>"; };
+		C15BE52F22F2080A0035CD11 /* Video.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Video.swift; sourceTree = "<group>"; };
+		C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcPublication.swift; sourceTree = "<group>"; };
+		C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcSubscription.swift; sourceTree = "<group>"; };
+		C15BE53222F2080B0035CD11 /* ConferenceContext.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceContext.swift; sourceTree = "<group>"; };
+		C15BE53322F2080B0035CD11 /* ConferenceProfile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceProfile.swift; sourceTree = "<group>"; };
+		C15BE53422F2080B0035CD11 /* Me.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Me.swift; sourceTree = "<group>"; };
+		C15BE53522F2080B0035CD11 /* Message.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
+		C15BE53622F2080B0035CD11 /* ConferenceWebSocket.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceWebSocket.swift; sourceTree = "<group>"; };
+		C15BE53722F2080B0035CD11 /* StreamingMode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StreamingMode.swift; sourceTree = "<group>"; };
+		C15BE53822F2080B0035CD11 /* ParticipantRole.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParticipantRole.swift; sourceTree = "<group>"; };
+		C15BE53922F2080B0035CD11 /* MediaStream.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MediaStream.swift; sourceTree = "<group>"; };
+		C15BE53A22F2080B0035CD11 /* Conference.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Conference.swift; sourceTree = "<group>"; };
+		C15BE53B22F2080B0035CD11 /* Microphone.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Microphone.swift; sourceTree = "<group>"; };
 		C17700FB22E86AAA0042291A /* MindSDK.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MindSDK.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		C17700FF22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C177010422E86AAA0042291A /* MindSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MindSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C177010922E86AAA0042291A /* MindSDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindSDKTests.swift; sourceTree = "<group>"; };
 		C177010B22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C177011522E86B5A0042291A /* HttpHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HttpHelper.swift; sourceTree = "<group>"; };
-		C177011622E86B5A0042291A /* Message.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
-		C177011722E86B5A0042291A /* StreamingMode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StreamingMode.swift; sourceTree = "<group>"; };
-		C177011822E86B5A0042291A /* Conference.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Conference.swift; sourceTree = "<group>"; };
-		C177011922E86B5A0042291A /* Recording.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
-		C177011A22E86B5A0042291A /* ConferenceListener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceListener.swift; sourceTree = "<group>"; };
-		C177011B22E86B5A0042291A /* ConferenceLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceLayout.swift; sourceTree = "<group>"; };
-		C177011C22E86B5A0042291A /* WebRtcPublication.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcPublication.swift; sourceTree = "<group>"; };
-		C177011D22E86B5A0042291A /* ConferenceProfile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceProfile.swift; sourceTree = "<group>"; };
-		C177011E22E86B5A0042291A /* WebRtcSubscription.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcSubscription.swift; sourceTree = "<group>"; };
-		C177011F22E86B5A0042291A /* Connection.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
-		C177012022E86B5A0042291A /* MindAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindAPI.swift; sourceTree = "<group>"; };
-		C177012122E86B5B0042291A /* ParticipantRole.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParticipantRole.swift; sourceTree = "<group>"; };
-		C177012222E86B5B0042291A /* Participant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Participant.swift; sourceTree = "<group>"; };
-		C177012322E86B5B0042291A /* Logger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
-		C177012422E86B5B0042291A /* MindError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindError.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -101,22 +111,27 @@
 		C17700FD22E86AAA0042291A /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				C177011822E86B5A0042291A /* Conference.swift */,
-				C177011B22E86B5A0042291A /* ConferenceLayout.swift */,
-				C177011A22E86B5A0042291A /* ConferenceListener.swift */,
-				C177011D22E86B5A0042291A /* ConferenceProfile.swift */,
-				C177011F22E86B5A0042291A /* Connection.swift */,
-				C177011522E86B5A0042291A /* HttpHelper.swift */,
-				C177012322E86B5B0042291A /* Logger.swift */,
-				C177011622E86B5A0042291A /* Message.swift */,
-				C177012022E86B5A0042291A /* MindAPI.swift */,
-				C177012422E86B5B0042291A /* MindError.swift */,
-				C177012222E86B5B0042291A /* Participant.swift */,
-				C177012122E86B5B0042291A /* ParticipantRole.swift */,
-				C177011922E86B5A0042291A /* Recording.swift */,
-				C177011722E86B5A0042291A /* StreamingMode.swift */,
-				C177011C22E86B5A0042291A /* WebRtcPublication.swift */,
-				C177011E22E86B5A0042291A /* WebRtcSubscription.swift */,
+				C15BE52A22F2080A0035CD11 /* Camera.swift */,
+				C15BE53A22F2080B0035CD11 /* Conference.swift */,
+				C15BE53222F2080B0035CD11 /* ConferenceContext.swift */,
+				C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */,
+				C15BE52822F2080A0035CD11 /* ConferenceListener.swift */,
+				C15BE53322F2080B0035CD11 /* ConferenceProfile.swift */,
+				C15BE53622F2080B0035CD11 /* ConferenceWebSocket.swift */,
+				C15BE53422F2080B0035CD11 /* Me.swift */,
+				C15BE52B22F2080A0035CD11 /* MediaDeviceRegistry.swift */,
+				C15BE53922F2080B0035CD11 /* MediaStream.swift */,
+				C15BE52922F2080A0035CD11 /* MediaStreamListener.swift */,
+				C15BE53522F2080B0035CD11 /* Message.swift */,
+				C15BE53B22F2080B0035CD11 /* Microphone.swift */,
+				C15BE52E22F2080A0035CD11 /* MindSDK.swift */,
+				C15BE52C22F2080A0035CD11 /* Participant.swift */,
+				C15BE52D22F2080A0035CD11 /* ParticipantMedia.swift */,
+				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
+				C15BE53722F2080B0035CD11 /* StreamingMode.swift */,
+				C15BE52F22F2080A0035CD11 /* Video.swift */,
+				C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */,
+				C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */,
 				C17700FF22E86AAA0042291A /* Info.plist */,
 			);
 			path = Sources;
@@ -239,22 +254,27 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C177012522E86B5B0042291A /* HttpHelper.swift in Sources */,
-				C177012F22E86B5B0042291A /* Connection.swift in Sources */,
-				C177013022E86B5B0042291A /* MindAPI.swift in Sources */,
-				C177013222E86B5B0042291A /* Participant.swift in Sources */,
-				C177012D22E86B5B0042291A /* ConferenceProfile.swift in Sources */,
-				C177012622E86B5B0042291A /* Message.swift in Sources */,
-				C177012B22E86B5B0042291A /* ConferenceLayout.swift in Sources */,
-				C177012C22E86B5B0042291A /* WebRtcPublication.swift in Sources */,
-				C177012722E86B5B0042291A /* StreamingMode.swift in Sources */,
-				C177013122E86B5B0042291A /* ParticipantRole.swift in Sources */,
-				C177013322E86B5B0042291A /* Logger.swift in Sources */,
-				C177012A22E86B5B0042291A /* ConferenceListener.swift in Sources */,
-				C177013422E86B5B0042291A /* MindError.swift in Sources */,
-				C177012E22E86B5B0042291A /* WebRtcSubscription.swift in Sources */,
-				C177012822E86B5B0042291A /* Conference.swift in Sources */,
-				C177012922E86B5B0042291A /* Recording.swift in Sources */,
+				C15BE53F22F2080B0035CD11 /* Camera.swift in Sources */,
+				C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */,
+				C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */,
+				C15BE54B22F2080B0035CD11 /* ConferenceWebSocket.swift in Sources */,
+				C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */,
+				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,
+				C15BE54D22F2080B0035CD11 /* ParticipantRole.swift in Sources */,
+				C15BE54022F2080B0035CD11 /* MediaDeviceRegistry.swift in Sources */,
+				C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */,
+				C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */,
+				C15BE54C22F2080B0035CD11 /* StreamingMode.swift in Sources */,
+				C15BE54922F2080B0035CD11 /* Me.swift in Sources */,
+				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
+				C15BE53D22F2080B0035CD11 /* ConferenceListener.swift in Sources */,
+				C15BE54722F2080B0035CD11 /* ConferenceContext.swift in Sources */,
+				C15BE53E22F2080B0035CD11 /* MediaStreamListener.swift in Sources */,
+				C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */,
+				C15BE54222F2080B0035CD11 /* ParticipantMedia.swift in Sources */,
+				C15BE54A22F2080B0035CD11 /* Message.swift in Sources */,
+				C15BE54122F2080B0035CD11 /* Participant.swift in Sources */,
+				C15BE54822F2080B0035CD11 /* ConferenceProfile.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

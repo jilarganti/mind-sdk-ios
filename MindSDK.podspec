@@ -11,11 +11,8 @@ Pod::Spec.new do |spec|
   spec.source_files     = "Sources/**/*.{swift}"
   spec.swift_version    = "5.0"
 
-  spec.dependency "RxSwift", "~> 4.4.1"
-  spec.dependency "Starscream", "= 3.0.6"
-  spec.dependency "RxCocoa", "~> 4.4.1"
-  spec.dependency "RxStarscream", "~> 0.9"
-  spec.dependency "GoogleWebRTC", "= 1.1.24717"
-  spec.dependency "RxAtomic", "~> 4.4.1"
+  spec.dependency "Starscream", "~> 3.1.0"
+  spec.dependency "PromisesSwift", "~> 1.2.8"
+  spec.dependency "GoogleWebRTC", "= 1.1.28604"
 
 end

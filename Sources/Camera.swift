@@ -1,0 +1,89 @@
+import WebRTC
+
+public class Camera {
+
+    private let peerConnectionFactory: RTCPeerConnectionFactory
+    private let facing: AVCaptureDevice.Position
+
+    private var videoSource: RTCVideoSource!
+    private var capturer: RTCCameraVideoCapturer!
+    private var videoTrack: RTCVideoTrack!
+
+    private var width: Int32 = 640
+    private var height: Int32 = 480
+    private var fps: Int = 30
+
+    private var acquisitions: Int = 0
+    
+    init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
+        self.peerConnectionFactory = peerConnectionFactory
+        self.facing = facing
+    }
+
+    // TODO: Synchronized
+    public func set(width: Int32, height: Int32) {
+        self.width = width;
+        self.height = height;
+    }
+
+    // TODO: Synchronized
+    public func set(fps: Int) {
+        self.fps = fps;
+    }
+
+    // TODO: Synchronized
+    func acquire() {
+        if (acquisitions == 0) {
+            videoSource = peerConnectionFactory.videoSource();
+            capturer = RTCCameraVideoCapturer(delegate: videoSource)
+            let device = findCamera(position: facing)
+            capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
+            
+        }
+        acquisitions += 1
+    }
+    
+    // TODO: Synchronized
+    func release() throws {
+        if (acquisitions == 0) {
+            throw fatalError("Camera should be acquired first")
+        }
+        acquisitions -= 1
+        if (acquisitions == 0) {
+            videoTrack  = nil // TODO: Is it enough for disposing the object
+            capturer.stopCapture()
+            videoSource = nil // TODO: Is it enough for disposing the object
+        }
+    }
+    
+    // TODO: Synchronized
+    func getVideoTrack() throws -> RTCVideoTrack {
+        if (videoTrack == nil) {
+            throw fatalError("Camera should be acquired first")
+        }
+        return videoTrack
+    }
+
+    private func findCamera(position: AVCaptureDevice.Position) -> AVCaptureDevice {
+        let captureDevices = RTCCameraVideoCapturer.captureDevices()
+        for device in captureDevices {
+            if device.position == position {
+                return device
+            }
+        }
+        return captureDevices.first!
+    }
+    
+    private func findFormat(device: AVCaptureDevice) -> AVCaptureDevice.Format {
+        let supportedFormats = RTCCameraVideoCapturer.supportedFormats(for: device)
+        for format in supportedFormats {
+            let dimension: CMVideoDimensions = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+            if (width == dimension.width && height == dimension.height) {
+                return format
+            }
+        }
+        return supportedFormats[0]
+    }
+
+}

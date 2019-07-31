@@ -1,0 +1,239 @@
+import WebRTC
+
+public class MindSDK {
+
+    private static var peerConnectionFactory: RTCPeerConnectionFactory!
+    private static var mediaDeviceRegistry: MediaDeviceRegistry!
+
+    private init() {}
+
+    // TODO: Synchronized
+    public class func prepare() -> Void {
+        if (MindSDK.peerConnectionFactory == nil) {
+            RTCInitFieldTrialDictionary([:])
+            RTCInitializeSSL()
+            peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
+            peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
+            mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
+                                                      backCamera: Camera(peerConnectionFactory, .back),
+                                                      microphone: Microphone(peerConnectionFactory));
+
+        }
+    }
+
+    // TODO: Synchronized
+    public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
+        return mediaDeviceRegistry;
+    }
+
+    // TODO: Synchronized
+    public static func release() {
+        RTCCleanupSSL()
+        peerConnectionFactory = nil
+    }
+
+    // TODO: Synchronized
+    static func createPeerConnection() -> RTCPeerConnection {
+        let configuration = RTCConfiguration()
+        configuration.sdpSemantics = RTCSdpSemantics.unifiedPlan
+        let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
+        let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)
+        pc.delegate = pc
+        return pc
+    }
+    
+}
+
+extension RTCPeerConnection: RTCPeerConnectionDelegate {
+
+    private struct Keys {
+        static var onSignalingStateChange: UInt8 = 0
+        static var onConnectionStateChange: UInt8 = 0
+        static var onIceConnectionStateChange: UInt8 = 0
+        static var onIceGatheringStateChange: UInt8 = 0
+        static var onIceCandidate: UInt8 = 0
+        static var onIceCandidatesRemoved: UInt8 = 0
+        static var onAddStream: UInt8 = 0
+        static var onRemoveStream: UInt8 = 0
+        static var onDataChannel: UInt8 = 0
+        static var onRenegotiationNeeded: UInt8 = 0
+        static var onTrack: UInt8 = 0
+    }
+
+    var onSignalingStateChange: ((RTCSignalingState) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onSignalingStateChange) as? ((RTCSignalingState) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onSignalingStateChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onConnectionStateChange: ((RTCPeerConnectionState) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onConnectionStateChange) as? ((RTCPeerConnectionState) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onConnectionStateChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onIceConnectionStateChange: ((RTCIceConnectionState) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onIceConnectionStateChange) as? ((RTCIceConnectionState) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onIceConnectionStateChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onIceGatheringStateChange: ((RTCIceGatheringState) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onIceGatheringStateChange) as? ((RTCIceGatheringState) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onIceGatheringStateChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onIceCandidate: ((RTCIceCandidate) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onIceCandidate) as? ((RTCIceCandidate) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onIceCandidate, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onIceCandidatesRemoved: (([RTCIceCandidate]) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onIceCandidatesRemoved) as? (([RTCIceCandidate]) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onIceCandidatesRemoved, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onAddStream: ((RTCMediaStream) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onAddStream) as? ((RTCMediaStream) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onAddStream, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onRemoveStream: ((RTCMediaStream) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onRemoveStream) as? ((RTCMediaStream) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onRemoveStream, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onDataChannel: ((RTCDataChannel) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onDataChannel) as? ((RTCDataChannel) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onDataChannel, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onRenegotiationNeeded: (() -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onRenegotiationNeeded) as? (() -> Void) else {
+                return {}
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onRenegotiationNeeded, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onTrack: ((RTCRtpReceiver, [RTCMediaStream]) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onTrack) as? ((RTCRtpReceiver, [RTCMediaStream]) -> Void) else {
+                return { _, _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onTrack, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {
+        onSignalingStateChange(stateChanged)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didAdd stream: RTCMediaStream) {
+        onAddStream(stream)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove stream: RTCMediaStream) {
+        onRemoveStream(stream)
+    }
+    
+    public func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {
+        onRenegotiationNeeded()
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {
+        onIceConnectionStateChange(newState)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
+        onIceGatheringStateChange(newState)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didGenerate candidate: RTCIceCandidate) {
+        onIceCandidate(candidate)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {
+        onIceCandidatesRemoved(candidates)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
+        onDataChannel(dataChannel)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didAdd rtpReceiver: RTCRtpReceiver, streams mediaStreams: [RTCMediaStream]) {
+        onTrack(rtpReceiver, mediaStreams)
+    }
+    
+    public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
+        onConnectionStateChange(newState)
+    }
+    
+}

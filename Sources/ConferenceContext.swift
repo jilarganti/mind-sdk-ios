@@ -1,0 +1,90 @@
+import Foundation
+import Starscream
+
+class ConferenceContext {
+
+    private let currentContext = DispatchSpecificKey<ConferenceContext>()
+    
+    private let conferenceURI: String
+    private let dispatchQueue: DispatchQueue
+    private var token: String!
+
+    init(_ conferenceURI: String) {
+        self.conferenceURI = conferenceURI
+        self.dispatchQueue = DispatchQueue(label: conferenceURI, qos: .userInitiated)
+    }
+
+    func prepare(_ token: String) -> Void {
+        self.token = token
+        dispatchQueue.async {
+            self.dispatchQueue.setSpecific(key: self.currentContext, value: self)
+        }
+    }
+
+    func destroy() {
+        // TODO...
+    }
+
+    func execute(_ function: @escaping () -> Void) -> DispatchWorkItem {
+        let item = DispatchWorkItem(block: {
+            function()
+        })
+        if (DispatchQueue.getSpecific(key: currentContext) === self) {
+            item.perform()
+        } else {
+            dispatchQueue.async(execute: item)
+        }
+        return item
+    }
+
+    func schedule(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
+        let item = DispatchWorkItem(block: {
+            function()
+        })
+        dispatchQueue.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
+        return item
+    }
+
+    func executeOnMainThread(_ function: @escaping () -> Void) {
+        let item = DispatchWorkItem(block: {
+            function()
+        })
+        DispatchQueue.main.async(execute: item)
+    }
+    
+    func scheduleOnMainThread(_ function: @escaping () -> Void, _ delayMs: Int) {
+        let item = DispatchWorkItem(block: {
+            function()
+        })
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
+    }
+    
+    func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        request.httpMethod = "get"
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
+        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        task.resume()
+        return task
+    }
+    
+    func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        request.httpMethod = "post"
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try! JSONSerialization.data(withJSONObject: payload, options: [])
+        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        task.resume()
+        return task
+    }
+    
+    func newWebSocket() -> WebSocket {
+        var request = URLRequest(url: URL(string: conferenceURI)!)
+        request.timeoutInterval = 10
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        return WebSocket(request: request)
+    }
+
+}

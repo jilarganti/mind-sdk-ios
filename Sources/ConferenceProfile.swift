@@ -1,7 +1,11 @@
-import Foundation
-
-public enum ConferenceProfile: String, Codable {
+public enum ConferenceProfile: String {
+    
     case HIGH = "high"
-    case MEDIUM = "medium"
+    case MIDDLE = "middle"
     case LOW = "low"
+    
+    static func fromString(_ string: String) -> ConferenceProfile {
+        return ConferenceProfile(rawValue: string)!
+    }
+    
 }
