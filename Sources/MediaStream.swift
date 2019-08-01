@@ -2,6 +2,29 @@ import WebRTC
 
 public class MediaStream {
     
+    public static func of(microphone: Microphone?, camera: Camera?) -> MediaStream {
+        var audioTrack: RTCAudioTrack! = nil
+        if let microphone = microphone {
+            microphone.acquire()
+            audioTrack = try! microphone.getAudioTrack()
+        }
+        var videoTrack: RTCVideoTrack! = nil
+        if let camera = camera {
+            camera.acquire()
+            videoTrack = try! camera.getVideoTrack()
+        }
+        let stream = MediaStream(audioTrack: audioTrack, videoTrack: videoTrack)
+        stream.onclose = {
+            if let microphone = microphone {
+                try! microphone.release();
+            }
+            if let camera = camera {
+                try! camera.release();
+            }
+        }
+        return stream
+    }
+
     var onclose: (() -> Void) = {}
 
     private var listeners = Set<AnyHashable>()
@@ -14,7 +37,7 @@ public class MediaStream {
         self.videoTrack = nil
     }
 
-    init(audioTrack: RTCAudioTrack, videoTrack: RTCVideoTrack) {
+    init(audioTrack: RTCAudioTrack!, videoTrack: RTCVideoTrack!) {
         self.audioTrack = audioTrack
         self.videoTrack = videoTrack
     }
@@ -22,6 +45,7 @@ public class MediaStream {
     public func close() {
         setAudioTrack(nil)
         setVideoTrack(nil)
+        onclose()
     }
 
     // TODO: synchronized
