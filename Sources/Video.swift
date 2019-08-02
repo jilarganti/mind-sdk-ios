@@ -2,39 +2,35 @@ import Foundation
 import WebRTC
 
 public class Video: UIView, MediaStreamListener {
-    
-    private var videoView: UIView!
-    private var videoViewSize: CGSize!
+
+#if arch(arm64)
+    private var videoView: RTCMTLVideoView!
+#else
+    private var videoView: RTCEAGLVideoView!
+#endif
+
     private var stream: MediaStream!
-    
+
     public override init(frame: CGRect) {
-        videoViewSize = CGSize.zero
         super.init(frame: frame)
-        #if arch(arm64)
-            let videoView = RTCMTLVideoView(frame: frame)
-            self.videoView = videoView
-            videoView.videoContentMode = .scaleAspectFit
-        #else
-            let videoView = RTCEAGLVideoView(frame: frame)
-            self.videoView = videoView
-        #endif
+    #if arch(arm64)
+        videoView = RTCMTLVideoView(frame: frame)
+        videoView.videoContentMode = .scaleAspectFit
+    #else
+        videoView = RTCEAGLVideoView(frame: frame)
+    #endif
         addSubview(videoView)
-        backgroundColor = UIColor.yellow // TODO: Remove...
     }
 
     required init?(coder aDecoder: NSCoder) {
-        videoViewSize = CGSize.zero
         super.init(coder: aDecoder)
         #if arch(arm64)
-            let videoView = RTCMTLVideoView(coder: aDecoder)!
-            self.videoView = videoView
+            videoView = RTCMTLVideoView(coder: aDecoder)!
             videoView.videoContentMode = .scaleAspectFit
         #else
-            let videoView = RTCEAGLVideoView(coder: aDecoder)!
-            self.videoView = videoView
+            videoView = RTCEAGLVideoView(coder: aDecoder)!
         #endif
         addSubview(videoView)
-        backgroundColor = UIColor.yellow // TODO: Remove...
     }
     
     /**
@@ -44,7 +40,7 @@ public class Video: UIView, MediaStreamListener {
     public func setMediaStream(_ stream: MediaStream!) {
         if (self.stream != nil) {
             if (self.stream.getVideoTrack() != nil) {
-                self.stream.getVideoTrack()?.remove(videoView as! RTCVideoRenderer)
+                self.stream.getVideoTrack()?.remove(videoView)
             }
             if (self.stream.getAudioTrack() != nil) {
                 self.stream.getAudioTrack()?.isEnabled = false
@@ -54,11 +50,9 @@ public class Video: UIView, MediaStreamListener {
         if (stream == nil) {
             self.stream = nil
         } else {
-            if (self.stream == nil) {
-            }
             stream.addListener(self)
             if (stream.getVideoTrack() != nil) {
-                stream.getVideoTrack()?.add(videoView as! RTCVideoRenderer)
+                stream.getVideoTrack()?.add(videoView)
             }
             if (stream.getAudioTrack() != nil) {
                 stream.getAudioTrack()?.isEnabled = true
@@ -77,14 +71,14 @@ public class Video: UIView, MediaStreamListener {
             }
         }
     }
-    
+
     public func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
         DispatchQueue.main.async {
             if (oldVideoTrack != nil) {
-                oldVideoTrack.remove(self.videoView as! RTCVideoRenderer)
+                oldVideoTrack.remove(self.videoView)
             }
             if (newVideoTrack != nil) {
-                newVideoTrack.add(self.videoView as! RTCVideoRenderer)
+                newVideoTrack.add(self.videoView)
             }
         }
     }
