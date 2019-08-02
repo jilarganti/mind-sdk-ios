@@ -10,6 +10,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
 #endif
 
     private var videoSize: CGSize = CGSize.zero
+    private var scalingMode: UIView.ContentMode = .scaleAspectFit
     private var stream: MediaStream!
 
     public override init(frame: CGRect) {
@@ -17,7 +18,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
     #if arch(arm64)
         videoView = RTCMTLVideoView(frame: frame)
         videoView.delegate = self
-        videoView.videoContentMode = .scaleAspectFit
+        videoView.videoContentMode = scalingMode
     #else
         videoView = RTCEAGLVideoView(frame: frame)
         videoView.delegate = self
@@ -30,7 +31,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
     #if arch(arm64)
         videoView = RTCMTLVideoView(coder: aDecoder)!
         videoView.delegate = self
-        videoView.videoContentMode = .scaleAspectFit
+        videoView.videoContentMode = scalingMode
     #else
         videoView = RTCEAGLVideoView(coder: aDecoder)!
         videoView.delegate = self
@@ -66,6 +67,18 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
             }
             self.stream = stream
         }
+    }
+
+    /**
+     * Configures how the video will fill the allowed layout area. We support two scaling modes: `.scaleAspectFill` and
+     * `.scaleAspectFit`.
+     */
+    public func setScalingMode(_ scalingMode: UIView.ContentMode) {
+        if scalingMode != .scaleAspectFill && scalingMode != .scaleAspectFit {
+            fatalError("Unsupported scaling type: \(scalingMode)")
+        }
+        self.scalingMode = scalingMode
+        setNeedsLayout()
     }
 
     public func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {
@@ -104,9 +117,24 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
             videoView.isHidden = true
         } else {
         #if arch(arm64)
+            videoView.videoContentMode = scalingMode
             videoView.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height) // FIXME: We can't use `videoView.frame = self.view` because somehow `self.frame.y` is 20...
         #else
-            videoView.frame = AVMakeRect(aspectRatio: videoSize, insideRect: bounds)
+            var videoViewBounds = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+            if (scalingMode == .scaleAspectFill) {
+                if (bounds.width / bounds.height >= 1.0 && videoSize.width / videoSize.height < 1.0) {
+                    videoViewBounds = CGRect(x: 0, y: 0, width: bounds.width, height: CGFloat.greatestFiniteMagnitude)
+                } else if (bounds.width / bounds.height < 1.0 && videoSize.width / videoSize.height >= 1.0) {
+                    videoViewBounds = CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: bounds.height)
+                } else {
+                    if (bounds.width / bounds.height > videoSize.width / videoSize.height) {
+                        videoViewBounds = CGRect(x: 0, y: 0, width: bounds.width, height: CGFloat.greatestFiniteMagnitude)
+                    } else {
+                        videoViewBounds = CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: bounds.height)
+                    }
+                }
+            }
+            videoView.frame = AVMakeRect(aspectRatio: videoSize, insideRect: videoViewBounds)
             videoView.center = CGPoint(x: bounds.midX, y: bounds.midY)
         #endif
             videoView.isHidden = false
