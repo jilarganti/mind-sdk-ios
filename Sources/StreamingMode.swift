@@ -26,16 +26,16 @@ public class StreamingMode: Equatable {
     private let audio: Bool
 
     public init(_ video: Bool, _ audio: Bool) {
-        self.video = video;
-        self.audio = audio;
+        self.video = video
+        self.audio = audio
     }
 
     public func isVideo() -> Bool {
-        return video;
+        return video
     }
 
     public func isAudio() -> Bool {
-        return audio;
+        return audio
     }
 
     public static func == (lhs: StreamingMode, rhs: StreamingMode) -> Bool {

@@ -4,7 +4,7 @@ import Starscream
 class ConferenceContext {
 
     private let currentContext = DispatchSpecificKey<ConferenceContext>()
-    
+
     private let conferenceURI: String
     private let dispatchQueue: DispatchQueue
     private var token: String!
@@ -51,14 +51,14 @@ class ConferenceContext {
         })
         DispatchQueue.main.async(execute: item)
     }
-    
+
     func scheduleOnMainThread(_ function: @escaping () -> Void, _ delayMs: Int) {
         let item = DispatchWorkItem(block: {
             function()
         })
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
     }
-    
+
     func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "get"
@@ -68,7 +68,7 @@ class ConferenceContext {
         task.resume()
         return task
     }
-    
+
     func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "post"
@@ -79,7 +79,7 @@ class ConferenceContext {
         task.resume()
         return task
     }
-    
+
     func newWebSocket() -> WebSocket {
         var request = URLRequest(url: URL(string: conferenceURI)!)
         request.timeoutInterval = 10

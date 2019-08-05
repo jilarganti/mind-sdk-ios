@@ -1,16 +1,16 @@
 import WebRTC
 
 public class Microphone {
-    
+
     private let peerConnectionFactory: RTCPeerConnectionFactory
-    
+
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
-    
+
     private var muted: Bool = false
-    
+
     private var acquisitions: Int = 0
-    
+
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
     }
@@ -32,7 +32,7 @@ public class Microphone {
         }
         acquisitions += 1
     }
-    
+
     // TODO: Synchronized
     func release() {
         if (acquisitions == 0) {

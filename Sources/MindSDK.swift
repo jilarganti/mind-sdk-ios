@@ -16,14 +16,14 @@ public class MindSDK {
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
             mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
                                                       backCamera: Camera(peerConnectionFactory, .back),
-                                                      microphone: Microphone(peerConnectionFactory));
+                                                      microphone: Microphone(peerConnectionFactory))
 
         }
     }
 
     // TODO: Synchronized
     public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
-        return mediaDeviceRegistry;
+        return mediaDeviceRegistry
     }
 
     // TODO: Synchronized
@@ -41,7 +41,7 @@ public class MindSDK {
         pc.delegate = pc
         return pc
     }
-    
+
 }
 
 extension RTCPeerConnection: RTCPeerConnectionDelegate {
@@ -195,45 +195,45 @@ extension RTCPeerConnection: RTCPeerConnectionDelegate {
     public func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {
         onSignalingStateChange(stateChanged)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didAdd stream: RTCMediaStream) {
         onAddStream(stream)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove stream: RTCMediaStream) {
         onRemoveStream(stream)
     }
-    
+
     public func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {
         onRenegotiationNeeded()
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {
         onIceConnectionStateChange(newState)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
         onIceGatheringStateChange(newState)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didGenerate candidate: RTCIceCandidate) {
         onIceCandidate(candidate)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {
         onIceCandidatesRemoved(candidates)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
         onDataChannel(dataChannel)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didAdd rtpReceiver: RTCRtpReceiver, streams mediaStreams: [RTCMediaStream]) {
         onTrack(rtpReceiver, mediaStreams)
     }
-    
+
     public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
         onConnectionStateChange(newState)
     }
-    
+
 }

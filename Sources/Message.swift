@@ -29,23 +29,23 @@ public class Message {
     public func getId() -> String {
         return id
     }
-    
+
     public func getSentTo() -> String {
         return sentTo
     }
-    
+
     public func getSentBy() -> String {
         return sentBy
     }
-    
+
     public func getSentAt() -> Int64 {
         return sentAt
     }
-    
+
     public func getText() -> String {
         return text
     }
-    
+
     public func isPersistent() -> Bool {
         return persistent
     }

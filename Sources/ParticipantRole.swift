@@ -7,5 +7,5 @@ public enum ParticipantRole: String {
     static func fromString(_ string: String) -> ParticipantRole {
         return ParticipantRole(rawValue: string)!
     }
-    
+
 }

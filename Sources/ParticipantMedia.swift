@@ -6,18 +6,18 @@ public class ParticipantMedia: Equatable {
 
     private let audio: Bool
     private let video: Bool
-    
+
     init(_ audio: Bool, _ video: Bool) {
         self.audio = audio
         self.video = video
     }
 
     public func isAudio() -> Bool {
-        return audio;
+        return audio
     }
-    
+
     public func isVideo() -> Bool {
-        return video;
+        return video
     }
 
     public static func == (lhs: ParticipantMedia, rhs: ParticipantMedia) -> Bool {

@@ -14,7 +14,7 @@ public class Camera {
     private var fps: Int = 30
 
     private var acquisitions: Int = 0
-    
+
     init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
         self.peerConnectionFactory = peerConnectionFactory
         self.facing = facing
@@ -22,13 +22,13 @@ public class Camera {
 
     // TODO: Synchronized
     public func set(width: Int32, height: Int32) {
-        self.width = width;
-        self.height = height;
+        self.width = width
+        self.height = height
     }
 
     // TODO: Synchronized
     public func set(fps: Int) {
-        self.fps = fps;
+        self.fps = fps
     }
 
     // TODO: Synchronized
@@ -43,7 +43,7 @@ public class Camera {
         }
         acquisitions += 1
     }
-    
+
     // TODO: Synchronized
     func release() {
         if (acquisitions == 0) {
@@ -56,7 +56,7 @@ public class Camera {
             videoSource = nil // TODO: Is it enough for disposing the object
         }
     }
-    
+
     // TODO: Synchronized
     func getVideoTrack() -> RTCVideoTrack {
         if (videoTrack == nil) {
@@ -74,7 +74,7 @@ public class Camera {
         }
         return captureDevices.first!
     }
-    
+
     private func findFormat(device: AVCaptureDevice) -> AVCaptureDevice.Format {
         let supportedFormats = RTCCameraVideoCapturer.supportedFormats(for: device)
         for format in supportedFormats {

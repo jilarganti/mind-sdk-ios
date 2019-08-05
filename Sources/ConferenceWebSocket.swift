@@ -4,26 +4,26 @@ import Starscream
 class ConferenceWebSocket {
 
     private let context: ConferenceContext
-    
+
     private var ws: WebSocket!
     private var pingWorkItem: DispatchWorkItem!
     private var stagnated: Bool
-    
+
     init(_ context: ConferenceContext) {
         self.context = context
         self.stagnated = false
     }
-    
+
     var onOpened: (() -> Void) = {}
 
     var onMessageReceived: ((String) -> Void) = { message in }
-    
+
     var onStagnated: (() -> Void) = {}
-    
+
     var onRecovered: (() -> Void) = {}
-    
+
     var onClosed: ((Int) -> Void) = { code in }
-    
+
     func open() {
         context.execute({
             self.close(false)
@@ -74,7 +74,7 @@ class ConferenceWebSocket {
     func close() {
         close(true)
     }
-    
+
     private func close(_ close: Bool) {
         context.execute {
             if self.ws != nil {

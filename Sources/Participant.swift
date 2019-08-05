@@ -2,7 +2,7 @@ import Foundation
 import Promises
 
 public class Participant {
-  
+
     class func fromJSON(_ context: ConferenceContext, _ json: [String: Any]) -> Participant {
         return Participant(context, json["id"] as! String,
                            json["name"] as! String,
@@ -10,12 +10,12 @@ public class Participant {
                            ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
                            ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
     }
-    
+
     // Thread-Safety: immutable references to thread-safe objects
     private let context: ConferenceContext
     private let subscription: WebRtcSubscription
     private let secondarySubscription: WebRtcSubscription
-    
+
     // Thread-Safety: accessed only on the main thread
     private let id: String
     private var name: String
@@ -41,7 +41,7 @@ public class Participant {
     public func getName() -> String {
         return name
     }
-    
+
     public func setName(_ name: String) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
@@ -70,7 +70,7 @@ public class Participant {
             return false
         }
     }
-    
+
     public func getRole() -> ParticipantRole {
         return role
     }
@@ -107,7 +107,7 @@ public class Participant {
     public func getMedia() -> ParticipantMedia {
         return media
     }
-    
+
     func updateMedia(_ media: ParticipantMedia) -> Bool {
         if (self.media != media) {
             self.media = media
@@ -119,16 +119,16 @@ public class Participant {
 
     func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (subscription.getMode() != mode) {
-            subscription.close();
-            subscription.open(mode, [:]);
+            subscription.close()
+            subscription.open(mode, [:])
         }
-        return subscription.getMediaStream();
+        return subscription.getMediaStream()
     }
 
     public func getSecondaryMedia() -> ParticipantMedia {
         return secondaryMedia
     }
-    
+
     func updateSecondaryMedia(_ secondaryMedia: ParticipantMedia) -> Bool {
         if (self.secondaryMedia != secondaryMedia) {
             self.secondaryMedia = secondaryMedia
@@ -140,10 +140,10 @@ public class Participant {
 
     func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (secondarySubscription.getMode() != mode) {
-            secondarySubscription.close();
-            secondarySubscription.open(mode, [:]);
+            secondarySubscription.close()
+            secondarySubscription.open(mode, [:])
         }
-        return secondarySubscription.getMediaStream();
+        return secondarySubscription.getMediaStream()
     }
 
     func stop() {

@@ -16,7 +16,7 @@ public class Me: Participant {
         self.secondaryPublication = WebRtcPublication("/participants/" + id + "/secondaryMedia", context)
         super.init(context, id, name, role, media, secondaryMedia)
     }
-    
+
     override func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         return publication.getMediaStream()
     }
@@ -31,12 +31,12 @@ public class Me: Participant {
      */
     public func setMediaStream(_ stream: MediaStream!) {
         if (stream == nil || stream.getAudioTrack() == nil && stream.getVideoTrack() == nil) {
-            publication.close(true);
-            media = ParticipantMedia(false, false);
+            publication.close(true)
+            media = ParticipantMedia(false, false)
         } else {
-            publication.close(false);
-            publication.open(stream);
-            media = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil);
+            publication.close(false)
+            publication.open(stream)
+            media = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
         }
     }
 
@@ -53,19 +53,19 @@ public class Me: Participant {
      */
     public func setSecondaryMediaStream(stream: MediaStream!) {
         if (stream == nil || stream.getAudioTrack() == nil && stream.getVideoTrack() == nil) {
-            secondaryPublication.close(true);
-            secondaryMedia = ParticipantMedia(false, false);
+            secondaryPublication.close(true)
+            secondaryMedia = ParticipantMedia(false, false)
         } else {
-            secondaryPublication.close(false);
-            secondaryPublication.open(stream);
-            secondaryMedia = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil);
+            secondaryPublication.close(false)
+            secondaryPublication.open(stream)
+            secondaryMedia = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
         }
     }
 
     override func stop() {
-        publication.close(false);
-        secondaryPublication.close(false);
-        super.stop();
+        publication.close(false)
+        secondaryPublication.close(false)
+        super.stop()
     }
 
 }

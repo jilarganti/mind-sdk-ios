@@ -12,7 +12,7 @@ public class Conference {
     private var ws: ConferenceWebSocket!
     private var recoveryDelay: Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
- 
+
     // Thread-Safety: accessed only on the main thread
     private var name: String!
     private var profile: ConferenceProfile!
@@ -157,7 +157,7 @@ public class Conference {
         }
         return result
     }
-    
+
     /**
      * Leaves the conference if it has been {@link Conference#join(String) joined}. The leaving is a asynchronous
      * operation which assumes closing all connections with the server and freeing all allocated resources. The method
@@ -345,7 +345,7 @@ public class Conference {
     public func getRecordingURL() -> String {
         return recordingURL
     }
-    
+
     /**
      * This method returns {@link MediaStream} of the conference. The returned stream is a mix of all audios and videos
      * (excluding an audio of the local participant) that participants are at the moment streaming to the conference.
@@ -362,11 +362,11 @@ public class Conference {
      */
     public func getMediaStream(_ mode: StreamingMode, _ layout: ConferenceLayout) -> MediaStream {
         if (subscription.getMode() != mode || layout != self.layout) {
-            self.layout = layout;
-            subscription.close();
-            subscription.open(mode, [ "layout": layout.rawValue ]);
+            self.layout = layout
+            subscription.close()
+            subscription.open(mode, [ "layout": layout.rawValue ])
         }
-        return subscription.getMediaStream();
+        return subscription.getMediaStream()
     }
 
     private func updateEntireModel(_ json: [String: Any], _ fire: Bool) {

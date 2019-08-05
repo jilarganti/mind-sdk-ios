@@ -2,7 +2,7 @@ import WebRTC
 
 // Thread-Safety: any public method can be called on any thread
 class WebRtcPublication {
-    
+
     private let publishURI: String
     private let unpublishURI: String
     private let context: ConferenceContext
@@ -39,8 +39,8 @@ class WebRtcPublication {
                     self.httpTask = nil
                 }
                 if (self.recoveryWorkItem != nil) {
-                    self.recoveryWorkItem.cancel();
-                    self.recoveryWorkItem = nil;
+                    self.recoveryWorkItem.cancel()
+                    self.recoveryWorkItem = nil
                 }
                 self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
@@ -50,10 +50,10 @@ class WebRtcPublication {
                 self.pc.onIceGatheringStateChange = { iceGatheringState in
                     if (iceGatheringState == .complete) {
                         self.context.execute {
-                            var data = [String: Any]();
-                            data["type"] = "offer";
+                            var data = [String: Any]()
+                            data["type"] = "offer"
                             data["sdp"] = self.pc.localDescription!.description
-                            data["candidates"] = [Any]();
+                            data["candidates"] = [Any]()
                             self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
                                 self.context.execute {
                                     do {
@@ -87,11 +87,11 @@ class WebRtcPublication {
                     self.context.execute {
                         switch (iceConnectionState) {
                         case .connected:
-                            self.recoveryDelay = 0;
+                            self.recoveryDelay = 0
                         case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]));
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]))
                         default:
-                            break;
+                            break
                         }
                     }
                 }
@@ -126,12 +126,12 @@ class WebRtcPublication {
         context.execute {
             if (self.pc != nil) {
                 self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//                self.pc.dispose();
-                self.pc = nil;
+//                self.pc.dispose()
+                self.pc = nil
             }
             if (self.httpTask != nil) {
-                self.httpTask.cancel();
-                self.httpTask = nil;
+                self.httpTask.cancel()
+                self.httpTask = nil
             }
             if (self.recoveryWorkItem != nil) {
                 self.recoveryWorkItem.cancel()

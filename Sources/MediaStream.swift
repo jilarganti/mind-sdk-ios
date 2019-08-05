@@ -1,7 +1,7 @@
 import WebRTC
 
 public class MediaStream {
-    
+
     public static func of(microphone: Microphone?, camera: Camera?) -> MediaStream {
         var audioTrack: RTCAudioTrack! = nil
         if let microphone = microphone {
@@ -16,10 +16,10 @@ public class MediaStream {
         let stream = MediaStream(audioTrack: audioTrack, videoTrack: videoTrack)
         stream.onclose = {
             if let microphone = microphone {
-                microphone.release();
+                microphone.release()
             }
             if let camera = camera {
-                camera.release();
+                camera.release()
             }
         }
         return stream
@@ -55,39 +55,39 @@ public class MediaStream {
 
     // TODO: synchronized
     func setAudioTrack(_ newAudioTrack: RTCAudioTrack!) {
-        let oldAudioTrack = audioTrack;
+        let oldAudioTrack = audioTrack
         if (newAudioTrack !== oldAudioTrack) {
-            audioTrack = newAudioTrack;
+            audioTrack = newAudioTrack
             for listener in listeners {
-                (listener as! MediaStreamListener).onAudioTrackReplaced(newAudioTrack, oldAudioTrack);
+                (listener as! MediaStreamListener).onAudioTrackReplaced(newAudioTrack, oldAudioTrack)
             }
         }
     }
 
     // TODO: synchronized
     func getVideoTrack() -> RTCVideoTrack!  {
-        return videoTrack;
+        return videoTrack
     }
 
     // TODO: synchronized
     func setVideoTrack(_ newVideoTrack: RTCVideoTrack!) {
-        let oldVideoTrack = videoTrack;
+        let oldVideoTrack = videoTrack
         if (newVideoTrack !== oldVideoTrack) {
-            videoTrack = newVideoTrack;
+            videoTrack = newVideoTrack
             for listener in listeners {
-                (listener as! MediaStreamListener).onVideoTrackReplaced(newVideoTrack, oldVideoTrack);
+                (listener as! MediaStreamListener).onVideoTrackReplaced(newVideoTrack, oldVideoTrack)
             }
         }
     }
 
     // TODO: synchronized
     func addListener(_ listener: MediaStreamListener) {
-        listeners.insert(listener as! AnyHashable);
+        listeners.insert(listener as! AnyHashable)
     }
 
     // TODO: synchronized
     func removeListener(_ listener: MediaStreamListener) {
-        listeners.remove(listener as! AnyHashable);
+        listeners.remove(listener as! AnyHashable)
     }
 
 }

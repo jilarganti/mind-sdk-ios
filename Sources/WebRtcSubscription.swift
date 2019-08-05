@@ -6,12 +6,12 @@ class WebRtcSubscription {
     private let mediaStream: MediaStream
     private let subscribeURI: String
     private let context: ConferenceContext
-    
+
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0;
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpTask: URLSessionDataTask!
-    
+
     private var mode: StreamingMode // TODO: Should be volatile
 
     init(_ mediaURI: String, _ context: ConferenceContext) {
