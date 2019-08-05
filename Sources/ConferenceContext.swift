@@ -25,7 +25,7 @@ class ConferenceContext {
         // TODO...
     }
 
-    func execute(_ function: @escaping () -> Void) -> DispatchWorkItem {
+    @discardableResult func execute(_ function: @escaping () -> Void) -> DispatchWorkItem {
         let item = DispatchWorkItem(block: {
             function()
         })
@@ -37,7 +37,7 @@ class ConferenceContext {
         return item
     }
 
-    func schedule(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
+    @discardableResult func schedule(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
         let item = DispatchWorkItem(block: {
             function()
         })
@@ -59,7 +59,7 @@ class ConferenceContext {
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
     }
 
-    func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+    @discardableResult func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "get"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -69,7 +69,7 @@ class ConferenceContext {
         return task
     }
 
-    func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+    @discardableResult func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "post"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")

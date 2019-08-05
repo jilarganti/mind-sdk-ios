@@ -42,7 +42,7 @@ public class Participant {
         return name
     }
 
-    public func setName(_ name: String) -> Promise<Void> {
+    @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/participants/" + self.id, [ "name":  name ], { data, response, error in
@@ -75,7 +75,7 @@ public class Participant {
         return role
     }
 
-    public func setRole(_ role: ParticipantRole) -> Promise<Void> {
+    @discardableResult  public func setRole(_ role: ParticipantRole) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/participants/" + self.id, [ "name":  role.rawValue ], { data, response, error in

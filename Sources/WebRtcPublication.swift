@@ -45,79 +45,75 @@ class WebRtcPublication {
                 self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
-            do {
-                self.pc = MindSDK.createPeerConnection()
-                self.pc.onIceGatheringStateChange = { iceGatheringState in
-                    if (iceGatheringState == .complete) {
-                        self.context.execute {
-                            var data = [String: Any]()
-                            data["type"] = "offer"
-                            data["sdp"] = self.pc.localDescription!.description
-                            data["candidates"] = [Any]()
-                            self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
-                                self.context.execute {
-                                    do {
-                                        if let error = error {
-                                            throw error
-                                        }
-                                        guard let data = data else { return }
-                                        guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                        let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
-                                        self.pc.setRemoteDescription(description, completionHandler: { error in
-                                            self.context.execute {
-                                                if let error = error {
-                                                    recover(error)
-                                                } else {
-                                                    let candidates = json["candidates"] as! [[String:Any]]
-                                                    for candidate in candidates {
-                                                        self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
-                                                    }
+            self.pc = MindSDK.createPeerConnection()
+            self.pc.onIceGatheringStateChange = { iceGatheringState in
+                if (iceGatheringState == .complete) {
+                    self.context.execute {
+                        var data = [String: Any]()
+                        data["type"] = "offer"
+                        data["sdp"] = self.pc.localDescription!.description
+                        data["candidates"] = [Any]()
+                        self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
+                            self.context.execute {
+                                do {
+                                    if let error = error {
+                                        throw error
+                                    }
+                                    guard let data = data else { return }
+                                    guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                    let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
+                                    self.pc.setRemoteDescription(description, completionHandler: { error in
+                                        self.context.execute {
+                                            if let error = error {
+                                                recover(error)
+                                            } else {
+                                                let candidates = json["candidates"] as! [[String:Any]]
+                                                for candidate in candidates {
+                                                    self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
                                                 }
                                             }
-                                        })
-                                    } catch {
-                                        recover(error)
-                                    }
-                                }
-                            })
-                        }
-                    }
-                }
-                self.pc.onIceConnectionStateChange = { iceConnectionState in
-                    self.context.execute {
-                        switch (iceConnectionState) {
-                        case .connected:
-                            self.recoveryDelay = 0
-                        case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]))
-                        default:
-                            break
-                        }
-                    }
-                }
-                let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
-                if (mediaStream.getAudioTrack() != nil) {
-                    self.pc.add(mediaStream.getAudioTrack(), streamIds: [])
-                }
-                if (mediaStream.getVideoTrack() != nil) {
-                    self.pc.add(mediaStream.getVideoTrack(), streamIds: [])
-                }
-                self.pc.offer(for: constraints, completionHandler: { description, error in
-                    self.context.execute {
-                        if let error = error {
-                            recover(error)
-                        } else {
-                            self.pc.setLocalDescription(description!, completionHandler: { error in
-                                if let error = error {
+                                        }
+                                    })
+                                } catch {
                                     recover(error)
                                 }
-                            })
-                        }
+                            }
+                        })
                     }
-                })
-            } catch {
-                recover(error)
+                }
             }
+            self.pc.onIceConnectionStateChange = { iceConnectionState in
+                self.context.execute {
+                    switch (iceConnectionState) {
+                    case .connected:
+                        self.recoveryDelay = 0
+                    case .failed:
+                        recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]))
+                    default:
+                        break
+                    }
+                }
+            }
+            let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
+            if (mediaStream.getAudioTrack() != nil) {
+                self.pc.add(mediaStream.getAudioTrack(), streamIds: [])
+            }
+            if (mediaStream.getVideoTrack() != nil) {
+                self.pc.add(mediaStream.getVideoTrack(), streamIds: [])
+            }
+            self.pc.offer(for: constraints, completionHandler: { description, error in
+                self.context.execute {
+                    if let error = error {
+                        recover(error)
+                    } else {
+                        self.pc.setLocalDescription(description!, completionHandler: { error in
+                            if let error = error {
+                                recover(error)
+                            }
+                        })
+                    }
+                }
+            })
         }
     }
 

@@ -56,7 +56,7 @@ public class Conference {
      * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
      * - Returns: The {@link CompletableFuture} that resolves to {@link Me}.
      */
-    public func join(token: String) -> Promise<Me> {
+    @discardableResult public func join(token: String) -> Promise<Me> {
         let result = Promise<Me>.pending()
         recordingURL = self.uri + "recording?access_token=" + token
         context.prepare(token)
@@ -164,7 +164,7 @@ public class Conference {
      * returns a {@link CompletableFuture} that either resolves (if leaving succeed) or throws an exception (if leaving
      * failed). After leaving all the objects related to the conference shouldn't be used again.
      */
-    public func exit() -> Promise<Void> {
+    @discardableResult public func exit() -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             if self.recoveryWorkItem != nil {
@@ -223,7 +223,7 @@ public class Conference {
      * - Parameter name: The new name for the conference
      * - Returns: The {@link CompletableFuture} that resolves when the renaming is completed
      */
-    public func setName(_ name: String) -> Promise<Void> {
+    @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/", [ "name":  name ], { data, response, error in
@@ -287,7 +287,7 @@ public class Conference {
      *
      * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
      */
-    public func startRecording() -> Promise<Void> {
+    @discardableResult public func startRecording() -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/recording/start", [:], { data, response, error in
@@ -315,7 +315,7 @@ public class Conference {
      *
      * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
      */
-    public func stopRecording() -> Promise<Void> {
+    @discardableResult public func stopRecording() -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/recording/start", [:], { data, response, error in
@@ -434,7 +434,7 @@ public class Conference {
         if (location == "/") {
             profile = ConferenceProfile.fromString(json["profile"] as! String)
             if (name != (json["name"] as! String)) {
-                name = json["name"] as! String
+                name = json["name"] as? String
                 if (fire) {
                     context.executeOnMainThread {
                         self.listener.onConferenceNameChanged(self.name)
