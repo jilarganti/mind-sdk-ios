@@ -131,7 +131,9 @@ public class Conference {
                 }
             }
             self.ws.onRecovered = {
-                print("Participant session recovered")
+                self.context.execute {
+                    print("Participant session recovered")
+                }
             }
             self.ws.onClosed = { code in
                 self.context.execute {
@@ -147,8 +149,7 @@ public class Conference {
                                 self.exit()
                             }
                         default:
-                            recover(fatalError("WebSocket closed: \(code)"))
-                            break
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
                     }
                 }
             }

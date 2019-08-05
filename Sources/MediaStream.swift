@@ -6,20 +6,20 @@ public class MediaStream {
         var audioTrack: RTCAudioTrack! = nil
         if let microphone = microphone {
             microphone.acquire()
-            audioTrack = try! microphone.getAudioTrack()
+            audioTrack = microphone.getAudioTrack()
         }
         var videoTrack: RTCVideoTrack! = nil
         if let camera = camera {
             camera.acquire()
-            videoTrack = try! camera.getVideoTrack()
+            videoTrack = camera.getVideoTrack()
         }
         let stream = MediaStream(audioTrack: audioTrack, videoTrack: videoTrack)
         stream.onclose = {
             if let microphone = microphone {
-                try! microphone.release();
+                microphone.release();
             }
             if let camera = camera {
-                try! camera.release();
+                camera.release();
             }
         }
         return stream

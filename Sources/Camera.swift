@@ -45,9 +45,9 @@ public class Camera {
     }
     
     // TODO: Synchronized
-    func release() throws {
+    func release() {
         if (acquisitions == 0) {
-            throw fatalError("Camera should be acquired first")
+            fatalError("Camera should be acquired first")
         }
         acquisitions -= 1
         if (acquisitions == 0) {
@@ -58,9 +58,9 @@ public class Camera {
     }
     
     // TODO: Synchronized
-    func getVideoTrack() throws -> RTCVideoTrack {
+    func getVideoTrack() -> RTCVideoTrack {
         if (videoTrack == nil) {
-            throw fatalError("Camera should be acquired first")
+            fatalError("Camera should be acquired first")
         }
         return videoTrack
     }

@@ -14,7 +14,7 @@ public class Microphone {
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
     }
-    
+
     // TODO: Synchronized
     public func setMuted(muted: Bool) {
         self.muted = muted
@@ -22,7 +22,7 @@ public class Microphone {
             audioTrack.isEnabled = !muted
         }
     }
-    
+
     // TODO: Synchronized
     func acquire() {
         if (acquisitions == 0) {
@@ -34,9 +34,9 @@ public class Microphone {
     }
     
     // TODO: Synchronized
-    func release() throws {
+    func release() {
         if (acquisitions == 0) {
-            throw fatalError("Microphone should be acquired first")
+            fatalError("Microphone should be acquired first")
         }
         acquisitions -= 1
         if (acquisitions == 0) {
@@ -46,9 +46,9 @@ public class Microphone {
     }
 
     // TODO: Synchronized
-    func getAudioTrack() throws -> RTCAudioTrack {
+    func getAudioTrack() -> RTCAudioTrack {
         if (audioTrack == nil) {
-            throw fatalError("Microphone should be acquired first")
+            fatalError("Microphone should be acquired first")
         }
         return audioTrack
     }

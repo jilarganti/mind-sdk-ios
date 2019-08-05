@@ -93,7 +93,7 @@ class WebRtcSubscription {
                             case .connected:
                                 self.recoveryDelay = 0;
                             case .failed:
-                                recover(fatalError("Ice connection failed"));
+                                recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]));
                             default:
                                 break;
                         }
