@@ -62,9 +62,7 @@ class ConferenceContext {
     }
 
     @discardableResult func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
-        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
-            fatalError("Not on context thread")
-        }
+        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "get"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -75,9 +73,7 @@ class ConferenceContext {
     }
 
     @discardableResult func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
-        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
-            fatalError("Not on context thread")
-        }
+        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "post"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -89,9 +85,7 @@ class ConferenceContext {
     }
 
     func newWebSocket() -> WebSocket {
-        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
-            fatalError("Not on context thread")
-        }
+        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
         var request = URLRequest(url: URL(string: conferenceURI)!)
         request.timeoutInterval = 10
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")

@@ -50,9 +50,7 @@ public class Camera {
     func release() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        if (acquisitions == 0) {
-            fatalError("Camera should be acquired first")
-        }
+        precondition(acquisitions > 0, "Camera should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
             videoTrack  = nil // TODO: Is it enough for disposing the object
@@ -64,9 +62,7 @@ public class Camera {
     func getVideoTrack() -> RTCVideoTrack {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        if (videoTrack == nil) {
-            fatalError("Camera should be acquired first")
-        }
+        precondition(videoTrack != nil, "Camera should be acquired first")
         return videoTrack
     }
 

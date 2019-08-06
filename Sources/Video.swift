@@ -74,9 +74,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
      * `.scaleAspectFit`.
      */
     public func setScalingMode(_ scalingMode: UIView.ContentMode) {
-        if scalingMode != .scaleAspectFill && scalingMode != .scaleAspectFit {
-            fatalError("Unsupported scaling type: \(scalingMode)")
-        }
+        precondition(scalingMode == .scaleAspectFill || scalingMode == .scaleAspectFit, "Unsupported scaling type: \(scalingMode)")
         self.scalingMode = scalingMode
         setNeedsLayout()
     }

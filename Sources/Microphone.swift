@@ -38,9 +38,7 @@ public class Microphone {
     func release() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        if (acquisitions == 0) {
-            fatalError("Microphone should be acquired first")
-        }
+        precondition(acquisitions > 0, "Microphone should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
             audioTrack = nil // TODO: Is it enough for disposing the object
@@ -51,9 +49,7 @@ public class Microphone {
     func getAudioTrack() -> RTCAudioTrack {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        if (audioTrack == nil) {
-            fatalError("Microphone should be acquired first")
-        }
+        precondition(audioTrack != nil, "Microphone should be acquired first")
         return audioTrack
     }
 
