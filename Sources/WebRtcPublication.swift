@@ -3,16 +3,19 @@ import WebRTC
 // Thread-Safety: any public method can be called on any thread
 class WebRtcPublication {
 
+    // Thread-Safety: immutable references to thread-safe objects
     private let publishURI: String
     private let unpublishURI: String
     private let context: ConferenceContext
 
+    // Thread-Safety: accessed only on the context thread
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpTask: URLSessionDataTask!
 
-    private var mediaStream: MediaStream! // TODO: Should be volatile
+    // Thread-Safety: accessed with a lock on `self`
+    private var mediaStream: MediaStream!
 
     init(_ mediaURI: String, _ context: ConferenceContext) {
         self.publishURI = mediaURI + "/publish"
@@ -21,10 +24,14 @@ class WebRtcPublication {
     }
 
     func getMediaStream() -> MediaStream {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         return mediaStream
     }
 
     func open(_ mediaStream: MediaStream) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         self.mediaStream = mediaStream
         context.execute {
             let recover: ((Error) -> Void) = { error in
@@ -118,6 +125,8 @@ class WebRtcPublication {
     }
 
     func close(_ explicitly: Bool) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         mediaStream = nil
         context.execute {
             if (self.pc != nil) {

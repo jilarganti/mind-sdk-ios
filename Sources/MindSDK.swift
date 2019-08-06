@@ -7,8 +7,9 @@ public class MindSDK {
 
     private init() {}
 
-    // TODO: Synchronized
-    public class func prepare() -> Void {
+    public static func prepare() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (MindSDK.peerConnectionFactory == nil) {
             RTCInitFieldTrialDictionary([:])
             RTCInitializeSSL()
@@ -21,19 +22,22 @@ public class MindSDK {
         }
     }
 
-    // TODO: Synchronized
     public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         return mediaDeviceRegistry
     }
 
-    // TODO: Synchronized
     public static func release() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         RTCCleanupSSL()
         peerConnectionFactory = nil
     }
 
-    // TODO: Synchronized
     static func createPeerConnection() -> RTCPeerConnection {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         let configuration = RTCConfiguration()
         configuration.sdpSemantics = RTCSdpSemantics.unifiedPlan
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)

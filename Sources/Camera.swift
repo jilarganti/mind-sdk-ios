@@ -20,19 +20,22 @@ public class Camera {
         self.facing = facing
     }
 
-    // TODO: Synchronized
     public func set(width: Int32, height: Int32) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         self.width = width
         self.height = height
     }
 
-    // TODO: Synchronized
     public func set(fps: Int) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         self.fps = fps
     }
 
-    // TODO: Synchronized
     func acquire() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
             videoSource = peerConnectionFactory.videoSource();
             capturer = RTCCameraVideoCapturer(delegate: videoSource)
@@ -44,8 +47,9 @@ public class Camera {
         acquisitions += 1
     }
 
-    // TODO: Synchronized
     func release() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
             fatalError("Camera should be acquired first")
         }
@@ -57,8 +61,9 @@ public class Camera {
         }
     }
 
-    // TODO: Synchronized
     func getVideoTrack() -> RTCVideoTrack {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (videoTrack == nil) {
             fatalError("Camera should be acquired first")
         }

@@ -3,16 +3,19 @@ import WebRTC
 // Thread-Safety: any public method can be called on any thread
 class WebRtcSubscription {
 
+    // Thread-Safety: immutable references to thread-safe objects
     private let mediaStream: MediaStream
     private let subscribeURI: String
     private let context: ConferenceContext
 
+    // Thread-Safety: accessed only on the context thread
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0;
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpTask: URLSessionDataTask!
 
-    private var mode: StreamingMode // TODO: Should be volatile
+    // Thread-Safety: accessed with a lock on `self`
+    private var mode: StreamingMode
 
     init(_ mediaURI: String, _ context: ConferenceContext) {
         self.subscribeURI = mediaURI + "/subscribe"
@@ -26,7 +29,9 @@ class WebRtcSubscription {
         return self.mediaStream
     }
 
-    func open(_ mode: StreamingMode, _ data: [String: Any]) -> Void {
+    func open(_ mode: StreamingMode, _ data: [String: Any]) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         self.mode = mode
         context.execute {
             let recover: ((Error) -> Void) = { error in
@@ -129,6 +134,8 @@ class WebRtcSubscription {
     }
 
     func close() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         mode = StreamingMode(false, false);
         context.execute {
             if (self.pc != nil) {
@@ -150,11 +157,9 @@ class WebRtcSubscription {
         }
     }
 
-    func isClosed() -> Bool {
-        return pc == nil;
-    }
-
     func getMode() -> StreamingMode {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         return mode;
     }
 

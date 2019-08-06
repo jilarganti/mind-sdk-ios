@@ -15,16 +15,18 @@ public class Microphone {
         self.peerConnectionFactory = peerConnectionFactory
     }
 
-    // TODO: Synchronized
     public func setMuted(muted: Bool) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         self.muted = muted
         if (acquisitions > 0) {
             audioTrack.isEnabled = !muted
         }
     }
 
-    // TODO: Synchronized
     func acquire() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
             audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
             audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
@@ -33,8 +35,9 @@ public class Microphone {
         acquisitions += 1
     }
 
-    // TODO: Synchronized
     func release() {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
             fatalError("Microphone should be acquired first")
         }
@@ -45,8 +48,9 @@ public class Microphone {
         }
     }
 
-    // TODO: Synchronized
     func getAudioTrack() -> RTCAudioTrack {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         if (audioTrack == nil) {
             fatalError("Microphone should be acquired first")
         }

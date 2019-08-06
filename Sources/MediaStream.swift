@@ -48,13 +48,15 @@ public class MediaStream {
         onclose()
     }
 
-    // TODO: synchronized
     func getAudioTrack() -> RTCAudioTrack! {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         return audioTrack
     }
 
-    // TODO: synchronized
     func setAudioTrack(_ newAudioTrack: RTCAudioTrack!) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         let oldAudioTrack = audioTrack
         if (newAudioTrack !== oldAudioTrack) {
             audioTrack = newAudioTrack
@@ -64,13 +66,15 @@ public class MediaStream {
         }
     }
 
-    // TODO: synchronized
     func getVideoTrack() -> RTCVideoTrack!  {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         return videoTrack
     }
 
-    // TODO: synchronized
     func setVideoTrack(_ newVideoTrack: RTCVideoTrack!) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         let oldVideoTrack = videoTrack
         if (newVideoTrack !== oldVideoTrack) {
             videoTrack = newVideoTrack
@@ -80,13 +84,15 @@ public class MediaStream {
         }
     }
 
-    // TODO: synchronized
     func addListener(_ listener: MediaStreamListener) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         listeners.insert(listener as! AnyHashable)
     }
 
-    // TODO: synchronized
     func removeListener(_ listener: MediaStreamListener) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
         listeners.remove(listener as! AnyHashable)
     }
 

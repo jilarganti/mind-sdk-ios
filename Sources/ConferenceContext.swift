@@ -3,10 +3,12 @@ import Starscream
 
 class ConferenceContext {
 
+    // Thread-Safety: immutable references to thread-safe objects
     private let currentContext = DispatchSpecificKey<ConferenceContext>()
-
     private let conferenceURI: String
     private let dispatchQueue: DispatchQueue
+
+    // Thread-Safety: accessed only on the context thread
     private var token: String!
 
     init(_ conferenceURI: String) {
@@ -14,9 +16,9 @@ class ConferenceContext {
         self.dispatchQueue = DispatchQueue(label: conferenceURI, qos: .userInitiated)
     }
 
-    func prepare(_ token: String) -> Void {
-        self.token = token
+    func prepare(_ token: String) {
         dispatchQueue.async {
+            self.token = token
             self.dispatchQueue.setSpecific(key: self.currentContext, value: self)
         }
     }
@@ -60,6 +62,9 @@ class ConferenceContext {
     }
 
     @discardableResult func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
+            fatalError("Not on context thread")
+        }
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "get"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -70,6 +75,9 @@ class ConferenceContext {
     }
 
     @discardableResult func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
+            fatalError("Not on context thread")
+        }
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "post"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -81,6 +89,9 @@ class ConferenceContext {
     }
 
     func newWebSocket() -> WebSocket {
+        if (DispatchQueue.getSpecific(key: currentContext) !== self) {
+            fatalError("Not on context thread")
+        }
         var request = URLRequest(url: URL(string: conferenceURI)!)
         request.timeoutInterval = 10
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")

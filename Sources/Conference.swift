@@ -3,6 +3,7 @@ import Promises
 
 public class Conference {
 
+    // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
     private let listener: ConferenceListener
     private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
