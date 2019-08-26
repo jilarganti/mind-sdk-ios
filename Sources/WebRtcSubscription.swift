@@ -91,13 +91,13 @@ class WebRtcSubscription {
                     }
                 }
             }
-            self.pc.onIceConnectionStateChange = { iceConnectionState in
+            self.pc.onConnectionStateChange = { connectionState in
                 self.context.execute {
-                    switch (iceConnectionState) {
+                    switch (connectionState) {
                         case .connected:
                             self.recoveryDelay = 0;
                         case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Ice connection failed"]));
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]));
                         default:
                             break;
                     }
