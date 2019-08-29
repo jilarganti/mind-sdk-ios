@@ -61,7 +61,7 @@ public class Conference {
      */
     @discardableResult public func join(token: String) -> Promise<Me> {
         let result = Promise<Me>.pending()
-        recordingURL = self.uri + "recording?access_token=" + token
+        recordingURL = self.uri + "/recording?access_token=" + token
         context.prepare(token)
         context.execute {
             self.ws = ConferenceWebSocket(self.context)

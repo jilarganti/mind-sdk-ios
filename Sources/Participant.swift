@@ -29,7 +29,7 @@ public class Participant {
         self.name = name
         self.role = role
         self.media = media
-        self.subscription = WebRtcSubscription("/participants" + id + "/media", context)
+        self.subscription = WebRtcSubscription("/participants/" + id + "/media", context)
         self.secondaryMedia = secondaryMedia
         self.secondarySubscription = WebRtcSubscription("/participants/" + id + "/secondaryMedia", context)
     }
