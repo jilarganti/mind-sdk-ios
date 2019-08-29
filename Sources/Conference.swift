@@ -5,6 +5,7 @@ public class Conference {
 
     // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
+    private let id: String
     private let listener: ConferenceListener
     private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
     private let subscription: WebRtcSubscription
@@ -36,6 +37,7 @@ public class Conference {
      */
     public init(uri: String, listener: ConferenceListener) {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        self.id = self.uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
         self.listener = listener
         self.profile = nil
         self.name = nil
@@ -194,7 +196,7 @@ public class Conference {
      * - Returns: The ID of the conference.
      */
     public func getId() -> String {
-        return uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
+        return id
     }
 
     /**
