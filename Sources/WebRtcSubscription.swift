@@ -29,6 +29,12 @@ class WebRtcSubscription {
         return self.mediaStream
     }
 
+    func getMode() -> StreamingMode {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        return mode;
+    }
+
     func open(_ mode: StreamingMode, _ data: [String: Any]) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
@@ -36,21 +42,7 @@ class WebRtcSubscription {
         context.execute {
             let recover: ((Error) -> Void) = { error in
                 print("WebRTC subscription to `\(self.subscribeURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
-                if (self.pc != nil) {
-                    self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//                    self.pc.dispose()
-                    self.pc = nil
-                }
-                self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
-                self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
-                if (self.httpTask != nil) {
-                    self.httpTask.cancel()
-                    self.httpTask = nil
-                }
-                if (self.recoveryWorkItem != nil) {
-                    self.recoveryWorkItem.cancel();
-                    self.recoveryWorkItem = nil;
-                }
+                self.abort()
                 self.recoveryWorkItem = self.context.schedule({ self.open(mode, data) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
@@ -138,29 +130,27 @@ class WebRtcSubscription {
         defer { objc_sync_exit(self) }
         mode = StreamingMode(false, false);
         context.execute {
-            if (self.pc != nil) {
-                self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//                self.pc.dispose();
-                self.pc = nil;
-            }
-            if (self.httpTask != nil) {
-                self.httpTask.cancel();
-                self.httpTask = nil;
-            }
-            self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
-            self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
-            if (self.recoveryWorkItem != nil) {
-                self.recoveryWorkItem.cancel()
-                self.recoveryWorkItem = nil
-            }
+            self.abort()
             self.recoveryDelay = 0
         }
     }
 
-    func getMode() -> StreamingMode {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        return mode;
+    private func abort() {
+        if (self.pc != nil) {
+            self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
+//            self.pc.dispose();
+            self.pc = nil;
+        }
+        if (self.httpTask != nil) {
+            self.httpTask.cancel();
+            self.httpTask = nil;
+        }
+        self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
+        self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
+        if (self.recoveryWorkItem != nil) {
+            self.recoveryWorkItem.cancel()
+            self.recoveryWorkItem = nil
+        }
     }
 
 }

@@ -36,19 +36,7 @@ class WebRtcPublication {
         context.execute {
             let recover: ((Error) -> Void) = { error in
                 print("WebRTC publication to `\(self.publishURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
-                if (self.pc != nil) {
-                    self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//                    self.pc.dispose()
-                    self.pc = nil
-                }
-                if (self.httpTask != nil) {
-                    self.httpTask.cancel()
-                    self.httpTask = nil
-                }
-                if (self.recoveryWorkItem != nil) {
-                    self.recoveryWorkItem.cancel()
-                    self.recoveryWorkItem = nil
-                }
+                self.abort()
                 self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
@@ -129,23 +117,27 @@ class WebRtcPublication {
         defer { objc_sync_exit(self) }
         mediaStream = nil
         context.execute {
-            if (self.pc != nil) {
-                self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//                self.pc.dispose()
-                self.pc = nil
-            }
-            if (self.httpTask != nil) {
-                self.httpTask.cancel()
-                self.httpTask = nil
-            }
-            if (self.recoveryWorkItem != nil) {
-                self.recoveryWorkItem.cancel()
-                self.recoveryWorkItem = nil
-            }
+            self.abort()
             if (explicitly) {
                 self.httpTask = self.context.newHttpPost(self.unpublishURI, [:], {_,_,_ in })
             }
             self.recoveryDelay = 0
+        }
+    }
+
+    private func abort() {
+        if (self.pc != nil) {
+            self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
+//            self.pc.dispose()
+            self.pc = nil
+        }
+        if (self.httpTask != nil) {
+            self.httpTask.cancel()
+            self.httpTask = nil
+        }
+        if (self.recoveryWorkItem != nil) {
+            self.recoveryWorkItem.cancel()
+            self.recoveryWorkItem = nil
         }
     }
 
