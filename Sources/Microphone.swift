@@ -15,6 +15,7 @@ public class Microphone {
         self.peerConnectionFactory = peerConnectionFactory
     }
 
+    @available(*, deprecated, message: "Use setMediaStream method of Me class instead")
     public func setMuted(muted: Bool) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }

@@ -34,7 +34,6 @@ public class Me: Participant {
             publication.close(true)
             media = ParticipantMedia(false, false)
         } else {
-            publication.close(false)
             publication.open(stream)
             media = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
         }
@@ -56,7 +55,6 @@ public class Me: Participant {
             secondaryPublication.close(true)
             secondaryMedia = ParticipantMedia(false, false)
         } else {
-            secondaryPublication.close(false)
             secondaryPublication.open(stream)
             secondaryMedia = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
         }

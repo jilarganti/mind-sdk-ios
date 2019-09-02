@@ -13,6 +13,8 @@ class WebRtcPublication {
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpTask: URLSessionDataTask!
+    private var audioTransceiver: RTCRtpTransceiver!
+    private var videoTransceiver: RTCRtpTransceiver!
 
     // Thread-Safety: accessed with a lock on `self`
     private var mediaStream: MediaStream!
@@ -40,75 +42,90 @@ class WebRtcPublication {
                 self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
-            self.pc = MindSDK.createPeerConnection()
-            self.pc.onIceGatheringStateChange = { iceGatheringState in
-                if (iceGatheringState == .complete) {
-                    self.context.execute {
-                        var data = [String: Any]()
-                        data["type"] = "offer"
-                        data["sdp"] = self.pc.localDescription!.description
-                        data["candidates"] = [Any]()
-                        self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
-                            self.context.execute {
-                                do {
-                                    if let error = error {
-                                        throw error
-                                    }
-                                    guard let data = data else { return }
-                                    guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                    let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
-                                    self.pc.setRemoteDescription(description, completionHandler: { error in
-                                        self.context.execute {
-                                            if let error = error {
-                                                recover(error)
-                                            } else {
-                                                let candidates = json["candidates"] as! [[String:Any]]
-                                                for candidate in candidates {
-                                                    self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
+            if (self.pc == nil) {
+                var negotiationNeeded = true
+                self.pc = MindSDK.createPeerConnection()
+                self.pc.onIceGatheringStateChange = { iceGatheringState in
+                    if (iceGatheringState == .complete && negotiationNeeded) {
+                        self.context.execute {
+                            negotiationNeeded = false
+                            var data = [String: Any]()
+                            data["type"] = "offer"
+                            data["sdp"] = self.pc.localDescription!.description
+                            data["candidates"] = [Any]()
+                            self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
+                                self.context.execute {
+                                    do {
+                                        if let error = error {
+                                            throw error
+                                        }
+                                        guard let data = data else { return }
+                                        guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                        let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
+                                        self.pc.setRemoteDescription(description, completionHandler: { error in
+                                            self.context.execute {
+                                                if let error = error {
+                                                    recover(error)
+                                                } else {
+                                                    let candidates = json["candidates"] as! [[String:Any]]
+                                                    for candidate in candidates {
+                                                        self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
+                                                    }
                                                 }
+                                            }
+                                        })
+                                    } catch {
+                                        recover(error)
+                                    }
+                                }
+                            })
+                        }
+                    }
+                }
+                self.pc.onConnectionStateChange = { connectionState in
+                    self.context.execute {
+                        switch (connectionState) {
+                        case .connected:
+                            self.recoveryDelay = 0
+                        case .failed:
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
+                        default:
+                            break
+                        }
+                    }
+                }
+                self.pc.onRenegotiationNeeded = {
+                    self.context.execute {
+                        negotiationNeeded = true
+                        let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
+                        self.pc.offer(for: constraints, completionHandler: { description, error in
+                            self.context.execute {
+                                if let error = error {
+                                    recover(error)
+                                } else {
+                                    self.pc.setLocalDescription(description!, completionHandler: { error in
+                                        if let error = error {
+                                            recover(error)
+                                        } else {
+                                            if (self.pc.iceGatheringState == .complete) {
+                                                self.pc.onIceGatheringStateChange(.complete)
                                             }
                                         }
                                     })
-                                } catch {
-                                    recover(error)
                                 }
                             }
                         })
                     }
                 }
+                let inactive = RTCRtpTransceiverInit()
+                inactive.direction = .inactive
+                self.audioTransceiver = self.pc.addTransceiver(of: .audio, init: inactive)
+                self.videoTransceiver = self.pc.addTransceiver(of: .video, init: inactive)
             }
-            self.pc.onConnectionStateChange = { connectionState in
-                self.context.execute {
-                    switch (connectionState) {
-                    case .connected:
-                        self.recoveryDelay = 0
-                    case .failed:
-                        recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
-                    default:
-                        break
-                    }
-                }
-            }
-            let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
-            if (mediaStream.getAudioTrack() != nil) {
-                self.pc.add(mediaStream.getAudioTrack(), streamIds: [])
-            }
-            if (mediaStream.getVideoTrack() != nil) {
-                self.pc.add(mediaStream.getVideoTrack(), streamIds: [])
-            }
-            self.pc.offer(for: constraints, completionHandler: { description, error in
-                self.context.execute {
-                    if let error = error {
-                        recover(error)
-                    } else {
-                        self.pc.setLocalDescription(description!, completionHandler: { error in
-                            if let error = error {
-                                recover(error)
-                            }
-                        })
-                    }
-                }
-            })
+            self.audioTransceiver.sender.track = mediaStream.getAudioTrack()
+            self.audioTransceiver.direction = mediaStream.getAudioTrack() != nil ? .sendOnly : .inactive
+            self.videoTransceiver.sender.track = mediaStream.getVideoTrack()
+            self.videoTransceiver.direction = mediaStream.getVideoTrack() != nil ? .sendOnly : .inactive
         }
     }
 
@@ -130,6 +147,8 @@ class WebRtcPublication {
             self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
 //            self.pc.dispose()
             self.pc = nil
+            self.audioTransceiver = nil
+            self.videoTransceiver = nil
         }
         if (self.httpTask != nil) {
             self.httpTask.cancel()
