@@ -97,8 +97,7 @@ class WebRtcPublication {
                 self.pc.onRenegotiationNeeded = {
                     self.context.execute {
                         negotiationNeeded = true
-                        let constraints = RTCMediaConstraints(mandatoryConstraints: [ "OfferToReceiveAudio": "false", "OfferToReceiveVideo": "false" ], optionalConstraints: nil)
-                        self.pc.offer(for: constraints, completionHandler: { description, error in
+                        self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
                             self.context.execute {
                                 if let error = error {
                                     recover(error)
