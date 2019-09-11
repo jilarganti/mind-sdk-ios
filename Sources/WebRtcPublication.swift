@@ -39,7 +39,11 @@ class WebRtcPublication {
             let recover: ((Error) -> Void) = { error in
                 print("WebRTC publication to `\(self.publishURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.abort()
-                self.recoveryWorkItem = self.context.schedule({ self.open(mediaStream) }, self.recoveryDelay * 1000)
+                self.recoveryWorkItem = self.context.schedule({
+                    objc_sync_enter(self)
+                    defer { objc_sync_exit(self) }
+                    self.open(self.mediaStream)
+                }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
             if (self.pc == nil) {
