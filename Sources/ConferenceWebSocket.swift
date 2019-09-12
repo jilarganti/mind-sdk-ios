@@ -80,6 +80,7 @@ class ConferenceWebSocket {
             if self.ws != nil {
                 if self.pingWorkItem != nil {
                     self.pingWorkItem.cancel()
+                    self.pingWorkItem = nil
                 }
                 if (close) {
                     self.ws.disconnect()
