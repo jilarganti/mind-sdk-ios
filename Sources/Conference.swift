@@ -199,12 +199,7 @@ public class Conference {
         return id
     }
 
-    /**
-     * Returns the conference profile which defines the quality of the conference media stream and the quality of the
-     * conference recording.
-     *
-     * - Returns: The profile of the conference.
-     */
+    @available(*, deprecated, message: "This method is deprecated and will be removed soon")
     public func getProfile() -> ConferenceProfile {
         return profile
     }
