@@ -102,6 +102,18 @@ public class ConferenceListener {
     }
 
     /**
+     * Notifies the local participant about changing the layout of the local or remote participant. The layout of the
+     * participant could be changed by himself, by the application or by any remote participant who played a role of
+     * MODERATOR. This notification is fired for the local participant only if his layout was changed by somebody else.
+     *
+     * @param participant The local or remote participant whose layout was changed
+     * @param layout The new layout of the participant
+     */
+    public func onParticipantLayoutChanged(_ participant: Participant, _ layout: ConferenceLayout) {
+        print("Conference listener `onParticipantLayoutChanged` method not overridden")
+    }
+
+    /**
      * Notifies the local participant about changes in primary media stream of the remote participant. The notification
      * could be about starting streaming the new (previously not streamed) video or audio track, or about stopping
      * streaming the old (previously streamed) video or audio track.

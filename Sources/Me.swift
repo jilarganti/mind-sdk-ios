@@ -3,7 +3,12 @@ import Foundation
 public class Me: Participant {
 
     override class func fromJSON(_ context: ConferenceContext, _ json: [String: Any]) -> Me {
-        return Me(context, json["id"] as! String, json["name"] as! String, ParticipantRole.fromString(json["role"] as! String), ParticipantMedia.fromJSON(json["media"] as! [ String: Any]), ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
+        return Me(context, json["id"] as! String,
+                  json["name"] as! String,
+                  ParticipantRole.fromString(json["role"] as! String),
+                  ConferenceLayout.fromString(json["layout"] as! String),
+                  ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
+                  ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
 
     }
 
@@ -11,10 +16,10 @@ public class Me: Participant {
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 
-    override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+    override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
         self.publication = WebRtcPublication("/participants/" + id + "/media", context)
         self.secondaryPublication = WebRtcPublication("/participants/" + id + "/secondaryMedia", context)
-        super.init(context, id, name, role, media, secondaryMedia)
+        super.init(context, id, name, role, layout, media, secondaryMedia)
     }
 
     override func getMediaStream(_ mode: StreamingMode) -> MediaStream {

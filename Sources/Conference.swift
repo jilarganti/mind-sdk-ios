@@ -347,17 +347,24 @@ public class Conference {
     /**
      * This method returns {@link MediaStream} of the conference. The returned stream is a mix of all audios and videos
      * (excluding an audio of the local participant) that participants are at the moment streaming to the conference.
-     * The videos in the {@link MediaStream} are arranged using {@link ConferenceLayout} specified as the second
-     * argument. The returned stream could include one video track and one audio track. The track set depends on the
-     * {@link StreamingMode} given as the first argument.
+     * The videos in the {@link MediaStream} are arranged using {@link Participant#getLayout() current layout} of the
+     * local participant. The returned stream could include one video track and one audio track. The track set depends
+     * on the {@link StreamingMode} given as the first argument.
      *
      * - Parameter mode: The streaming mode which determines whether the returned {@link MediaStream} should
      *                   include audio and video tracks.
      *
-     * - Parameter layout: The layout for arranging videos in the returned {@link MediaStream}.
-     *
      * - Returns: The {@link MediaStream} of the conference.
      */
+    public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
+        if (subscription.getMode() != mode) {
+            subscription.close()
+            subscription.open(mode, [:])
+        }
+        return subscription.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use getMediaStream method without layout argument instead and set layout through setLayout method of Participant class")
     public func getMediaStream(_ mode: StreamingMode, _ layout: ConferenceLayout) -> MediaStream {
         if (subscription.getMode() != mode || layout != self.layout) {
             self.layout = layout
@@ -469,6 +476,13 @@ public class Conference {
                         if (fire) {
                             context.executeOnMainThread {
                                 self.listener.onParticipantRoleChanged(participant, participant.getRole())
+                            }
+                        }
+                    }
+                    if (participant.updateLayout(ConferenceLayout.fromString(json["layout"] as! String))) {
+                        if (fire) {
+                            context.executeOnMainThread {
+                                self.listener.onParticipantLayoutChanged(participant, participant.getLayout())
                             }
                         }
                     }

@@ -7,6 +7,7 @@ public class Participant {
         return Participant(context, json["id"] as! String,
                            json["name"] as! String,
                            ParticipantRole.fromString(json["role"] as! String),
+                           ConferenceLayout.fromString(json["layout"] as! String),
                            ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
                            ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
     }
@@ -20,14 +21,16 @@ public class Participant {
     private let id: String
     private var name: String
     private var role: ParticipantRole
+    private var layout: ConferenceLayout
     var media: ParticipantMedia
     var secondaryMedia: ParticipantMedia
 
-    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
         self.context = context
         self.id = id
         self.name = name
         self.role = role
+        self.layout = layout
         self.media = media
         self.subscription = WebRtcSubscription("/participants/" + id + "/media", context)
         self.secondaryMedia = secondaryMedia
@@ -75,7 +78,7 @@ public class Participant {
         return role
     }
 
-    @discardableResult  public func setRole(_ role: ParticipantRole) -> Promise<Void> {
+    @discardableResult public func setRole(_ role: ParticipantRole) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
             self.context.newHttpPost("/participants/" + self.id, [ "name":  role.rawValue ], { data, response, error in
@@ -98,6 +101,39 @@ public class Participant {
     func updateRole(_ role: ParticipantRole) -> Bool {
         if (self.role != role) {
             self.role = role
+            return true
+        } else {
+            return false
+        }
+    }
+
+    public func getLayout() -> ConferenceLayout {
+        return layout
+    }
+
+    @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/participants/" + self.id, [ "layout":  layout.rawValue ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        self.layout = layout
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
+    }
+
+    func updateLayout(_ layout: ConferenceLayout) -> Bool {
+        if (self.layout != layout) {
+            self.layout = layout
             return true
         } else {
             return false
