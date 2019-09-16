@@ -224,7 +224,7 @@ public class Conference {
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
-            self.context.newHttpPost("/", [ "name":  name ], { data, response, error in
+            self.context.newHttpPatch("/", [ "name":  name ], { data, response, error in
                 do {
                     if let error = error {
                         throw error

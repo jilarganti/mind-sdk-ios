@@ -64,7 +64,7 @@ class ConferenceContext {
     @discardableResult func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
-        request.httpMethod = "get"
+        request.httpMethod = "GET"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
@@ -75,7 +75,19 @@ class ConferenceContext {
     @discardableResult func newHttpPost(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
         precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
-        request.httpMethod = "post"
+        request.httpMethod = "POST"
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try! JSONSerialization.data(withJSONObject: payload, options: [])
+        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        task.resume()
+        return task
+    }
+
+    @discardableResult func newHttpPatch(_ relativeURI: String, _ payload: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
+        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        request.httpMethod = "PATCH"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: payload, options: [])
