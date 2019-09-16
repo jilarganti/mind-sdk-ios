@@ -56,7 +56,6 @@ class WebRtcPublication {
                             var data = [String: Any]()
                             data["type"] = "offer"
                             data["sdp"] = self.pc.localDescription!.description
-                            data["candidates"] = [Any]()
                             self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
                                 self.context.execute {
                                     do {
@@ -70,11 +69,6 @@ class WebRtcPublication {
                                             self.context.execute {
                                                 if let error = error {
                                                     recover(error)
-                                                } else {
-                                                    let candidates = json["candidates"] as! [[String:Any]]
-                                                    for candidate in candidates {
-                                                        self.pc.add(RTCIceCandidate(sdp: candidate["candidate"] as! String, sdpMLineIndex: candidate["sdpMLineIndex"] as! Int32, sdpMid: (candidate["sdpMid"] as! String)))
-                                                    }
                                                 }
                                             }
                                         })
