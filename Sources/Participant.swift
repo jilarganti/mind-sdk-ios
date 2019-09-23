@@ -182,7 +182,7 @@ public class Participant {
         return secondarySubscription.getMediaStream()
     }
 
-    func stop() {
+    func destroy() {
         subscription.close()
         secondarySubscription.close()
     }

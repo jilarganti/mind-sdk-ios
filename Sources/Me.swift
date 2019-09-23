@@ -65,10 +65,10 @@ public class Me: Participant {
         }
     }
 
-    override func stop() {
+    override func destroy() {
         publication.close(false)
         secondaryPublication.close(false)
-        super.stop()
+        super.destroy()
     }
 
 }

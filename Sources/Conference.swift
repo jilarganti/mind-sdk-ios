@@ -170,14 +170,16 @@ public class Conference {
     @discardableResult public func exit() -> Promise<Void> {
         let result = Promise<Void>.pending()
         context.execute {
-            if self.recoveryWorkItem != nil {
+            if (self.recoveryWorkItem != nil) {
                 self.recoveryWorkItem.cancel()
+                self.recoveryWorkItem = nil
             }
-            if self.me != nil {
-                self.me.stop()
+            if (self.me != nil) {
+                self.me.destroy()
+                self.me = nil
             }
             for participant in self.participants {
-                participant.stop()
+                participant.destroy()
             }
             self.subscription.close()
             if self.ws != nil{
