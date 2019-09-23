@@ -37,7 +37,7 @@ public class Camera {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
-            videoSource = peerConnectionFactory.videoSource();
+            videoSource = peerConnectionFactory.videoSource()
             capturer = RTCCameraVideoCapturer(delegate: videoSource)
             let device = findCamera(position: facing)
             capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)

@@ -10,7 +10,7 @@ class WebRtcSubscription {
 
     // Thread-Safety: accessed only on the context thread
     private var pc: RTCPeerConnection!
-    private var recoveryDelay:Int = 0;
+    private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpTask: URLSessionDataTask!
 
@@ -32,7 +32,7 @@ class WebRtcSubscription {
     func getMode() -> StreamingMode {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        return mode;
+        return mode
     }
 
     func open(_ mode: StreamingMode, _ data: [String: Any]) {
@@ -50,8 +50,8 @@ class WebRtcSubscription {
             self.pc.onIceGatheringStateChange = { iceGatheringState in
                 if (iceGatheringState == .complete) {
                     self.context.execute {
-                        var data = data;
-                        data["type"] = "offer";
+                        var data = data
+                        data["type"] = "offer"
                         data["sdp"] = self.pc.localDescription!.description
                         self.httpTask = self.context.newHttpPost(self.subscribeURI, data, { data, response, error in
                             self.context.execute {
@@ -81,11 +81,11 @@ class WebRtcSubscription {
                 self.context.execute {
                     switch (connectionState) {
                         case .connected:
-                            self.recoveryDelay = 0;
+                            self.recoveryDelay = 0
                         case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]));
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
                         default:
-                            break;
+                            break
                     }
                 }
             }
@@ -95,10 +95,10 @@ class WebRtcSubscription {
                 }
                 self.context.execute {
                     if (rtpReceiver.track is RTCAudioTrack) {
-                        self.mediaStream.setAudioTrack(rtpReceiver.track as? RTCAudioTrack);
+                        self.mediaStream.setAudioTrack(rtpReceiver.track as? RTCAudioTrack)
                     }
                     if (rtpReceiver.track is RTCVideoTrack) {
-                        self.mediaStream.setVideoTrack(rtpReceiver.track as? RTCVideoTrack);
+                        self.mediaStream.setVideoTrack(rtpReceiver.track as? RTCVideoTrack)
                     }
                 }
             }
@@ -122,7 +122,7 @@ class WebRtcSubscription {
     func close() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        mode = StreamingMode(false, false);
+        mode = StreamingMode(false, false)
         context.execute {
             self.abort()
             self.recoveryDelay = 0
@@ -132,12 +132,12 @@ class WebRtcSubscription {
     private func abort() {
         if (self.pc != nil) {
             self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//            self.pc.dispose();
-            self.pc = nil;
+//            self.pc.dispose()
+            self.pc = nil
         }
         if (self.httpTask != nil) {
-            self.httpTask.cancel();
-            self.httpTask = nil;
+            self.httpTask.cancel()
+            self.httpTask = nil
         }
         self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
         self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
