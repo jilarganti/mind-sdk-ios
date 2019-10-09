@@ -35,7 +35,7 @@ class WebRtcSubscription {
         return mode
     }
 
-    func open(_ mode: StreamingMode, _ data: [String: Any]) {
+    func open(_ mode: StreamingMode) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
         self.mode = mode
@@ -43,14 +43,14 @@ class WebRtcSubscription {
             let recover: ((Error) -> Void) = { error in
                 print("WebRTC subscription to `\(self.subscribeURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.abort()
-                self.recoveryWorkItem = self.context.schedule({ self.open(mode, data) }, self.recoveryDelay * 1000)
+                self.recoveryWorkItem = self.context.schedule({ self.open(mode) }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
             self.pc = MindSDK.createPeerConnection()
             self.pc.onIceGatheringStateChange = { iceGatheringState in
                 if (iceGatheringState == .complete) {
                     self.context.execute {
-                        var data = data
+                        var data = [String: String]()
                         data["type"] = "offer"
                         data["sdp"] = self.pc.localDescription!.description
                         self.httpTask = self.context.newHttpPost(self.subscribeURI, data, { data, response, error in

@@ -17,14 +17,12 @@ public class Conference {
 
     // Thread-Safety: accessed only on the main thread
     private var name: String!
-    private var profile: ConferenceProfile!
     private var me: Me!
     private var participants: [Participant]
     private var messages: [Message]
     private var index: [String: Any]
     private var recordingURL: String!
     private var recordingStarted: Bool = false
-    private var layout: ConferenceLayout!
 
     /**
      * Creates and returns Conference object that represents the conference with a given URL. The second
@@ -39,7 +37,6 @@ public class Conference {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.id = self.uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
         self.listener = listener
-        self.profile = nil
         self.name = nil
         self.participants = [Participant]()
         self.messages = [Message]()
@@ -201,11 +198,6 @@ public class Conference {
         return id
     }
 
-    @available(*, deprecated, message: "This method is deprecated and will be removed soon")
-    public func getProfile() -> ConferenceProfile {
-        return profile
-    }
-
     /**
      * Returns the current name of the conference.
      *
@@ -361,17 +353,7 @@ public class Conference {
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (subscription.getMode() != mode) {
             subscription.close()
-            subscription.open(mode, [:])
-        }
-        return subscription.getMediaStream()
-    }
-
-    @available(*, deprecated, message: "Use getMediaStream method without layout argument instead and set layout through setLayout method of Participant class")
-    public func getMediaStream(_ mode: StreamingMode, _ layout: ConferenceLayout) -> MediaStream {
-        if (subscription.getMode() != mode || layout != self.layout) {
-            self.layout = layout
-            subscription.close()
-            subscription.open(mode, [ "layout": layout.rawValue ])
+            subscription.open(mode)
         }
         return subscription.getMediaStream()
     }
@@ -439,7 +421,6 @@ public class Conference {
 
     private func updateModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
         if (location == "/") {
-            profile = ConferenceProfile.fromString(json["profile"] as! String)
             if (name != (json["name"] as! String)) {
                 name = json["name"] as? String
                 if (fire) {

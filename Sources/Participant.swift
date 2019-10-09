@@ -156,7 +156,7 @@ public class Participant {
     func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (subscription.getMode() != mode) {
             subscription.close()
-            subscription.open(mode, [:])
+            subscription.open(mode)
         }
         return subscription.getMediaStream()
     }
@@ -177,7 +177,7 @@ public class Participant {
     func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (secondarySubscription.getMode() != mode) {
             secondarySubscription.close()
-            secondarySubscription.open(mode, [:])
+            secondarySubscription.open(mode)
         }
         return secondarySubscription.getMediaStream()
     }

@@ -7,22 +7,10 @@ public class Microphone {
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
 
-    private var muted: Bool = false
-
     private var acquisitions: Int = 0
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
-    }
-
-    @available(*, deprecated, message: "Use setMediaStream method of Me class instead")
-    public func setMuted(muted: Bool) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        self.muted = muted
-        if (acquisitions > 0) {
-            audioTrack.isEnabled = !muted
-        }
     }
 
     func acquire() {
@@ -31,7 +19,6 @@ public class Microphone {
         if (acquisitions == 0) {
             audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
             audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
-            audioTrack.isEnabled = !muted
         }
         acquisitions += 1
     }
