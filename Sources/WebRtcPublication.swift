@@ -12,7 +12,7 @@ class WebRtcPublication {
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
-    private var httpTask: URLSessionDataTask!
+    private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
 
@@ -56,7 +56,7 @@ class WebRtcPublication {
                             var data = [String: Any]()
                             data["type"] = "offer"
                             data["sdp"] = self.pc.localDescription!.description
-                            self.httpTask = self.context.newHttpPost(self.publishURI, data, { data, response, error in
+                            self.httpPost = self.context.newHttpPost(self.publishURI, data, { data, response, error in
                                 self.context.execute {
                                     do {
                                         if let error = error {
@@ -133,7 +133,7 @@ class WebRtcPublication {
         context.execute {
             self.abort()
             if (explicitly) {
-                self.httpTask = self.context.newHttpPost(self.unpublishURI, [:], {_,_,_ in })
+                self.httpPost = self.context.newHttpPost(self.unpublishURI, [:], {_,_,_ in })
             }
             self.recoveryDelay = 0
         }
@@ -147,9 +147,9 @@ class WebRtcPublication {
             self.audioTransceiver = nil
             self.videoTransceiver = nil
         }
-        if (self.httpTask != nil) {
-            self.httpTask.cancel()
-            self.httpTask = nil
+        if (self.httpPost != nil) {
+            self.httpPost.cancel()
+            self.httpPost = nil
         }
         if (self.recoveryWorkItem != nil) {
             self.recoveryWorkItem.cancel()

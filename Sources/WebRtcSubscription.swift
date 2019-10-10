@@ -12,7 +12,7 @@ class WebRtcSubscription {
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
-    private var httpTask: URLSessionDataTask!
+    private var httpPost: URLSessionDataTask!
 
     // Thread-Safety: accessed with a lock on `self`
     private var mode: StreamingMode
@@ -53,7 +53,7 @@ class WebRtcSubscription {
                         var data = [String: String]()
                         data["type"] = "offer"
                         data["sdp"] = self.pc.localDescription!.description
-                        self.httpTask = self.context.newHttpPost(self.subscribeURI, data, { data, response, error in
+                        self.httpPost = self.context.newHttpPost(self.subscribeURI, data, { data, response, error in
                             self.context.execute {
                                 do {
                                     if let error = error {
@@ -135,9 +135,9 @@ class WebRtcSubscription {
 //            self.pc.dispose()
             self.pc = nil
         }
-        if (self.httpTask != nil) {
-            self.httpTask.cancel()
-            self.httpTask = nil
+        if (self.httpPost != nil) {
+            self.httpPost.cancel()
+            self.httpPost = nil
         }
         self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
         self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
