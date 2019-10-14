@@ -140,8 +140,33 @@ public class Participant {
         }
     }
 
+    @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
     public func getMedia() -> ParticipantMedia {
         return media
+    }
+
+    /**
+     * Checks whether the participant is at the moment streaming primary video (i.e. video taken from his camera). If
+     * both this method and {@link Participant#isStreamingAudio()}  return `false` then the participant is not at the
+     * moment streaming primary media stream to the conference at all.
+     *
+     * - Returns: The boolean value which indicates whether the participant is streaming primary media stream with
+     *            video or not.
+     */
+    public func isStreamingVideo() -> Bool {
+        return media.isVideo();
+    }
+
+    /**
+     * Checks whether the participant is at the moment streaming primary audio (i.e. audio taken from his microphone).
+     * If both this method and {@link Participant#isStreamingVideo()} return `false` then the participant is not at the
+     * moment streaming primary media stream to the conference at all.
+     *
+     * - Returns: The boolean value which indicates whether the participant is streaming primary media stream with
+     *            audio or not.
+     */
+    public func isStreamingAudio() -> Bool {
+        return media.isAudio();
     }
 
     func updateMedia(_ media: ParticipantMedia) -> Bool {
@@ -161,8 +186,33 @@ public class Participant {
         return subscription.getMediaStream()
     }
 
+    @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
     public func getSecondaryMedia() -> ParticipantMedia {
         return secondaryMedia
+    }
+
+    /**
+     * Checks whether the participant is at the moment streaming secondary video (i.e. an arbitrary content with video).
+     * If both this method and {@link Participant#isStreamingSecondaryAudio()} return `false` then the participant is
+     * not at the moment streaming secondary media stream to the conference at all.
+     *
+     * - Returns: The boolean value which indicates whether the participant is streaming secondary media stream
+     *            with video or not.
+     */
+    public func isStreamingSecondaryVideo() -> Bool {
+        return secondaryMedia.isVideo();
+    }
+
+    /**
+     * Checks whether the participant is at the moment streaming secondary audio (i.e. an arbitrary content with audio).
+     * If both this method and {@link Participant#isStreamingSecondaryVideo()} return `false` then the participant is
+     * not at the moment streaming secondary media stream to the conference at all.
+     *
+     * - Returns: The boolean value which indicates whether the participant is streaming secondary media stream
+     *            with audio or not.
+     */
+    public func isStreamingSecondaryAudio() -> Bool {
+        return secondaryMedia.isAudio();
     }
 
     func updateSecondaryMedia(_ secondaryMedia: ParticipantMedia) -> Bool {
