@@ -6,7 +6,6 @@ public class Conference {
     // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
     private let id: String
-    private let listener: ConferenceListener
     private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
     private let subscription: WebRtcSubscription
 
@@ -36,12 +35,11 @@ public class Conference {
     public init(uri: String, listener: ConferenceListener) {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.id = self.uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
-        self.listener = listener
         self.name = nil
         self.participants = [Participant]()
         self.messages = [Message]()
         self.index = [String: Any]()
-        context = ConferenceContext(self.uri)
+        context = ConferenceContext(self.uri, listener)
         subscription = WebRtcSubscription("/media", context)
     }
 
@@ -139,13 +137,13 @@ public class Conference {
                 self.context.execute {
                     switch (code) {
                         case 4000:
+                            self.context.fireOnConferenceEnded(self)
                             self.context.executeOnMainThread {
-                                self.listener.onConferenceEnded()
                                 self.exit()
                             }
                         case 4001:
+                            self.context.fireOnParticipantExpelled(self.me)
                             self.context.executeOnMainThread {
-                                self.listener.onParticipantExpelled(self.me)
                                 self.exit()
                             }
                         default:
@@ -400,9 +398,7 @@ public class Conference {
                 participants.append(participant)
                 index[location] = participant
                 if (fire) {
-                    context.executeOnMainThread {
-                        self.listener.onParticipantJoined(participant)
-                    }
+                    context.fireOnParticipantJoined(participant)
                 }
             }
         } else if (location.starts(with: "/messages/")) {
@@ -412,9 +408,7 @@ public class Conference {
                 index[location] = message // FIXME: Do we really need to index messages, since they are never deleted?
             }
             if (fire) {
-                context.executeOnMainThread {
-                    self.listener.onConferenceMessageReceived(message)
-                }
+                context.fireOnMessageReceived(message)
             }
         }
     }
@@ -424,9 +418,7 @@ public class Conference {
             if (name != (json["name"] as! String)) {
                 name = json["name"] as? String
                 if (fire) {
-                    context.executeOnMainThread {
-                        self.listener.onConferenceNameChanged(self.name)
-                    }
+                    context.fireOnConferenceNameChanged(self)
                 }
             }
             let recording = json["recording"] as! [String: Any]
@@ -434,13 +426,9 @@ public class Conference {
                 recordingStarted = recording["started"] as! Bool
                 if (fire) {
                     if (recordingStarted) {
-                        context.executeOnMainThread {
-                            self.listener.onConferenceRecordingStarted()
-                        }
+                        context.fireOnConferenceRecordingStarted(self)
                     } else {
-                        context.executeOnMainThread {
-                            self.listener.onConferenceRecordingStopped()
-                        }
+                        context.fireOnConferenceRecordingStopped(self)
                     }
                 }
             }
@@ -450,37 +438,27 @@ public class Conference {
                     let participant = index[location] as! Participant
                     if (participant.updateName(json["name"] as! String)) {
                         if (fire) {
-                            context.executeOnMainThread {
-                                self.listener.onParticipantNameChanged(participant, participant.getName())
-                            }
+                            context.fireOnParticipantNameChanged(participant)
                         }
                     }
                     if (participant.updateRole(ParticipantRole.fromString(json["role"] as! String))) {
                         if (fire) {
-                            context.executeOnMainThread {
-                                self.listener.onParticipantRoleChanged(participant, participant.getRole())
-                            }
+                            context.fireOnParticipantRoleChanged(participant)
                         }
                     }
                     if (participant.updateLayout(ConferenceLayout.fromString(json["layout"] as! String))) {
                         if (fire) {
-                            context.executeOnMainThread {
-                                self.listener.onParticipantLayoutChanged(participant, participant.getLayout())
-                            }
+                            context.fireOnParticipantLayoutChanged(participant)
                         }
                     }
                     if (participant.updateMedia(ParticipantMedia.fromJSON(json["media"] as! [String: Any]))) {
                         if (fire) {
-                            context.executeOnMainThread {
-                                self.listener.onParticipantMediaChanged(participant, participant.getMedia().isVideo(), participant.getMedia().isAudio())
-                            }
+                            context.fireOnParticipantMediaChanged(participant)
                         }
                     }
                     if (participant.updateSecondaryMedia(ParticipantMedia.fromJSON(json["secondaryMedia"] as! [String: Any]))) {
                         if (fire) {
-                            context.executeOnMainThread {
-                                self.listener.onParticipantSecondaryMediaChanged(participant, participant.getSecondaryMedia().isVideo(), participant.getSecondaryMedia().isAudio())
-                            }
+                            context.fireOnParticipantSecondaryMediaChanged(participant)
                         }
                     }
                 } else {
@@ -499,9 +477,7 @@ public class Conference {
                 self.participants.remove(at: participantIndex)
                 index.removeValue(forKey: location)
                 if (fire) {
-                    context.executeOnMainThread {
-                        self.listener.onParticipantExited(participant)
-                    }
+                    context.fireOnParticipantExited(participant)
                 }
             }
         }

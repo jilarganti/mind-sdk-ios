@@ -6,13 +6,15 @@ class ConferenceContext {
     // Thread-Safety: immutable references to thread-safe objects
     private let currentContext = DispatchSpecificKey<ConferenceContext>()
     private let conferenceURI: String
+    private let listener: ConferenceListener
     private let dispatchQueue: DispatchQueue
 
     // Thread-Safety: accessed only on the context thread
     private var token: String!
 
-    init(_ conferenceURI: String) {
+    init(_ conferenceURI: String, _ listener: ConferenceListener) {
         self.conferenceURI = conferenceURI
+        self.listener = listener
         self.dispatchQueue = DispatchQueue(label: conferenceURI, qos: .userInitiated)
     }
 
@@ -102,6 +104,58 @@ class ConferenceContext {
         request.timeoutInterval = 10
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         return WebSocket(request: request)
+    }
+
+    func fireOnConferenceNameChanged(_ conference: Conference) {
+        executeOnMainThread({ self.listener.onConferenceNameChanged(conference.getName()) })
+    }
+
+    func fireOnConferenceRecordingStarted(_ conference: Conference) {
+        executeOnMainThread({ self.listener.onConferenceRecordingStarted() })
+    }
+
+    func fireOnConferenceRecordingStopped(_ conference: Conference) {
+        executeOnMainThread({ self.listener.onConferenceRecordingStopped() })
+    }
+
+    func fireOnConferenceEnded(_ conference: Conference) {
+        executeOnMainThread({ self.listener.onConferenceEnded() })
+    }
+
+    func fireOnParticipantJoined(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantJoined(participant) })
+    }
+
+    func fireOnParticipantExited(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantExited(participant) })
+    }
+
+    func fireOnParticipantExpelled(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantExpelled(participant) })
+    }
+
+    func fireOnParticipantNameChanged(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantNameChanged(participant, participant.getName()) })
+    }
+
+    func fireOnParticipantRoleChanged(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantRoleChanged(participant, participant.getRole()) })
+    }
+
+    func fireOnParticipantLayoutChanged(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantLayoutChanged(participant, participant.getLayout()) })
+    }
+
+    func fireOnParticipantMediaChanged(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantMediaChanged(participant, participant.isStreamingVideo(), participant.isStreamingAudio()) })
+    }
+
+    func fireOnParticipantSecondaryMediaChanged(_ participant: Participant) {
+        executeOnMainThread({ self.listener.onParticipantSecondaryMediaChanged(participant, participant.isStreamingSecondaryVideo(), participant.isStreamingSecondaryAudio()) })
+    }
+
+    func fireOnMessageReceived(_ message: Message) {
+        executeOnMainThread({ self.listener.onConferenceMessageReceived(message) })
     }
 
 }
