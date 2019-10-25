@@ -3,13 +3,13 @@ import Promises
 
 public class Participant {
 
-    class func fromJSON(_ context: ConferenceContext, _ json: [String: Any]) -> Participant {
-        return Participant(context, json["id"] as! String,
-                           json["name"] as! String,
-                           ParticipantRole.fromString(json["role"] as! String),
-                           ConferenceLayout.fromString(json["layout"] as! String),
-                           ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
-                           ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
+    class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Participant {
+        return Participant(context, dto["id"] as! String,
+                           dto["name"] as! String,
+                           ParticipantRole.fromString(dto["role"] as! String),
+                           ConferenceLayout.fromString(dto["layout"] as! String),
+                           ParticipantMedia.fromDTO(dto["media"] as! [ String: Any]),
+                           ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [ String: Any]))
     }
 
     // Thread-Safety: immutable references to thread-safe objects
@@ -187,36 +187,36 @@ public class Participant {
         return secondarySubscription.getMediaStream()
     }
     
-    func update(_ json: [String: Any], _ fire: Bool) {
-        let name = json["name"] as! String
+    func update(_ dto: [String: Any], _ fire: Bool) {
+        let name = dto["name"] as! String
         if (self.name != name) {
             self.name = name
             if (fire) {
                 context.fireOnParticipantNameChanged(self)
             }
         }
-        let role = ParticipantRole.fromString(json["role"] as! String)
+        let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
             if (fire) {
                 context.fireOnParticipantRoleChanged(self)
             }
         }
-        let layout = ConferenceLayout.fromString(json["layout"] as! String)
+        let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
             if (fire) {
                 context.fireOnParticipantLayoutChanged(self)
             }
         }
-        let media = ParticipantMedia.fromJSON(json["media"] as! [String: Any])
+        let media = ParticipantMedia.fromDTO(dto["media"] as! [String: Any])
         if (self.media != media) {
             self.media = media
             if (fire) {
                 context.fireOnParticipantMediaChanged(self)
             }
         }
-        let secondaryMedia: ParticipantMedia = ParticipantMedia.fromJSON(json["secondaryMedia"] as! [String: Any])
+        let secondaryMedia: ParticipantMedia = ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [String: Any])
         if (self.secondaryMedia != secondaryMedia) {
             self.secondaryMedia = secondaryMedia
             if (fire) {

@@ -1,7 +1,7 @@
 public class ParticipantMedia: Equatable {
 
-    static func fromJSON(_ json: [String: Any]) -> ParticipantMedia {
-        return ParticipantMedia(json["audio"] as! Bool, json["video"] as! Bool)
+    static func fromDTO(_ dto: [String: Any]) -> ParticipantMedia {
+        return ParticipantMedia(dto["audio"] as! Bool, dto["video"] as! Bool)
     }
 
     private let audio: Bool

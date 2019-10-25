@@ -1,12 +1,12 @@
 public class Message {
 
-    class func fromJSON(_ json: [String: Any]) -> Message {
-        return Message(json["id"] as! String,
-                       json["sentTo"] as! String,
-                       json["sentBy"] as! String,
-                       json["sentAt"] as! Int64,
-                       json["text"] as! String,
-                       json["persistent"] as! Bool)
+    class func fromDTO(_ dto: [String: Any]) -> Message {
+        return Message(dto["id"] as! String,
+                       dto["sentTo"] as! String,
+                       dto["sentBy"] as! String,
+                       dto["sentAt"] as! Int64,
+                       dto["text"] as! String,
+                       dto["persistent"] as! Bool)
         
     }
 

@@ -2,13 +2,13 @@ import Foundation
 
 public class Me: Participant {
 
-    override class func fromJSON(_ context: ConferenceContext, _ json: [String: Any]) -> Me {
-        return Me(context, json["id"] as! String,
-                  json["name"] as! String,
-                  ParticipantRole.fromString(json["role"] as! String),
-                  ConferenceLayout.fromString(json["layout"] as! String),
-                  ParticipantMedia.fromJSON(json["media"] as! [ String: Any]),
-                  ParticipantMedia.fromJSON(json["secondaryMedia"] as! [ String: Any]))
+    override class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Me {
+        return Me(context, dto["id"] as! String,
+                  dto["name"] as! String,
+                  ParticipantRole.fromString(dto["role"] as! String),
+                  ConferenceLayout.fromString(dto["layout"] as! String),
+                  ParticipantMedia.fromDTO(dto["media"] as! [ String: Any]),
+                  ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [ String: Any]))
 
     }
 
@@ -16,7 +16,7 @@ public class Me: Participant {
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 
-    override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+    private override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
         self.publication = WebRtcPublication("/participants/" + id + "/media", context)
         self.secondaryPublication = WebRtcPublication("/participants/" + id + "/secondaryMedia", context)
         super.init(context, id, name, role, layout, media, secondaryMedia)

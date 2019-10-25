@@ -60,8 +60,8 @@ class WebRtcSubscription {
                                         throw error
                                     }
                                     guard let data = data else { return }
-                                    guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                    let description = RTCSessionDescription(type: .answer, sdp: json["sdp"] as! String)
+                                    guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                    let description = RTCSessionDescription(type: .answer, sdp: dto["sdp"] as! String)
                                     self.pc.setRemoteDescription(description, completionHandler: { error in
                                         self.context.execute {
                                             if let error = error {

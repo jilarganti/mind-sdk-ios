@@ -82,13 +82,13 @@ public class Conference {
                                     throw error
                                 }
                                 guard let data = data else { return }
-                                guard let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
                                 if self.me == nil {
-                                    self.me = Me.fromJSON(self.context, (json["participants"] as! [Any])[0] as! [String: Any])
+                                    self.me = Me.fromDTO(self.context, (dto["participants"] as! [Any])[0] as! [String: Any])
                                     self.index["/participants/" + self.me.getId()] = self.me
-                                    self.updateEntireModel(json, false)
+                                    self.updateEntireModel(dto, false)
                                 } else {
-                                    self.updateEntireModel(json, true)
+                                    self.updateEntireModel(dto, true)
                                 }
                                 self.context.execute {
                                     self.recoveryDelay = 0
@@ -356,25 +356,26 @@ public class Conference {
         return subscription.getMediaStream()
     }
 
-    private func updateEntireModel(_ json: [String: Any], _ fire: Bool) {
-        updateModelItem("/", json, fire)
-        let participants = json["participants"] as! [[String: Any]]
-        var participantIds = Set<String>()
-        // Remove missing and offline participants
-        for i in 0..<participants.count {
-            let participant = participants[i]
-            if (participant["online"] as! Bool) {
-                participantIds.insert(participant["id"] as! String)
+    private func updateEntireModel(_ dto: [String: Any], _ fire: Bool) {
+        updateModelItem("/", dto, fire)
+        let participantDTOs = dto["participants"] as! [[String: Any]]
+        // Build a set of IDs of online participants
+        var onlineParticipantIDs = Set<String>()
+        for i in 0..<participantDTOs.count {
+            let participantDTO = participantDTOs[i]
+            if (participantDTO["online"] as! Bool) {
+                onlineParticipantIDs.insert(participantDTO["id"] as! String)
             }
         }
+        // Remove missing and offline participants
         for i in (0..<self.participants.count).reversed() {
-            if(!participantIds.contains(self.participants[i].getId())) {
+            if(!onlineParticipantIDs.contains(self.participants[i].getId())) {
                 deleteModelItem("/participants/" + self.participants[i].getId(), fire)
             }
         }
         // Update existent participants and add new participants
-        for i in 0..<participants.count {
-            let participant = participants[i]
+        for i in 0..<participantDTOs.count {
+            let participant = participantDTOs[i]
             if (participant["online"] as! Bool) {
                 if (index["/participants/" + (participant["id"] as! String)] != nil) {
                     updateModelItem("/participants/" + (participant["id"] as! String), participant, fire)
@@ -384,17 +385,17 @@ public class Conference {
             }
         }
         // Add new messages
-        let messages = json["messages"] as! [[String: Any]]
-        for i in 0..<messages.count {
-            let message = messages[i]
-            createModelItem("/messages/" + (message["id"] as! String), message, fire)
+        let messageDTOs = dto["messages"] as! [[String: Any]]
+        for i in 0..<messageDTOs.count {
+            let messageDTO = messageDTOs[i]
+            createModelItem("/messages/" + (messageDTO["id"] as! String), messageDTO, fire)
         }
     }
 
-    private func createModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
+    private func createModelItem(_ location: String, _ dto: [String: Any], _ fire: Bool) {
         if (location.starts(with: "/participants/")) {
-            if (json["online"] as! Bool) {
-                let participant = Participant.fromJSON(context, json)
+            if (dto["online"] as! Bool) {
+                let participant = Participant.fromDTO(context, dto)
                 participants.append(participant)
                 index[location] = participant
                 if (fire) {
@@ -402,7 +403,7 @@ public class Conference {
                 }
             }
         } else if (location.starts(with: "/messages/")) {
-            let message = Message.fromJSON(json)
+            let message = Message.fromDTO(dto)
             if (message.isPersistent()) {
                 messages.append(message)
                 index[location] = message // FIXME: Do we really need to index messages, since they are never deleted?
@@ -413,16 +414,16 @@ public class Conference {
         }
     }
 
-    private func updateModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
+    private func updateModelItem(_ location: String, _ dto: [String: Any], _ fire: Bool) {
         if (location == "/") {
-            update(json, fire)
+            update(dto, fire)
         } else if (location.starts(with: "/participants/")) {
-            if (json["online"] as! Bool) {
+            if (dto["online"] as! Bool) {
                 if (index[location] != nil) {
                     let participant = index[location] as! Participant
-                    participant.update(json, fire)
+                    participant.update(dto, fire)
                 } else {
-                    createModelItem(location, json, fire)
+                    createModelItem(location, dto, fire)
                 }
             } else {
                 deleteModelItem(location, fire)
@@ -444,14 +445,14 @@ public class Conference {
 
     }
 
-    private func update(_ json: [String: Any], _ fire: Bool) {
-        if (name != (json["name"] as! String)) {
-            name = json["name"] as? String
+    private func update(_ dto: [String: Any], _ fire: Bool) {
+        if (name != (dto["name"] as! String)) {
+            name = dto["name"] as? String
             if (fire) {
                 context.fireOnConferenceNameChanged(self)
             }
         }
-        let recording = json["recording"] as! [String: Any]
+        let recording = dto["recording"] as! [String: Any]
         if (recordingStarted != recording["started"] as! Bool) {
             recordingStarted = recording["started"] as! Bool
             if (fire) {
