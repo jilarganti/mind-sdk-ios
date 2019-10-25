@@ -65,15 +65,6 @@ public class Participant {
         return result
     }
 
-    func updateName(_ name: String) -> Bool {
-        if (self.name != name) {
-            self.name = name
-            return true
-        } else {
-            return false
-        }
-    }
-
     public func getRole() -> ParticipantRole {
         return role
     }
@@ -98,15 +89,6 @@ public class Participant {
         return result
     }
 
-    func updateRole(_ role: ParticipantRole) -> Bool {
-        if (self.role != role) {
-            self.role = role
-            return true
-        } else {
-            return false
-        }
-    }
-
     public func getLayout() -> ConferenceLayout {
         return layout
     }
@@ -129,15 +111,6 @@ public class Participant {
             })
         }
         return result
-    }
-
-    func updateLayout(_ layout: ConferenceLayout) -> Bool {
-        if (self.layout != layout) {
-            self.layout = layout
-            return true
-        } else {
-            return false
-        }
     }
 
     @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
@@ -167,15 +140,6 @@ public class Participant {
      */
     public func isStreamingAudio() -> Bool {
         return media.isAudio();
-    }
-
-    func updateMedia(_ media: ParticipantMedia) -> Bool {
-        if (self.media != media) {
-            self.media = media
-            return true
-        } else {
-            return false
-        }
     }
 
     func getMediaStream(_ mode: StreamingMode) -> MediaStream {
@@ -215,21 +179,50 @@ public class Participant {
         return secondaryMedia.isAudio();
     }
 
-    func updateSecondaryMedia(_ secondaryMedia: ParticipantMedia) -> Bool {
-        if (self.secondaryMedia != secondaryMedia) {
-            self.secondaryMedia = secondaryMedia
-            return true
-        } else {
-            return false
-        }
-    }
-
     func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (secondarySubscription.getMode() != mode) {
             secondarySubscription.close()
             secondarySubscription.open(mode)
         }
         return secondarySubscription.getMediaStream()
+    }
+    
+    func update(_ json: [String: Any], _ fire: Bool) {
+        let name = json["name"] as! String
+        if (self.name != name) {
+            self.name = name
+            if (fire) {
+                context.fireOnParticipantNameChanged(self)
+            }
+        }
+        let role = ParticipantRole.fromString(json["role"] as! String)
+        if (self.role != role) {
+            self.role = role
+            if (fire) {
+                context.fireOnParticipantRoleChanged(self)
+            }
+        }
+        let layout = ConferenceLayout.fromString(json["layout"] as! String)
+        if (self.layout != layout) {
+            self.layout = layout
+            if (fire) {
+                context.fireOnParticipantLayoutChanged(self)
+            }
+        }
+        let media = ParticipantMedia.fromJSON(json["media"] as! [String: Any])
+        if (self.media != media) {
+            self.media = media
+            if (fire) {
+                context.fireOnParticipantMediaChanged(self)
+            }
+        }
+        let secondaryMedia: ParticipantMedia = ParticipantMedia.fromJSON(json["secondaryMedia"] as! [String: Any])
+        if (self.secondaryMedia != secondaryMedia) {
+            self.secondaryMedia = secondaryMedia
+            if (fire) {
+                context.fireOnParticipantSecondaryMediaChanged(self)
+            }
+        }
     }
 
     func destroy() {

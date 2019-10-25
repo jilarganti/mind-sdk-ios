@@ -415,52 +415,12 @@ public class Conference {
 
     private func updateModelItem(_ location: String, _ json: [String: Any], _ fire: Bool) {
         if (location == "/") {
-            if (name != (json["name"] as! String)) {
-                name = json["name"] as? String
-                if (fire) {
-                    context.fireOnConferenceNameChanged(self)
-                }
-            }
-            let recording = json["recording"] as! [String: Any]
-            if (recordingStarted != recording["started"] as! Bool) {
-                recordingStarted = recording["started"] as! Bool
-                if (fire) {
-                    if (recordingStarted) {
-                        context.fireOnConferenceRecordingStarted(self)
-                    } else {
-                        context.fireOnConferenceRecordingStopped(self)
-                    }
-                }
-            }
+            update(json, fire)
         } else if (location.starts(with: "/participants/")) {
             if (json["online"] as! Bool) {
                 if (index[location] != nil) {
                     let participant = index[location] as! Participant
-                    if (participant.updateName(json["name"] as! String)) {
-                        if (fire) {
-                            context.fireOnParticipantNameChanged(participant)
-                        }
-                    }
-                    if (participant.updateRole(ParticipantRole.fromString(json["role"] as! String))) {
-                        if (fire) {
-                            context.fireOnParticipantRoleChanged(participant)
-                        }
-                    }
-                    if (participant.updateLayout(ConferenceLayout.fromString(json["layout"] as! String))) {
-                        if (fire) {
-                            context.fireOnParticipantLayoutChanged(participant)
-                        }
-                    }
-                    if (participant.updateMedia(ParticipantMedia.fromJSON(json["media"] as! [String: Any]))) {
-                        if (fire) {
-                            context.fireOnParticipantMediaChanged(participant)
-                        }
-                    }
-                    if (participant.updateSecondaryMedia(ParticipantMedia.fromJSON(json["secondaryMedia"] as! [String: Any]))) {
-                        if (fire) {
-                            context.fireOnParticipantSecondaryMediaChanged(participant)
-                        }
-                    }
+                    participant.update(json, fire)
                 } else {
                     createModelItem(location, json, fire)
                 }
@@ -482,6 +442,26 @@ public class Conference {
             }
         }
 
+    }
+
+    private func update(_ json: [String: Any], _ fire: Bool) {
+        if (name != (json["name"] as! String)) {
+            name = json["name"] as? String
+            if (fire) {
+                context.fireOnConferenceNameChanged(self)
+            }
+        }
+        let recording = json["recording"] as! [String: Any]
+        if (recordingStarted != recording["started"] as! Bool) {
+            recordingStarted = recording["started"] as! Bool
+            if (fire) {
+                if (recordingStarted) {
+                    context.fireOnConferenceRecordingStarted(self)
+                } else {
+                    context.fireOnConferenceRecordingStopped(self)
+                }
+            }
+        }
     }
 
 }
