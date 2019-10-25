@@ -1,6 +1,6 @@
 import Foundation
 
-public class ConferenceListener {
+open class ConferenceListener {
 
     public init() {}
 
@@ -10,7 +10,7 @@ public class ConferenceListener {
      *
      * @param name The new name of the conference
      */
-    public func onConferenceNameChanged(_ name: String) {
+    open func onConferenceNameChanged(_ name: String) {
         print("Conference listener `onConferenceNameChanged` not overridden")
     }
 
@@ -18,7 +18,7 @@ public class ConferenceListener {
      * Notifies the local participant about starting or resuming recording of the conference. The conference recording
      * could be started/resumed by the application or by any remote participant who played a role of MODERATOR.
      */
-    public func onConferenceRecordingStarted() {
+    open func onConferenceRecordingStarted() {
         print("Conference listener `onConferenceRecordingStarted` method not overridden")
     }
 
@@ -26,7 +26,7 @@ public class ConferenceListener {
      * Notifies the local participant about stopping or pausing recording of the conference. The conference recording
      * could be stopped/paused by the application or by any remote participant who played a role of MODERATOR.
      */
-    public func onConferenceRecordingStopped() {
+    open func onConferenceRecordingStopped() {
         print("Conference listener `onConferenceRecordingStopped` method not overridden")
     }
 
@@ -36,7 +36,7 @@ public class ConferenceListener {
      *
      * @param message The received message
      */
-    public func onConferenceMessageReceived(_ message: Message) {
+    open func onConferenceMessageReceived(_ message: Message) {
         print("Conference listener `onConferenceMessageReceived` method not overridden")
     }
 
@@ -44,7 +44,7 @@ public class ConferenceListener {
      * Notifies the local participant about the end of the conference. The conference could be ended by the application
      * or by any remote participant who played a role of MODERATOR.
      */
-    public func onConferenceEnded() {
+    open func onConferenceEnded() {
         print("Conference listener `onConferenceEnded` method not overridden")
     }
 
@@ -53,7 +53,7 @@ public class ConferenceListener {
      *
      * @param participant The remote participant who joined the conference
      */
-    public func onParticipantJoined(_ participant: Participant) {
+    open func onParticipantJoined(_ participant: Participant) {
         print("Conference listener `onParticipantJoined` method not overridden")
     }
 
@@ -63,7 +63,7 @@ public class ConferenceListener {
      *
      * @param participant The local or remote participant who left the conference
      */
-    public func onParticipantExited(_ participant: Participant) {
+    open func onParticipantExited(_ participant: Participant) {
         print("Conference listener `onParticipantExited` method not overridden")
     }
 
@@ -73,7 +73,7 @@ public class ConferenceListener {
      *
      * @param participant The local or remote participant who was expelled from the conference
      */
-    public func onParticipantExpelled(_ participant: Participant) {
+    open func onParticipantExpelled(_ participant: Participant) {
         print("Conference listener `onParticipantExpelled` method not overridden")
     }
 
@@ -85,7 +85,7 @@ public class ConferenceListener {
      * @param participant The local or remote participant whose name was changed
      * @param name        The new name of the participant
      */
-    public func onParticipantNameChanged(_ participant: Participant, _ name: String) {
+    open func onParticipantNameChanged(_ participant: Participant, _ name: String) {
         print("Conference listener `onParticipantNameChanged` method not overridden")
     }
 
@@ -97,7 +97,7 @@ public class ConferenceListener {
      * @param participant     The local or remote participant whose role was changed
      * @param participantRole The new role of the participant
      */
-    public func onParticipantRoleChanged(_ participant: Participant, _ participantRole: ParticipantRole) {
+    open func onParticipantRoleChanged(_ participant: Participant, _ participantRole: ParticipantRole) {
         print("Conference listener `onParticipantRoleChanged` method not overridden")
     }
 
@@ -109,7 +109,7 @@ public class ConferenceListener {
      * @param participant The local or remote participant whose layout was changed
      * @param layout The new layout of the participant
      */
-    public func onParticipantLayoutChanged(_ participant: Participant, _ layout: ConferenceLayout) {
+    open func onParticipantLayoutChanged(_ participant: Participant, _ layout: ConferenceLayout) {
         print("Conference listener `onParticipantLayoutChanged` method not overridden")
     }
 
@@ -120,7 +120,7 @@ public class ConferenceListener {
      *
      * @param participant The remote participant whose primary media stream was changed
      */
-    public func onParticipantMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {
+    open func onParticipantMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {
         print("Conference listener `onParticipantMediaChanged` method not overridden")
     }
 
@@ -131,7 +131,7 @@ public class ConferenceListener {
      *
      * @param participant The remote participant whose secondary media stream was changed
      */
-    public func onParticipantSecondaryMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {
+    open func onParticipantSecondaryMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {
         print("Conference listener `onParticipantSecondaryMediaChanged` method not overridden")
     }
 
@@ -142,7 +142,7 @@ public class ConferenceListener {
      * @param participant The local participant whom the messages is addressed to
      * @param message     The received message
      */
-    public func onParticipantMessageReceived(_ participant: Participant, _ message: Message) {
+    open func onParticipantMessageReceived(_ participant: Participant, _ message: Message) {
         print("Conference listener `onParticipantMessageReceived` method not overridden")
     }
 
