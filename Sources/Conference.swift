@@ -350,7 +350,6 @@ public class Conference {
      */
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (subscription.getMode() != mode) {
-            subscription.close()
             subscription.open(mode)
         }
         return subscription.getMediaStream()
