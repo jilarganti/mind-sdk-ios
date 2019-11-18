@@ -431,7 +431,7 @@ public class Conference {
     }
 
     private func deleteModelItem(_ location: String, _ fire: Bool) {
-        if (location.starts(with: "/participants/")) {
+        if (location.starts(with: "/participants/") && index[location] != nil) {
             let participant = index[location] as! Participant
             if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
                 self.participants.remove(at: participantIndex)
