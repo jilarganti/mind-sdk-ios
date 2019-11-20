@@ -61,8 +61,7 @@ class ConferenceWebSocket {
                 self.context.execute({
                     if (self.ws === ws) {
                         self.close(false)
-                        self.onClosed(3333) // TODO...
-//                        self.onClosed(code)
+                        self.onClosed((error as? WSError)?.code ?? 1006)
                     }
                 })
             }
