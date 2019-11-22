@@ -13,6 +13,6 @@ Pod::Spec.new do |spec|
 
   spec.dependency "Starscream", "~> 3.1.0"
   spec.dependency "PromisesSwift", "~> 1.2.8"
-  spec.dependency "GoogleWebRTC", "= 1.1.28913"
+  spec.dependency "GoogleWebRTC", "= 1.1.29400"
 
 end
