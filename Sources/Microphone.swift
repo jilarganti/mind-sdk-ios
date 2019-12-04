@@ -1,3 +1,4 @@
+import AVFoundation
 import WebRTC
 
 public class Microphone {
@@ -17,8 +18,10 @@ public class Microphone {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
-            audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-            audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+            if (AVAudioSession.sharedInstance().recordPermission == .granted) {
+                audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
+                audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+            }
         }
         acquisitions += 1
     }
@@ -29,15 +32,16 @@ public class Microphone {
         precondition(acquisitions > 0, "Microphone should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
-            audioTrack = nil // TODO: Is it enough for disposing the object
-            audioSource = nil // TODO: Is it enough for disposing the object
+            if (audioTrack != nil) {
+                audioTrack = nil // TODO: Is it enough for disposing the object
+                audioSource = nil // TODO: Is it enough for disposing the object
+            }
         }
     }
 
-    func getAudioTrack() -> RTCAudioTrack {
+    func getAudioTrack() -> RTCAudioTrack! {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        precondition(audioTrack != nil, "Microphone should be acquired first")
         return audioTrack
     }
 

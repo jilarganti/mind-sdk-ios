@@ -1,3 +1,4 @@
+import AVFoundation
 import WebRTC
 
 public class Camera {
@@ -37,12 +38,14 @@ public class Camera {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
-            videoSource = peerConnectionFactory.videoSource()
-            capturer = RTCCameraVideoCapturer(delegate: videoSource)
-            let device = findCamera(position: facing)
-            capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-            videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
-            
+            if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
+                videoSource = peerConnectionFactory.videoSource()
+                capturer = RTCCameraVideoCapturer(delegate: videoSource)
+                let device = findCamera(position: facing)
+                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+                videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
+            }
+
         }
         acquisitions += 1
     }
@@ -53,16 +56,17 @@ public class Camera {
         precondition(acquisitions > 0, "Camera should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
-            videoTrack  = nil // TODO: Is it enough for disposing the object
-            capturer.stopCapture()
-            videoSource = nil // TODO: Is it enough for disposing the object
+            if (videoTrack != nil) {
+                videoTrack  = nil // TODO: Is it enough for disposing the object
+                capturer.stopCapture()
+                videoSource = nil // TODO: Is it enough for disposing the object
+            }
         }
     }
 
-    func getVideoTrack() -> RTCVideoTrack {
+    func getVideoTrack() -> RTCVideoTrack! {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        precondition(videoTrack != nil, "Camera should be acquired first")
         return videoTrack
     }
 
