@@ -13,6 +13,7 @@ public class Conference {
     private var ws: ConferenceWebSocket!
     private var recoveryDelay: Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
+    private var notifications: [[String: Any]]
 
     // Thread-Safety: accessed only on the main thread
     private var name: String!
@@ -39,6 +40,7 @@ public class Conference {
         self.participants = [Participant]()
         self.messages = [Message]()
         self.index = [String: Any]()
+        self.notifications = [[String: Any]]()
         context = ConferenceContext(self.uri, listener)
         subscription = WebRtcSubscription("/media", context)
     }
@@ -65,6 +67,7 @@ public class Conference {
                 self.context.execute {
                     if (joined) {
                         print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
+                        self.notifications.removeAll()
                         self.recoveryWorkItem = self.context.schedule({ self.ws.open() }, self.recoveryDelay * 1000)
                         self.recoveryDelay = min(self.recoveryDelay + 1, 10)
                     } else {
@@ -95,6 +98,7 @@ public class Conference {
                                     if (!joined) {
                                         joined = true
                                         result.fulfill(self.me)
+                                        self.processNotifications()
                                     }
                                 }
                             } catch {
@@ -107,16 +111,9 @@ public class Conference {
             self.ws.onMessageReceived = { message in
                 self.context.execute {
                     do {
-                        let json = try JSONSerialization.jsonObject(with: message.data(using: .utf8)!, options: []) as! [String: Any]
-                        switch (json["type"] as! String) {
-                            case "created":
-                                self.createModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
-                            case "updated":
-                                self.updateModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
-                            case "deleted":
-                                self.deleteModelItem(json["location"] as! String, true)
-                            default:
-                                break
+                        self.notifications.append(try JSONSerialization.jsonObject(with: message.data(using: .utf8)!, options: []) as! [String: Any]);
+                        if (joined) {
+                            self.processNotifications()
                         }
                     } catch {
                         recover(error)
@@ -177,7 +174,7 @@ public class Conference {
                 participant.destroy()
             }
             self.subscription.close()
-            if self.ws != nil{
+            if (self.ws != nil) {
                 self.ws.close()
                 self.ws = nil
             }
@@ -442,6 +439,22 @@ public class Conference {
             }
         }
 
+    }
+
+    private func processNotifications() {
+        for notification in notifications {
+            switch (notification["type"] as! String) {
+                case "created":
+                    self.createModelItem(notification["location"] as! String, notification["resource"] as! [String: Any], true)
+                case "updated":
+                    self.updateModelItem(notification["location"] as! String, notification["resource"] as! [String: Any], true)
+                case "deleted":
+                    self.deleteModelItem(notification["location"] as! String, true)
+                default:
+                    break
+            }
+        }
+        notifications.removeAll()
     }
 
     private func update(_ dto: [String: Any], _ fire: Bool) {
