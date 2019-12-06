@@ -134,14 +134,14 @@ public class Conference {
                 self.context.execute {
                     switch (code) {
                         case 4000:
-                            self.context.fireOnConferenceEnded(self)
-                            self.context.executeOnMainThread {
-                                self.exit()
+                            self.notifications.append([ "type": "deleted", "location": "/" ])
+                            if (joined) {
+                                self.processNotifications()
                             }
                         case 4001:
-                            self.context.fireOnParticipantExpelled(self.me)
-                            self.context.executeOnMainThread {
-                                self.exit()
+                            self.notifications.append([ "type": "deleted", "location": "/participants/me" ])  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
+                            if (joined) {
+                                self.processNotifications()
                             }
                         default:
                             recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
@@ -428,7 +428,17 @@ public class Conference {
     }
 
     private func deleteModelItem(_ location: String, _ fire: Bool) {
-        if (location.starts(with: "/participants/") && index[location] != nil) {
+        if (location == "/") {
+            context.fireOnConferenceEnded(self)
+            context.executeOnMainThread {
+                self.exit()
+            }
+        } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
+            context.fireOnParticipantExpelled(me)
+            context.executeOnMainThread {
+                self.exit()
+            }
+        } else if (location.starts(with: "/participants/") && index[location] != nil) {
             let participant = index[location] as! Participant
             if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
                 self.participants.remove(at: participantIndex)
