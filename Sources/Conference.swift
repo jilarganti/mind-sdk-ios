@@ -13,7 +13,7 @@ public class Conference {
     private var ws: ConferenceWebSocket!
     private var recoveryDelay: Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
-    private var notifications: [[String: Any]]
+    private var notifications: [String]
 
     // Thread-Safety: accessed only on the main thread
     private var name: String!
@@ -40,7 +40,7 @@ public class Conference {
         self.participants = [Participant]()
         self.messages = [Message]()
         self.index = [String: Any]()
-        self.notifications = [[String: Any]]()
+        self.notifications = [String]()
         context = ConferenceContext(self.uri, listener)
         subscription = WebRtcSubscription("/media", context)
     }
@@ -108,15 +108,11 @@ public class Conference {
                     })
                 }
             }
-            self.ws.onMessageReceived = { message in
+            self.ws.onMessageReceived = { notification in
                 self.context.execute {
-                    do {
-                        self.notifications.append(try JSONSerialization.jsonObject(with: message.data(using: .utf8)!, options: []) as! [String: Any]);
-                        if (joined) {
-                            self.processNotifications()
-                        }
-                    } catch {
-                        recover(error)
+                    self.notifications.append(notification);
+                    if (joined) {
+                        self.processNotifications()
                     }
                 }
             }
@@ -134,12 +130,12 @@ public class Conference {
                 self.context.execute {
                     switch (code) {
                         case 4000:
-                            self.notifications.append([ "type": "deleted", "location": "/" ])
+                            self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
                             if (joined) {
                                 self.processNotifications()
                             }
                         case 4001:
-                            self.notifications.append([ "type": "deleted", "location": "/participants/me" ])  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
+                            self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
                             if (joined) {
                                 self.processNotifications()
                             }
@@ -453,15 +449,20 @@ public class Conference {
 
     private func processNotifications() {
         for notification in notifications {
-            switch (notification["type"] as! String) {
-                case "created":
-                    self.createModelItem(notification["location"] as! String, notification["resource"] as! [String: Any], true)
-                case "updated":
-                    self.updateModelItem(notification["location"] as! String, notification["resource"] as! [String: Any], true)
-                case "deleted":
-                    self.deleteModelItem(notification["location"] as! String, true)
-                default:
-                    break
+            do {
+                let json = try JSONSerialization.jsonObject(with: notification.data(using: .utf8)!, options: []) as! [String: Any]
+                switch (json["type"] as! String) {
+                    case "created":
+                        self.createModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
+                    case "updated":
+                        self.updateModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
+                    case "deleted":
+                        self.deleteModelItem(json["location"] as! String, true)
+                    default:
+                        break
+                }
+            } catch {
+                print("Can't parse notification `\(notification)`: \(error)");
             }
         }
         notifications.removeAll()
