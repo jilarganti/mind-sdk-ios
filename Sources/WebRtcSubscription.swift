@@ -150,6 +150,8 @@ class WebRtcSubscription {
     }
 
     private func abort() {
+        self.mediaStream.setAudioTrack(nil)
+        self.mediaStream.setVideoTrack(nil)
         if (self.pc != nil) {
             self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
 //            self.pc.dispose()
@@ -161,8 +163,6 @@ class WebRtcSubscription {
             self.httpPost.cancel()
             self.httpPost = nil
         }
-        self.mediaStream.setAudioTrack(nil) // It seems that `pc.dispose()` is also disposing all the
-        self.mediaStream.setVideoTrack(nil) // tracks, so there is no need to dispose them explicitly.
         if (self.recoveryWorkItem != nil) {
             self.recoveryWorkItem.cancel()
             self.recoveryWorkItem = nil
