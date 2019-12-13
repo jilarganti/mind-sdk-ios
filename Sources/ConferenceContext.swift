@@ -12,6 +12,9 @@ class ConferenceContext {
     // Thread-Safety: accessed only on the context thread
     private var token: String!
 
+    // Thread-Safety: accessed with a lock on `self`
+    private var destroyed: Bool!
+
     init(_ conferenceURI: String, _ listener: ConferenceListener) {
         self.conferenceURI = conferenceURI
         self.listener = listener
@@ -19,6 +22,9 @@ class ConferenceContext {
     }
 
     func prepare(_ token: String) {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        self.destroyed = false
         dispatchQueue.async {
             self.token = token
             self.dispatchQueue.setSpecific(key: self.currentContext, value: self)
@@ -26,17 +32,24 @@ class ConferenceContext {
     }
 
     func destroy() {
-        // TODO...
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        destroyed = true
     }
 
     @discardableResult func execute(_ function: @escaping () -> Void) -> DispatchWorkItem {
         let item = DispatchWorkItem(block: {
             function()
         })
-        if (DispatchQueue.getSpecific(key: currentContext) === self) {
-            item.perform()
-        } else {
-            dispatchQueue.async(execute: item)
+        objc_sync_enter(self)
+        let destroyed = self.destroyed!
+        objc_sync_exit(self)
+        if (!destroyed) {
+            if (DispatchQueue.getSpecific(key: currentContext) === self) {
+                item.perform()
+            } else {
+                dispatchQueue.async(execute: item)
+            }
         }
         return item
     }
@@ -45,7 +58,12 @@ class ConferenceContext {
         let item = DispatchWorkItem(block: {
             function()
         })
-        dispatchQueue.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
+        objc_sync_enter(self)
+        let destroyed = self.destroyed!
+        objc_sync_exit(self)
+        if (!destroyed) {
+            dispatchQueue.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
+        }
         return item
     }
 
