@@ -58,22 +58,25 @@ class WebRtcPublication {
                             data["sdp"] = self.pc.localDescription!.description
                             self.httpPost = self.context.newHttpPost(self.publishURI, data, { data, response, error in
                                 self.context.execute {
-                                    do {
-                                        if let error = error {
-                                            throw error
+                                    if let error = error {
+                                        if ((error as NSError).code != NSURLErrorCancelled) {
+                                            recover(error)
                                         }
-                                        guard let data = data else { return }
-                                        guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                        let description = RTCSessionDescription(type: .answer, sdp: dto["sdp"] as! String)
-                                        self.pc.setRemoteDescription(description, completionHandler: { error in
-                                            self.context.execute {
-                                                if let error = error {
-                                                    recover(error)
+                                    } else {
+                                        do {
+                                            guard let data = data else { return }
+                                            guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
+                                            let description = RTCSessionDescription(type: .answer, sdp: dto["sdp"] as! String)
+                                            self.pc.setRemoteDescription(description, completionHandler: { error in
+                                                self.context.execute {
+                                                    if let error = error {
+                                                        recover(error)
+                                                    }
                                                 }
-                                            }
-                                        })
-                                    } catch {
-                                        recover(error)
+                                            })
+                                        } catch {
+                                            recover(error)
+                                        }
                                     }
                                 }
                             })
