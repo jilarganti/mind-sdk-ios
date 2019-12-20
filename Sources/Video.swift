@@ -80,26 +80,24 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
     }
 
     public func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {
-        DispatchQueue.main.async {
-            if (oldAudioTrack != nil) {
-                oldAudioTrack.isEnabled = false
-            }
-            if (newAudioTrack != nil) {
-                newAudioTrack.isEnabled = true
-            }
+        if (oldAudioTrack != nil) {
+            oldAudioTrack.isEnabled = false
+        }
+        if (newAudioTrack != nil) {
+            newAudioTrack.isEnabled = true
         }
     }
 
     public func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
-        DispatchQueue.main.async {
-            if (oldVideoTrack != nil) {
-                oldVideoTrack.remove(self.videoView)
+        if (oldVideoTrack != nil) {
+            oldVideoTrack.remove(self.videoView)
+            DispatchQueue.main.async {
                 self.videoSize = CGSize.zero
                 self.setNeedsLayout()
             }
-            if (newVideoTrack != nil) {
-                newVideoTrack.add(self.videoView)
-            }
+        }
+        if (newVideoTrack != nil) {
+            newVideoTrack.add(self.videoView)
         }
     }
 
