@@ -31,8 +31,8 @@ open class ConferenceListener {
     }
 
     /**
-     * Notifies the local participant about receiving a new message addressed to all the participants in the conference.
-     * The message could be send by any remote participant.
+     * Notifies the local participant about receiving a new message addressed to him or to the all participants in the
+     * conference. The message could be send by any remote participant or by the application.
      *
      * @param message The received message
      */
@@ -133,17 +133,6 @@ open class ConferenceListener {
      */
     open func onParticipantSecondaryMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {
         print("Conference listener `onParticipantSecondaryMediaChanged` method not overridden")
-    }
-
-    /**
-     * Notifies the local participant about receiving a new message addressed to him (aka a private message). The
-     * message could be send by any remote participant.
-     *
-     * @param participant The local participant whom the messages is addressed to
-     * @param message     The received message
-     */
-    open func onParticipantMessageReceived(_ participant: Participant, _ message: Message) {
-        print("Conference listener `onParticipantMessageReceived` method not overridden")
     }
 
 }
