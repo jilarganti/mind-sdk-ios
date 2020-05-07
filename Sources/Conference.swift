@@ -25,7 +25,7 @@ public class Conference {
     private var recordingStarted: Bool = false
 
     /**
-     * Creates and returns Conference object that represents the conference with a given URL. The second
+     * Creates and returns Conference object that represents the conference with a given URI. The second
      * argument used for registering a conference listener which will notify local participant about all the
      * actions of the remote participants. The created object isn't operational till local participant {@link
      * Conference#join joined} conference.
@@ -33,9 +33,12 @@ public class Conference {
      * - Parameter uri: The URI of the conference
      * - Parameter listener: The conference listener to get notifications about the actions of remote participants
      */
-    public init(uri: String, listener: ConferenceListener) {
+    public init(uri: String, listener: ConferenceListener) throws {
+        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
+            throw NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Conference URI is malformed"])
+        }
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
-        self.id = self.uri.replacingOccurrences(of: "^.+/", with: "", options: .regularExpression)
+        self.id = uri.components(separatedBy: "/")[4];
         self.name = nil
         self.participants = [Participant]()
         self.messages = [Message]()
