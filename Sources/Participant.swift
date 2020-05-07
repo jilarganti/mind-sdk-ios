@@ -13,7 +13,7 @@ public class Participant {
     }
 
     // Thread-Safety: immutable references to thread-safe objects
-    private let context: ConferenceContext
+    let context: ConferenceContext
     private let subscription: WebRtcSubscription
     private let secondarySubscription: WebRtcSubscription
 

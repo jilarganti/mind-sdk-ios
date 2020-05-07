@@ -5,7 +5,6 @@ public class Conference {
 
     // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
-    private let id: String
     private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
     private let subscription: WebRtcSubscription
 
@@ -38,7 +37,6 @@ public class Conference {
             preconditionFailure("Conference URI is malformed")
         }
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
-        self.id = uri.components(separatedBy: "/")[4];
         self.name = nil
         self.participants = [Participant]()
         self.messages = [Message]()
@@ -189,7 +187,7 @@ public class Conference {
      * - Returns: The ID of the conference.
      */
     public func getId() -> String {
-        return id
+        return context.getConferenceId()
     }
 
     /**

@@ -21,6 +21,14 @@ class ConferenceContext {
         self.dispatchQueue = DispatchQueue(label: conferenceURI, qos: .userInitiated)
     }
 
+    func getApplicationId() -> String {
+        return conferenceURI.components(separatedBy: "/")[3]
+    }
+
+    func getConferenceId() -> String {
+        return conferenceURI.components(separatedBy: "/")[4]
+    }
+
     func prepare(_ token: String) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }

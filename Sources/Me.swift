@@ -1,4 +1,5 @@
 import Foundation
+import Promises
 
 public class Me: Participant {
 
@@ -63,6 +64,82 @@ public class Me: Participant {
             secondaryPublication.open(stream)
             secondaryMedia = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
         }
+    }
+
+    /**
+     * Sends a text message to the application.
+     *
+     * - Parameter message: The text of the message.
+     * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
+     */
+    @discardableResult public func sendMessageToApplication(_ message: String) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/messages", [ "sendTo":  self.context.getApplicationId(), "text":  message, "persistent":  false ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
+    }
+
+    /**
+     * Sends a text message to a participant.
+     *
+     * - Parameter message: The text of the message.
+     * - Parameter participant The participant which the message should be sent to.
+     * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
+     */
+    @discardableResult public func sendMessageTo(_ message: String, _ participant: Participant) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/messages", [ "sendTo":  participant.getId(), "text":  message, "persistent":  false ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
+    }
+
+    /**
+     * Sends a text message to all in the conference, i.e. to the application and to all participants at once.
+     *
+     * - Parameter message: The text of the message.
+     * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
+     */
+    @discardableResult public func sendMessageToAll(_ message: String) -> Promise<Void> {
+        let result = Promise<Void>.pending()
+        context.execute {
+            self.context.newHttpPost("/messages", [ "sendTo":  self.context.getConferenceId(), "text":  message, "persistent":  false ], { data, response, error in
+                do {
+                    if let error = error {
+                        throw error
+                    }
+                    self.context.executeOnMainThread {
+                        result.fulfill(())
+                    }
+                } catch {
+                    result.reject(error)
+                }
+            })
+        }
+        return result
     }
 
     override func destroy() {
