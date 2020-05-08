@@ -33,9 +33,9 @@ public class Conference {
      * - Parameter uri: The URI of the conference
      * - Parameter listener: The conference listener to get notifications about the actions of remote participants
      */
-    public init(uri: String, listener: ConferenceListener?) throws {
+    public init(uri: String, listener: ConferenceListener?) {
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
-            throw NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Conference URI is malformed"])
+            preconditionFailure("Conference URI is malformed")
         }
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.id = uri.components(separatedBy: "/")[4];
