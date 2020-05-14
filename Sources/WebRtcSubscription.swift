@@ -49,12 +49,10 @@ class WebRtcSubscription {
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             }
             if (self.pc == nil) {
-                var negotiationNeeded = true
                 self.pc = MindSDK.createPeerConnection()
                 self.pc.onIceGatheringStateChange = { iceGatheringState in
-                    if (iceGatheringState == .complete && negotiationNeeded) {
-                        self.context.execute {
-                            negotiationNeeded = false
+                    self.context.execute {
+                        if (iceGatheringState == .complete && self.pc.localDescription != nil) {
                             var data = [String: String]()
                             data["type"] = "offer"
                             data["sdp"] = self.pc.localDescription!.description
@@ -99,7 +97,6 @@ class WebRtcSubscription {
                 }
                 self.pc.onRenegotiationNeeded = {
                     self.context.execute {
-                        negotiationNeeded = true
                         self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
                             self.context.execute {
                                 if let error = error {
