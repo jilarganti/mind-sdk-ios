@@ -51,31 +51,21 @@ class WebRtcPublication {
                 self.pc.onIceGatheringStateChange = { iceGatheringState in
                     self.context.execute {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            var data = [String: Any]()
-                            data["type"] = "offer"
-                            data["sdp"] = self.pc.localDescription!.description
-                            self.httpPost = self.context.newHttpPost(self.publishURI, data, { data, response, error in
+                            let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
+                            self.context.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 self.context.execute {
-                                    if let error = error {
-                                        if ((error as NSError).code != NSURLErrorCancelled) {
-                                            recover(error)
+                                    let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
+                                    self.pc.setRemoteDescription(description, completionHandler: { error in
+                                        self.context.execute {
+                                            if let error = error {
+                                                recover(error)
+                                            }
                                         }
-                                    } else {
-                                        do {
-                                            guard let data = data else { return }
-                                            guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                            let description = RTCSessionDescription(type: .answer, sdp: dto["sdp"] as! String)
-                                            self.pc.setRemoteDescription(description, completionHandler: { error in
-                                                self.context.execute {
-                                                    if let error = error {
-                                                        recover(error)
-                                                    }
-                                                }
-                                            })
-                                        } catch {
-                                            recover(error)
-                                        }
-                                    }
+                                    })
+                                }
+                            }).catch({ error in
+                                self.context.execute {
+                                    recover(error)
                                 }
                             })
                         }
@@ -133,7 +123,7 @@ class WebRtcPublication {
         context.execute {
             self.abort()
             if (explicitly) {
-                self.httpPost = self.context.newHttpPost(self.unpublishURI, [:], {_,_,_ in })
+                self.context.newHttpPost(self.unpublishURI, [:], { httpPost in self.httpPost = httpPost })
             }
             self.recoveryDelay = 0
         }

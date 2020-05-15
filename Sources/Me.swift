@@ -73,22 +73,8 @@ public class Me: Participant {
      * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
      */
     @discardableResult public func sendMessageToApplication(_ message: String) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPost("/messages", [ "sendTo":  self.context.getApplicationId(), "text":  message, "persistent":  false ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO: [String: Any] = [ "sendTo":  self.context.getApplicationId(), "text":  message, "persistent":  false ]
+        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -99,22 +85,8 @@ public class Me: Participant {
      * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
      */
     @discardableResult public func sendMessageTo(_ message: String, _ participant: Participant) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPost("/messages", [ "sendTo":  participant.getId(), "text":  message, "persistent":  false ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO: [String: Any] = [ "sendTo":  participant.getId(), "text":  message, "persistent":  false ]
+        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -124,22 +96,8 @@ public class Me: Participant {
      * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
      */
     @discardableResult public func sendMessageToAll(_ message: String) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPost("/messages", [ "sendTo":  self.context.getConferenceId(), "text":  message, "persistent":  false ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO: [String: Any] = [ "sendTo":  self.context.getConferenceId(), "text":  message, "persistent":  false ]
+        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     override func destroy() {

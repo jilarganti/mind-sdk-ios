@@ -46,23 +46,12 @@ public class Participant {
     }
 
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPatch("/participants/" + self.id, [ "name":  name ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.name = name
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO = [ "name":  name ]
+        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.name = name
+            }
+        })
     }
 
     public func getRole() -> ParticipantRole {
@@ -70,23 +59,12 @@ public class Participant {
     }
 
     @discardableResult public func setRole(_ role: ParticipantRole) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPatch("/participants/" + self.id, [ "role":  role.rawValue ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.role = role
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO = [ "role":  role.rawValue ]
+        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.role = role
+            }
+        })
     }
 
     public func getLayout() -> ConferenceLayout {
@@ -94,23 +72,12 @@ public class Participant {
     }
 
     @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPatch("/participants/" + self.id, [ "layout":  layout.rawValue ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.layout = layout
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO = [ "layout":  layout.rawValue ]
+        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.layout = layout
+            }
+        })
     }
 
     @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")

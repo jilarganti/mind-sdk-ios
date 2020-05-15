@@ -79,33 +79,26 @@ public class Conference {
             self.ws.onOpened = {
                 self.context.execute {
                     print("Participant session opened")
-                    self.context.newHttpGet("/?detailed=true", { data, response, error in
+                    self.context.newHttpGet("/?detailed=true").then({ responseDTO in
                         self.context.executeOnMainThread {
-                            do {
-                                if let error = error {
-                                    throw error
+                            if self.me == nil {
+                                self.me = Me.fromDTO(self.context, (responseDTO["participants"] as! [Any])[0] as! [String: Any])
+                                self.index["/participants/" + self.me.getId()] = self.me
+                                self.updateEntireModel(responseDTO, false)
+                            } else {
+                                self.updateEntireModel(responseDTO, true)
+                            }
+                            self.context.execute {
+                                self.recoveryDelay = 0
+                                if (!joined) {
+                                    joined = true
+                                    result.fulfill(self.me)
+                                    self.processNotifications()
                                 }
-                                guard let data = data else { return }
-                                guard let dto = try JSONSerialization.jsonObject(with: data, options: []) as? [String: AnyObject] else { return }
-                                if self.me == nil {
-                                    self.me = Me.fromDTO(self.context, (dto["participants"] as! [Any])[0] as! [String: Any])
-                                    self.index["/participants/" + self.me.getId()] = self.me
-                                    self.updateEntireModel(dto, false)
-                                } else {
-                                    self.updateEntireModel(dto, true)
-                                }
-                                self.context.execute {
-                                    self.recoveryDelay = 0
-                                    if (!joined) {
-                                        joined = true
-                                        result.fulfill(self.me)
-                                        self.processNotifications()
-                                    }
-                                }
-                            } catch {
-                                recover(error)
                             }
                         }
+                    }).catch({ error in
+                        recover(error)
                     })
                 }
             }
@@ -208,23 +201,12 @@ public class Conference {
      * - Returns: The {@link CompletableFuture} that resolves when the renaming is completed
      */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPatch("/", [ "name":  name ], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.name = name
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO = [ "name":  name ]
+        return self.context.newHttpPatch("/", requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.name = name
+            }
+        })
     }
 
     /**
@@ -272,23 +254,12 @@ public class Conference {
      * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
      */
     @discardableResult public func startRecording() -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPost("/recording/start", [:], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.recordingStarted = true
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO: [String: Any] = [:]
+        return self.context.newHttpPost("/recording/start", requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.recordingStarted = true
+            }
+        })
     }
 
     /**
@@ -300,23 +271,12 @@ public class Conference {
      * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
      */
     @discardableResult public func stopRecording() -> Promise<Void> {
-        let result = Promise<Void>.pending()
-        context.execute {
-            self.context.newHttpPost("/recording/start", [:], { data, response, error in
-                do {
-                    if let error = error {
-                        throw error
-                    }
-                    self.context.executeOnMainThread {
-                        self.recordingStarted = false
-                        result.fulfill(())
-                    }
-                } catch {
-                    result.reject(error)
-                }
-            })
-        }
-        return result
+        let requestDTO: [String: Any] = [:]
+        return self.context.newHttpPost("/recording/stop", requestDTO).then({ responseDTO in
+            self.context.executeOnMainThread {
+                self.recordingStarted = false
+            }
+        })
     }
 
     /**

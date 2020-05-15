@@ -1,5 +1,6 @@
 import Foundation
 import Starscream
+import Promises
 
 class ConferenceContext {
 
@@ -89,39 +90,105 @@ class ConferenceContext {
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
     }
 
-    @discardableResult func newHttpGet(_ relativeURI: String, _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
-        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
+    @discardableResult func newHttpGet(_ relativeURI: String, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
+        let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "GET"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
+            do {
+                if let error = error {
+                    if ((error as NSError).code != NSURLErrorCancelled) {
+                        result.reject(error)
+                    }
+                } else {
+                    let response = response as! HTTPURLResponse
+                    if (200...299 ~= response.statusCode) {
+                        if let data = data, let dto = data.count > 0 ? try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] : [:] {
+                            result.fulfill(dto)
+                        } else {
+                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
+                        }
+                    } else {
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                    }
+                }
+            } catch {
+                result.reject(error)
+            }
+        }
+        cancellation?(task)
         task.resume()
-        return task
+        return result
     }
 
-    @discardableResult func newHttpPost(_ relativeURI: String, _ dto: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
-        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
+    @discardableResult func newHttpPost(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
+        let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "POST"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
-        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
+            do {
+                if let error = error {
+                    if ((error as NSError).code != NSURLErrorCancelled) {
+                        result.reject(error)
+                    }
+                } else {
+                    let response = response as! HTTPURLResponse
+                    if (200...299 ~= response.statusCode) {
+                        if let data = data, let dto = data.count > 0 ? try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] : [:] {
+                            result.fulfill(dto)
+                        } else {
+                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
+                        }
+                    } else {
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                    }
+                }
+            } catch {
+                result.reject(error)
+            }
+        }
+        cancellation?(task)
         task.resume()
-        return task
+        return result
     }
 
-    @discardableResult func newHttpPatch(_ relativeURI: String, _ dto: [ String: Any ], _ callback: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
-        precondition(DispatchQueue.getSpecific(key: currentContext) === self, "Not on context thread")
+    @discardableResult func newHttpPatch(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
+        let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
         request.httpMethod = "PATCH"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
-        let task = URLSession.shared.dataTask(with: request, completionHandler: callback)
+        let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
+            do {
+                if let error = error {
+                    if ((error as NSError).code != NSURLErrorCancelled) {
+                        result.reject(error)
+                    }
+                } else {
+                    let response = response as! HTTPURLResponse
+                    if (200...299 ~= response.statusCode) {
+                        if let data = data, let dto = data.count > 0 ? try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] : [:] {
+                            result.fulfill(dto)
+                        } else {
+                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
+                        }
+                    } else {
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't PATCH to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                    }
+                }
+            } catch {
+                result.reject(error)
+            }
+        }
+        cancellation?(task)
         task.resume()
-        return task
+        return result
     }
 
     func newWebSocket() -> WebSocket {
