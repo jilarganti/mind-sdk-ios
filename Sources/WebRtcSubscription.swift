@@ -1,22 +1,22 @@
 import WebRTC
 
-// Thread-Safety: any public method can be called on any thread
+// Thread-Safety: any public method can be called on the main thread only
 class WebRtcSubscription {
 
     // Thread-Safety: immutable references to thread-safe objects
     private let mediaStream: MediaStream
     private let subscribeURI: String
+
+    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
     private let context: ConferenceContext
 
-    // Thread-Safety: accessed only on the context thread
+    // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
     private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
-
-    // Thread-Safety: accessed with a lock on `self`
     private var mode: StreamingMode
 
     init(_ mediaURI: String, _ context: ConferenceContext) {
@@ -24,7 +24,11 @@ class WebRtcSubscription {
         self.context = context
         self.mode = StreamingMode(false, false)
         self.mediaStream = MediaStream()
-        self.mediaStream.onclose = { self.close() }
+        self.mediaStream.onclose = {
+            context.executeOnMainThread {
+                self.close()
+            }
+        }
     }
 
     func getMediaStream() -> MediaStream {
@@ -32,130 +36,117 @@ class WebRtcSubscription {
     }
 
     func getMode() -> StreamingMode {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return mode
     }
 
     func open(_ mode: StreamingMode) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         self.mode = mode
-        context.execute {
-            let recover: ((Error) -> Void) = { error in
-                print("WebRTC subscription to `\(self.subscribeURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
-                self.abort()
-                self.recoveryWorkItem = self.context.schedule({ self.open(self.mode) }, self.recoveryDelay * 1000)
-                self.recoveryDelay = min(self.recoveryDelay + 1, 10)
-            }
-            if (self.pc == nil) {
-                self.pc = MindSDK.createPeerConnection()
-                self.pc.onIceGatheringStateChange = { iceGatheringState in
-                    self.context.execute {
-                        if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
-                            self.context.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                                self.context.execute {
-                                    let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
-                                    self.pc.setRemoteDescription(description, completionHandler: { error in
-                                        self.context.execute {
-                                            if let error = error {
-                                                recover(error)
-                                            }
-                                        }
-                                    })
-                                }
-                            }).catch({ error in
-                                self.context.execute {
-                                    recover(error)
+        let recover: ((Error) -> Void) = { error in
+            print("WebRTC subscription to `\(self.subscribeURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
+            self.abort()
+            self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.open(self.mode) }, self.recoveryDelay * 1000)
+            self.recoveryDelay = min(self.recoveryDelay + 1, 10)
+        }
+        if (pc == nil) {
+            pc = MindSDK.createPeerConnection()
+            pc.onIceGatheringStateChange = { iceGatheringState in
+                self.context.executeOnMainThread {
+                    if (iceGatheringState == .complete && self.pc.localDescription != nil) {
+                        let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
+                        self.context.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                            let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
+                            self.pc.setRemoteDescription(description, completionHandler: { error in
+                                self.context.executeOnMainThread {
+                                    if let error = error {
+                                        recover(error)
+                                    }
                                 }
                             })
-                        }
-                    }
-                }
-                self.pc.onConnectionStateChange = { connectionState in
-                    self.context.execute {
-                        switch (connectionState) {
-                            case .connected:
-                                self.recoveryDelay = 0
-                            case .failed:
-                                recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
-                            default:
-                                break
-                        }
-                    }
-                }
-                self.pc.onRenegotiationNeeded = {
-                    self.context.execute {
-                        self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                            self.context.execute {
-                                if let error = error {
-                                    recover(error)
-                                } else {
-                                    self.pc.setLocalDescription(description!, completionHandler: { error in
-                                        if let error = error {
-                                            recover(error)
-                                        } else {
-                                            if (self.pc.iceGatheringState == .complete) {
-                                                self.pc.onIceGatheringStateChange(.complete)
-                                            }
-                                        }
-                                    })
-                                }
-                            }
+                        }).catch({ error in
+                            recover(error)
                         })
                     }
                 }
-                let inactive = RTCRtpTransceiverInit()
-                inactive.direction = .inactive
-                self.audioTransceiver = self.pc.addTransceiver(of: .audio, init: inactive)
-                self.videoTransceiver = self.pc.addTransceiver(of: .video, init: inactive)
             }
-            if (mode.isAudio()) {
-                self.audioTransceiver.direction = .recvOnly
-                self.audioTransceiver.receiver.track!.isEnabled = false
-                self.mediaStream.setAudioTrack(self.audioTransceiver.receiver.track as! RTCAudioTrack)
-            } else {
-                self.audioTransceiver.direction = .inactive
-                self.mediaStream.setAudioTrack(nil)
+            pc.onConnectionStateChange = { connectionState in
+                self.context.executeOnMainThread {
+                    switch (connectionState) {
+                        case .connected:
+                            self.recoveryDelay = 0
+                        case .failed:
+                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
+                        default:
+                            break
+                    }
+                }
             }
-            if (mode.isVideo()) {
-                self.videoTransceiver.direction = .recvOnly
-                self.mediaStream.setVideoTrack(self.videoTransceiver.receiver.track as! RTCVideoTrack)
-            } else {
-                self.videoTransceiver.direction = .inactive
-                self.mediaStream.setVideoTrack(nil)
+            pc.onRenegotiationNeeded = {
+                self.context.executeOnMainThread {
+                    self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
+                        self.context.executeOnMainThread {
+                            if let error = error {
+                                recover(error)
+                            } else {
+                                self.pc.setLocalDescription(description!, completionHandler: { error in
+                                    if let error = error {
+                                        recover(error)
+                                    } else {
+                                        if (self.pc.iceGatheringState == .complete) {
+                                            self.pc.onIceGatheringStateChange(.complete)
+                                        }
+                                    }
+                                })
+                            }
+                        }
+                    })
+                }
             }
+            let inactive = RTCRtpTransceiverInit()
+            inactive.direction = .inactive
+            audioTransceiver = pc.addTransceiver(of: .audio, init: inactive)
+            videoTransceiver = pc.addTransceiver(of: .video, init: inactive)
+        }
+        if (mode.isAudio()) {
+            audioTransceiver.direction = .recvOnly
+            audioTransceiver.receiver.track!.isEnabled = false
+            mediaStream.setAudioTrack(audioTransceiver.receiver.track as! RTCAudioTrack)
+        } else {
+            audioTransceiver.direction = .inactive
+            mediaStream.setAudioTrack(nil)
+        }
+        if (mode.isVideo()) {
+            videoTransceiver.direction = .recvOnly
+            mediaStream.setVideoTrack(videoTransceiver.receiver.track as! RTCVideoTrack)
+        } else {
+            videoTransceiver.direction = .inactive
+            mediaStream.setVideoTrack(nil)
         }
     }
 
     func close() {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         mode = StreamingMode(false, false)
-        context.execute {
-            self.abort()
-            self.recoveryDelay = 0
-        }
+        abort()
+        recoveryDelay = 0
     }
 
     private func abort() {
-        self.mediaStream.setAudioTrack(nil)
-        self.mediaStream.setVideoTrack(nil)
-        if (self.pc != nil) {
-            self.pc.close() // TODO: There is no `dispose` and it seems that `close` doesn't dispose tracks?
-//            self.pc.dispose()
+        mediaStream.setAudioTrack(nil)
+        mediaStream.setVideoTrack(nil)
+        if (pc != nil) {
+            let pc = self.pc!
+            // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
+            DispatchQueue.global(qos: .background).async { pc.close() }
             self.pc = nil
-            self.audioTransceiver = nil
-            self.videoTransceiver = nil
+            audioTransceiver = nil
+            videoTransceiver = nil
         }
-        if (self.httpPost != nil) {
-            self.httpPost.cancel()
-            self.httpPost = nil
+        if (httpPost != nil) {
+            httpPost.cancel()
+            httpPost = nil
         }
-        if (self.recoveryWorkItem != nil) {
-            self.recoveryWorkItem.cancel()
-            self.recoveryWorkItem = nil
+        if (recoveryWorkItem != nil) {
+            recoveryWorkItem.cancel()
+            recoveryWorkItem = nil
         }
     }
 

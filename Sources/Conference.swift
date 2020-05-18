@@ -1,20 +1,21 @@
 import Foundation
 import Promises
 
+// Thread-Safety: any public method can be called on the main thread only
 public class Conference {
 
     // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
-    private let context: ConferenceContext // We "prepare" and "release" context on the main thread only
     private let subscription: WebRtcSubscription
 
-    // Thread-Safety: accessed only on the context thread
+    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
+    private let context: ConferenceContext
+
+    // Thread-Safety: accessed only on the main thread
     private var ws: ConferenceWebSocket!
     private var recoveryDelay: Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
     private var notifications: [String]
-
-    // Thread-Safety: accessed only on the main thread
     private var name: String!
     private var me: Me!
     private var participants: [Participant]
@@ -61,85 +62,67 @@ public class Conference {
         let result = Promise<Me>.pending()
         recordingURL = self.uri + "/recording?access_token=" + token
         context.prepare(token)
-        context.execute {
-            self.ws = ConferenceWebSocket(self.context)
-            var joined = false
-            let recover: ((Error) -> Void) = { error in
-                self.context.execute {
-                    if (joined) {
-                        print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
-                        self.notifications.removeAll()
-                        self.recoveryWorkItem = self.context.schedule({ self.ws.open() }, self.recoveryDelay * 1000)
-                        self.recoveryDelay = min(self.recoveryDelay + 1, 10)
-                    } else {
-                        result.reject(error)
-                    }
-                }
+        var joined = false
+        let recover: ((Error) -> Void) = { error in
+            if (joined) {
+                print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
+                self.notifications.removeAll()
+                self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.ws.open() }, self.recoveryDelay * 1000)
+                self.recoveryDelay = min(self.recoveryDelay + 1, 10)
+            } else {
+                result.reject(error)
             }
-            self.ws.onOpened = {
-                self.context.execute {
-                    print("Participant session opened")
-                    self.context.newHttpGet("/?detailed=true").then({ responseDTO in
-                        self.context.executeOnMainThread {
-                            if self.me == nil {
-                                self.me = Me.fromDTO(self.context, (responseDTO["participants"] as! [Any])[0] as! [String: Any])
-                                self.index["/participants/" + self.me.getId()] = self.me
-                                self.updateEntireModel(responseDTO, false)
-                            } else {
-                                self.updateEntireModel(responseDTO, true)
-                            }
-                            self.context.execute {
-                                self.recoveryDelay = 0
-                                if (!joined) {
-                                    joined = true
-                                    result.fulfill(self.me)
-                                    self.processNotifications()
-                                }
-                            }
-                        }
-                    }).catch({ error in
-                        recover(error)
-                    })
+        }
+        ws = ConferenceWebSocket(context)
+        ws.onOpened = {
+            print("Participant session opened")
+            self.context.newHttpGet("/?detailed=true").then({ responseDTO in
+                if self.me == nil {
+                    self.me = Me.fromDTO(self.context, (responseDTO["participants"] as! [Any])[0] as! [String: Any])
+                    self.index["/participants/" + self.me.getId()] = self.me
+                    self.updateEntireModel(responseDTO, false)
+                } else {
+                    self.updateEntireModel(responseDTO, true)
                 }
+                self.recoveryDelay = 0
+                if (!joined) {
+                    joined = true
+                    result.fulfill(self.me)
+                    self.processNotifications()
+                }
+            }).catch({ error in
+                recover(error)
+            })
+        }
+        ws.onMessageReceived = { notification in
+            self.notifications.append(notification);
+            if (joined) {
+                self.processNotifications()
             }
-            self.ws.onMessageReceived = { notification in
-                self.context.execute {
-                    self.notifications.append(notification);
+        }
+        ws.onStagnated = {
+            print("Participant session stagnated")
+        }
+        ws.onRecovered = {
+            print("Participant session recovered")
+        }
+        ws.onClosed = { code in
+            switch (code) {
+                case 4000:
+                    self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
                     if (joined) {
                         self.processNotifications()
                     }
-                }
-            }
-            self.ws.onStagnated = {
-                self.context.execute {
-                    print("Participant session stagnated")
-                }
-            }
-            self.ws.onRecovered = {
-                self.context.execute {
-                    print("Participant session recovered")
-                }
-            }
-            self.ws.onClosed = { code in
-                self.context.execute {
-                    switch (code) {
-                        case 4000:
-                            self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
-                            if (joined) {
-                                self.processNotifications()
-                            }
-                        case 4001:
-                            self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
-                            if (joined) {
-                                self.processNotifications()
-                            }
-                        default:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
+                case 4001:
+                    self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
+                    if (joined) {
+                        self.processNotifications()
                     }
-                }
+                default:
+                    recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
             }
-            self.ws.open()
         }
+        ws.open()
         return result
     }
 
@@ -149,28 +132,26 @@ public class Conference {
      * returns a {@link CompletableFuture} that either resolves (if leaving succeed) or throws an exception (if leaving
      * failed). After leaving all the objects related to the conference shouldn't be used again.
      */
-    @discardableResult public func exit() -> Promise<Void> {
+    @discardableResult public func exit() -> Promise<Void> { // TODO: Should return nothing
         let result = Promise<Void>.pending()
-        context.execute {
-            if (self.recoveryWorkItem != nil) {
-                self.recoveryWorkItem.cancel()
-                self.recoveryWorkItem = nil
-            }
-            if (self.me != nil) {
-                self.me.destroy()
-                self.me = nil
-            }
-            for participant in self.participants {
-                participant.destroy()
-            }
-            self.subscription.close()
-            if (self.ws != nil) {
-                self.ws.close()
-                self.ws = nil
-            }
-            self.context.destroy()
-            result.fulfill(())
+        if (recoveryWorkItem != nil) {
+            recoveryWorkItem.cancel()
+            recoveryWorkItem = nil
         }
+        if (me != nil) {
+            me.destroy()
+            me = nil
+        }
+        for participant in participants {
+            participant.destroy()
+        }
+        subscription.close()
+        if (ws != nil) {
+            ws.close()
+            ws = nil
+        }
+        context.destroy()
+        result.fulfill(())
         return result
     }
 
@@ -202,10 +183,8 @@ public class Conference {
      */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
-        return self.context.newHttpPatch("/", requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.name = name
-            }
+        return context.newHttpPatch("/", requestDTO).then({ responseDTO in
+            self.name = name
         })
     }
 
@@ -255,10 +234,8 @@ public class Conference {
      */
     @discardableResult public func startRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
-        return self.context.newHttpPost("/recording/start", requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.recordingStarted = true
-            }
+        return context.newHttpPost("/recording/start", requestDTO).then({ responseDTO in
+            self.recordingStarted = true
         })
     }
 
@@ -272,10 +249,8 @@ public class Conference {
      */
     @discardableResult public func stopRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
-        return self.context.newHttpPost("/recording/stop", requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.recordingStarted = false
-            }
+        return context.newHttpPost("/recording/stop", requestDTO).then({ responseDTO in
+            self.recordingStarted = false
         })
     }
 
@@ -387,14 +362,10 @@ public class Conference {
     private func deleteModelItem(_ location: String, _ fire: Bool) {
         if (location == "/") {
             context.fireOnConferenceEnded(self)
-            context.executeOnMainThread {
-                self.exit()
-            }
+            exit()
         } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
             context.fireOnParticipantExpelled(me)
-            context.executeOnMainThread {
-                self.exit()
-            }
+            exit()
         } else if (location.starts(with: "/participants/") && index[location] != nil) {
             let participant = index[location] as! Participant
             if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {

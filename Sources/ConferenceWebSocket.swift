@@ -1,10 +1,13 @@
 import Foundation
 import Starscream
 
+// Thread-Safety: any public method and callbacks can be called on the main thread only
 class ConferenceWebSocket {
 
+    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
     private let context: ConferenceContext
 
+    // Thread-Safety: accessed on the main thread only
     private var ws: WebSocket!
     private var pingWorkItem: DispatchWorkItem!
     private var stagnated: Bool
@@ -25,18 +28,18 @@ class ConferenceWebSocket {
     var onClosed: ((Int) -> Void) = { code in }
 
     func open() {
-        context.execute({
-            self.close(false)
-            let ws = self.context.newWebSocket()
-            ws.onConnect = {
-                self.context.execute {
-                    if (self.ws === ws) {
-                        ws.onText!("pong")
-                        self.onOpened()
-                    }
+        self.close(false)
+        let ws = self.context.newWebSocket()
+        ws.onConnect = {
+            self.context.executeOnMainThread {
+                if (self.ws === ws) {
+                    ws.onText!("pong")
+                    self.onOpened()
                 }
             }
-            ws.onText = { text in
+        }
+        ws.onText = { text in
+            self.context.executeOnMainThread {
                 if (self.ws === ws) {
                     if (self.stagnated) {
                         self.stagnated = false
@@ -45,9 +48,9 @@ class ConferenceWebSocket {
                     if self.pingWorkItem != nil {
                         self.pingWorkItem.cancel()
                     }
-                    self.pingWorkItem = self.context.schedule({
+                    self.pingWorkItem = self.context.scheduleOnMainThread({
                         ws.write(string: "ping")
-                        self.pingWorkItem = self.context.schedule({
+                        self.pingWorkItem = self.context.scheduleOnMainThread({
                             self.stagnated = true
                             self.onStagnated()
                         }, 5000)
@@ -57,17 +60,17 @@ class ConferenceWebSocket {
                     }
                 }
             }
-            ws.onDisconnect = { error in
-                self.context.execute({
-                    if (self.ws === ws) {
-                        self.close(false)
-                        self.onClosed((error as? WSError)?.code ?? 1006)
-                    }
-                })
-            }
-            self.ws = ws
-            ws.connect()
-        })
+        }
+        ws.onDisconnect = { error in
+            self.context.executeOnMainThread({
+                if (self.ws === ws) {
+                    self.close(false)
+                    self.onClosed((error as? WSError)?.code ?? 1006)
+                }
+            })
+        }
+        self.ws = ws
+        ws.connect()
     }
     
     func close() {
@@ -75,17 +78,15 @@ class ConferenceWebSocket {
     }
 
     private func close(_ close: Bool) {
-        context.execute {
-            if self.ws != nil {
-                if self.pingWorkItem != nil {
-                    self.pingWorkItem.cancel()
-                    self.pingWorkItem = nil
-                }
-                if (close) {
-                    self.ws.disconnect()
-                }
-                self.ws = nil
+        if self.ws != nil {
+            if self.pingWorkItem != nil {
+                self.pingWorkItem.cancel()
+                self.pingWorkItem = nil
             }
+            if (close) {
+                self.ws.disconnect()
+            }
+            self.ws = nil
         }
     }
 

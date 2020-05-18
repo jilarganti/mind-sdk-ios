@@ -1,6 +1,7 @@
 import Foundation
 import Promises
 
+// Thread-Safety: any public method can be called on the main thread only
 public class Participant {
 
     class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Participant {
@@ -47,10 +48,8 @@ public class Participant {
 
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
-        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.name = name
-            }
+        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.name = name
         })
     }
 
@@ -60,10 +59,8 @@ public class Participant {
 
     @discardableResult public func setRole(_ role: ParticipantRole) -> Promise<Void> {
         let requestDTO = [ "role":  role.rawValue ]
-        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.role = role
-            }
+        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.role = role
         })
     }
 
@@ -73,10 +70,8 @@ public class Participant {
 
     @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
         let requestDTO = [ "layout":  layout.rawValue ]
-        return self.context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
-            self.context.executeOnMainThread {
-                self.layout = layout
-            }
+        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.layout = layout
         })
     }
 

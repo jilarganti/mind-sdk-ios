@@ -1,6 +1,7 @@
 import Foundation
 import Promises
 
+// Thread-Safety: any public method can be called on the main thread only
 public class Me: Participant {
 
     override class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Me {
@@ -73,8 +74,8 @@ public class Me: Participant {
      * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
      */
     @discardableResult public func sendMessageToApplication(_ message: String) -> Promise<Void> {
-        let requestDTO: [String: Any] = [ "sendTo":  self.context.getApplicationId(), "text":  message, "persistent":  false ]
-        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        let requestDTO: [String: Any] = [ "sendTo":  context.getApplicationId(), "text":  message, "persistent":  false ]
+        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -86,7 +87,7 @@ public class Me: Participant {
      */
     @discardableResult public func sendMessageTo(_ message: String, _ participant: Participant) -> Promise<Void> {
         let requestDTO: [String: Any] = [ "sendTo":  participant.getId(), "text":  message, "persistent":  false ]
-        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -96,8 +97,8 @@ public class Me: Participant {
      * - Returns: The {@link CompletableFuture} that resolves when sending is completed.
      */
     @discardableResult public func sendMessageToAll(_ message: String) -> Promise<Void> {
-        let requestDTO: [String: Any] = [ "sendTo":  self.context.getConferenceId(), "text":  message, "persistent":  false ]
-        return self.context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        let requestDTO: [String: Any] = [ "sendTo":  context.getConferenceId(), "text":  message, "persistent":  false ]
+        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     override func destroy() {
