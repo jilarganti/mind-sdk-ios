@@ -39,56 +39,75 @@ class WebRtcPublication {
         }
         if (pc == nil) {
             pc = MindSDK.createPeerConnection()
+            let PC = pc
             pc.onIceGatheringStateChange = { iceGatheringState in
                 self.context.executeOnMainThread {
-                    if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                        let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
-                        self.context.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                            let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
-                            self.pc.setRemoteDescription(description, completionHandler: { error in
-                                self.context.executeOnMainThread {
-                                    if let error = error {
-                                        recover(error)
-                                    }
+                    if (self.pc === PC) {
+                        if (iceGatheringState == .complete && self.pc.localDescription != nil) {
+                            let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
+                            self.context.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                                if (self.pc === PC) {
+                                    let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
+                                    self.pc.setRemoteDescription(description, completionHandler: { error in
+                                        self.context.executeOnMainThread {
+                                            if (self.pc === PC) {
+                                                if let error = error {
+                                                    recover(error)
+                                                }
+                                            }
+                                        }
+                                    })
+                                }
+                            }).catch({ error in
+                                if (self.pc === PC) {
+                                    recover(error)
                                 }
                             })
-                        }).catch({ error in
-                            recover(error)
-                        })
+                        }
                     }
                 }
             }
             pc.onConnectionStateChange = { connectionState in
                 self.context.executeOnMainThread {
-                    switch (connectionState) {
-                        case .connected:
-                            self.recoveryDelay = 0
-                        case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
-                        default:
-                            break
+                    if (self.pc === PC) {
+                        switch (connectionState) {
+                            case .connected:
+                                self.recoveryDelay = 0
+                            case .failed:
+                                recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
+                            default:
+                                break
+                        }
                     }
                 }
             }
             pc.onRenegotiationNeeded = {
                 self.context.executeOnMainThread {
-                    self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                        self.context.executeOnMainThread {
-                            if let error = error {
-                                recover(error)
-                            } else {
-                                self.pc.setLocalDescription(description!, completionHandler: { error in
+                    if (self.pc === PC) {
+                        self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
+                            self.context.executeOnMainThread {
+                                if (self.pc === PC) {
                                     if let error = error {
                                         recover(error)
                                     } else {
-                                        if (self.pc.iceGatheringState == .complete) {
-                                            self.pc.onIceGatheringStateChange(.complete)
-                                        }
+                                        self.pc.setLocalDescription(description!, completionHandler: { error in
+                                            self.context.executeOnMainThread {
+                                                if (self.pc === PC) {
+                                                    if let error = error {
+                                                        recover(error)
+                                                    } else {
+                                                        if (self.pc.iceGatheringState == .complete) {
+                                                            self.pc.onIceGatheringStateChange(.complete)
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        })
                                     }
-                                })
+                                }
                             }
-                        }
-                    })
+                        })
+                    }
                 }
             }
             let inactive = RTCRtpTransceiverInit()
