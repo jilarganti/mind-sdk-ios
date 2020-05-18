@@ -19,7 +19,7 @@ class WebRtcSubscription {
     private var videoTransceiver: RTCRtpTransceiver!
     private var mode: StreamingMode
 
-    init(_ mediaURI: String, _ context: ConferenceContext) {
+    init(_ context: ConferenceContext, _ mediaURI: String) {
         self.subscribeURI = mediaURI + "/subscribe"
         self.context = context
         self.mode = StreamingMode(false, false)

@@ -19,7 +19,7 @@ class WebRtcPublication {
     private var videoTransceiver: RTCRtpTransceiver!
     private var mediaStream: MediaStream!
 
-    init(_ mediaURI: String, _ context: ConferenceContext) {
+    init(_ context: ConferenceContext, _ mediaURI: String) {
         self.publishURI = mediaURI + "/publish"
         self.unpublishURI = mediaURI + "/unpublish"
         self.context = context

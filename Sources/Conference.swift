@@ -44,7 +44,7 @@ public class Conference {
         self.index = [String: Any]()
         self.notifications = [String]()
         context = ConferenceContext(self.uri, listener ?? ConferenceListener())
-        subscription = WebRtcSubscription("/media", context)
+        subscription = WebRtcSubscription(context, "/media")
     }
 
     /**

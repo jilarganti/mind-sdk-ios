@@ -19,8 +19,8 @@ public class Me: Participant {
     private let secondaryPublication: WebRtcPublication
 
     private override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
-        self.publication = WebRtcPublication("/participants/" + id + "/media", context)
-        self.secondaryPublication = WebRtcPublication("/participants/" + id + "/secondaryMedia", context)
+        self.publication = WebRtcPublication(context, "/participants/" + id + "/media")
+        self.secondaryPublication = WebRtcPublication(context, "/participants/" + id + "/secondaryMedia")
         super.init(context, id, name, role, layout, media, secondaryMedia)
     }
 

@@ -33,9 +33,9 @@ public class Participant {
         self.role = role
         self.layout = layout
         self.media = media
-        self.subscription = WebRtcSubscription("/participants/" + id + "/media", context)
+        self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media")
         self.secondaryMedia = secondaryMedia
-        self.secondarySubscription = WebRtcSubscription("/participants/" + id + "/secondaryMedia", context)
+        self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia")
     }
 
     public func getId() -> String {
