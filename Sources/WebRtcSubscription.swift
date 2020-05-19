@@ -56,17 +56,19 @@ class WebRtcSubscription {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
                             let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
                             self.context.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                                if (self.pc === PC) {
-                                    let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
-                                    self.pc.setRemoteDescription(description, completionHandler: { error in
-                                        self.context.executeOnMainThread {
-                                            if (self.pc === PC) {
-                                                if let error = error {
-                                                    recover(error)
+                                DispatchQueue.global(qos: .background).async {
+                                    if (self.pc === PC) {
+                                        let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
+                                        self.pc.setRemoteDescription(description, completionHandler: { error in
+                                            self.context.executeOnMainThread {
+                                                if (self.pc === PC) {
+                                                    if let error = error {
+                                                        recover(error)
+                                                    }
                                                 }
                                             }
-                                        }
-                                    })
+                                        })
+                                    }
                                 }
                             }).catch({ error in
                                 if (self.pc === PC) {
@@ -95,10 +97,12 @@ class WebRtcSubscription {
                 self.context.executeOnMainThread {
                     if (self.pc === PC) {
                         self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                            self.context.executeOnMainThread {
+                            DispatchQueue.global(qos: .background).async {
                                 if (self.pc === PC) {
                                     if let error = error {
-                                        recover(error)
+                                        self.context.executeOnMainThread {
+                                            recover(error)
+                                        }
                                     } else {
                                         self.pc.setLocalDescription(description!, completionHandler: { error in
                                             self.context.executeOnMainThread {
