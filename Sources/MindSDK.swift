@@ -31,8 +31,11 @@ public class MindSDK {
     public static func release() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        RTCCleanupSSL()
-        peerConnectionFactory = nil
+        if (MindSDK.peerConnectionFactory != nil) {
+            mediaDeviceRegistry = nil
+            RTCCleanupSSL()
+            peerConnectionFactory = nil
+        }
     }
 
     static func createPeerConnection() -> RTCPeerConnection {
