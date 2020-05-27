@@ -1,3 +1,4 @@
+@available(*, deprecated)
 public class MediaDeviceRegistry {
 
     private let frontCamera: Camera
@@ -10,14 +11,17 @@ public class MediaDeviceRegistry {
         self.microphone = microphone
     }
 
+    @available(*, deprecated, message: "Use MindSDK.getCamera instead")
     public func getFrontCamera() -> Camera {
         return frontCamera
     }
 
+    @available(*, deprecated, message: "Use MindSDK.getCamera instead")
     public func getBackCamera() -> Camera {
         return backCamera
     }
 
+    @available(*, deprecated, message: "Use MindSDK.getMicrophone instead")
     public func getMicrophone() -> Microphone {
         return microphone
     }

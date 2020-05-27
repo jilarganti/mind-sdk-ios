@@ -3,6 +3,8 @@ import WebRTC
 public class MindSDK {
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
+    private static var microphone: Microphone!;
+    private static var camera: Camera!;
     private static var mediaDeviceRegistry: MediaDeviceRegistry!
 
     private init() {}
@@ -15,13 +17,28 @@ public class MindSDK {
             RTCInitializeSSL()
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
+            microphone = Microphone(peerConnectionFactory)
+            camera = Camera(peerConnectionFactory)
             mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
                                                       backCamera: Camera(peerConnectionFactory, .back),
-                                                      microphone: Microphone(peerConnectionFactory))
+                                                      microphone: microphone)
 
         }
     }
 
+    public static func getMicrophone() -> Microphone {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        return microphone
+    }
+
+    public static func getCamera() -> Camera {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        return camera
+    }
+
+    @available(*, deprecated, message: "Use getCamera and getMicrophone directly instead")
     public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
@@ -33,6 +50,8 @@ public class MindSDK {
         defer { objc_sync_exit(self) }
         if (MindSDK.peerConnectionFactory != nil) {
             mediaDeviceRegistry = nil
+            camera = nil
+            microphone = nil
             RTCCleanupSSL()
             peerConnectionFactory = nil
         }

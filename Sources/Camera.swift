@@ -4,21 +4,40 @@ import WebRTC
 public class Camera {
 
     private let peerConnectionFactory: RTCPeerConnectionFactory
-    private let facing: AVCaptureDevice.Position
 
     private var videoSource: RTCVideoSource!
     private var capturer: RTCCameraVideoCapturer!
     private var videoTrack: RTCVideoTrack!
 
+    private var facing: AVCaptureDevice.Position = .front
     private var width: Int32 = 640
     private var height: Int32 = 480
     private var fps: Int = 30
 
     private var acquisitions: Int = 0
 
+    init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
+        self.peerConnectionFactory = peerConnectionFactory
+    }
+
     init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
         self.peerConnectionFactory = peerConnectionFactory
         self.facing = facing
+    }
+
+    public func set(facing: AVCaptureDevice.Position) {
+        if (facing == .unspecified) {
+            preconditionFailure("Invalid facing value: \(facing)")
+        }
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        if (self.facing != facing) {
+            self.facing = facing
+            if (acquisitions > 0) {
+                let device = findCamera(position: facing)
+                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            }
+        }
     }
 
     public func set(width: Int32, height: Int32) {
