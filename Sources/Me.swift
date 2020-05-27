@@ -24,7 +24,7 @@ public class Me: Participant {
         super.init(context, id, name, role, layout, media, secondaryMedia)
     }
 
-    override func getMediaStream(_ mode: StreamingMode) -> MediaStream {
+    public override func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         return publication.getMediaStream()
     }
 
@@ -46,7 +46,7 @@ public class Me: Participant {
         }
     }
 
-    override func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
+    public override func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         return secondaryPublication.getMediaStream()
     }
 

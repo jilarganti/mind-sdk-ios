@@ -104,7 +104,7 @@ public class Participant {
         return media.isAudio();
     }
 
-    func getMediaStream(_ mode: StreamingMode) -> MediaStream {
+    public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (subscription.getMode() != mode) {
             subscription.open(mode)
         }
@@ -140,7 +140,7 @@ public class Participant {
         return secondaryMedia.isAudio();
     }
 
-    func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
+    public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         if (secondarySubscription.getMode() != mode) {
             secondarySubscription.open(mode)
         }
