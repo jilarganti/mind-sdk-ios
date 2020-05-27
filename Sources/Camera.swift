@@ -41,16 +41,37 @@ public class Camera {
     }
 
     public func set(width: Int32, height: Int32) {
+        if (width <= 0) {
+            preconditionFailure("Invalid width value: \(width)")
+        }
+        if (height <= 0) {
+            preconditionFailure("Invalid height value: \(height)")
+        }
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        self.width = width
-        self.height = height
+        if (self.width != width || self.height != height) {
+            self.width = width
+            self.height = height
+            if (acquisitions > 0) {
+                let device = findCamera(position: facing)
+                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            }
+        }
     }
 
     public func set(fps: Int) {
+        if (fps <= 0) {
+            preconditionFailure("Invalid fps value: \(fps)")
+        }
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        self.fps = fps
+        if (self.fps != fps) {
+            self.fps = fps
+            if (acquisitions > 0) {
+                let device = findCamera(position: facing)
+                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            }
+        }
     }
 
     func acquire() {
