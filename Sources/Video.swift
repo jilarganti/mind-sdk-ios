@@ -1,7 +1,7 @@
 import Foundation
 import WebRTC
 
-public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
+public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
 
 #if arch(arm64)
     private var videoView: RTCMTLVideoView!
@@ -53,12 +53,12 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamListener {
             if (self.stream.getAudioTrack() != nil) {
                 self.stream.getAudioTrack()?.isEnabled = false
             }
-            self.stream.removeListener(self)
+            self.stream.release(self)
         }
         if (stream == nil) {
             self.stream = nil
         } else {
-            stream.addListener(self)
+            stream.acquire(self)
             if (stream.getVideoTrack() != nil) {
                 stream.getVideoTrack()?.add(videoView)
             }

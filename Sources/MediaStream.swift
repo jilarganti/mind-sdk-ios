@@ -27,7 +27,7 @@ public class MediaStream {
 
     var onclose: (() -> Void) = {}
 
-    private var listeners = Set<AnyHashable>()
+    private var consumers = Set<AnyHashable>()
 
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
@@ -60,8 +60,8 @@ public class MediaStream {
         let oldAudioTrack = audioTrack
         if (newAudioTrack !== oldAudioTrack) {
             audioTrack = newAudioTrack
-            for listener in listeners {
-                (listener as! MediaStreamListener).onAudioTrackReplaced(newAudioTrack, oldAudioTrack)
+            for consumer in consumers {
+                (consumer as! MediaStreamConsumer).onAudioTrackReplaced(newAudioTrack, oldAudioTrack)
             }
         }
     }
@@ -78,22 +78,22 @@ public class MediaStream {
         let oldVideoTrack = videoTrack
         if (newVideoTrack !== oldVideoTrack) {
             videoTrack = newVideoTrack
-            for listener in listeners {
-                (listener as! MediaStreamListener).onVideoTrackReplaced(newVideoTrack, oldVideoTrack)
+            for consumer in consumers {
+                (consumer as! MediaStreamConsumer).onVideoTrackReplaced(newVideoTrack, oldVideoTrack)
             }
         }
     }
 
-    func addListener(_ listener: MediaStreamListener) {
+    func acquire(_ consumer: MediaStreamConsumer) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        listeners.insert(listener as! AnyHashable)
+        consumers.insert(consumer as! AnyHashable)
     }
 
-    func removeListener(_ listener: MediaStreamListener) {
+    func release(_ consumer: MediaStreamConsumer) {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        listeners.remove(listener as! AnyHashable)
+        consumers.remove(consumer as! AnyHashable)
     }
 
 }
