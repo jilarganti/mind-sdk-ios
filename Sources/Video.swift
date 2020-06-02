@@ -12,6 +12,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
     private var videoSize: CGSize = CGSize.zero
     private var scalingMode: UIView.ContentMode = .scaleAspectFit
     private var stream: MediaStream!
+    private var videoTrack: RTCVideoTrack!
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -40,27 +41,35 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
     }
 
     /**
-     * Sets {@code MediaStream} that should used as a source of audio and video for the {@code Video}. The {@code null}
+     * Sets {@code MediaStream} that should used as a source of audio and video for the {@code Video}. The `nil`
      * value can be used for stopping playing previously set {@code MediaStream}.
      */
     public func setMediaStream(_ stream: MediaStream!) {
-        if (self.stream != nil) {
-            if (self.stream.getVideoTrack() != nil) {
-                self.stream.getVideoTrack()?.remove(videoView)
+        if (stream != nil && stream !== self.stream) {
+            stream.acquire(self)
+        }
+        if (stream == nil) {
+            if (videoTrack != nil) {
+                videoTrack.remove(videoView)
+                videoTrack = nil
                 videoSize = CGSize.zero
                 setNeedsLayout()
             }
+        } else {
+            if (videoTrack != stream.getVideoTrack()) {
+                if (videoTrack != nil) {
+                    videoTrack.remove(videoView)
+                }
+                videoTrack = stream.getVideoTrack()
+                if (videoTrack != nil) {
+                    videoTrack.add(videoView)
+                }
+            }
+        }
+        if (self.stream != nil && self.stream !== stream) {
             self.stream.release(self)
         }
-        if (stream == nil) {
-            self.stream = nil
-        } else {
-            stream.acquire(self)
-            if (stream.getVideoTrack() != nil) {
-                stream.getVideoTrack()?.add(videoView)
-            }
-            self.stream = stream
-        }
+        self.stream = stream
     }
 
     /**
@@ -84,6 +93,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
         if (newVideoTrack != nil) {
             newVideoTrack.add(self.videoView)
         }
+        videoTrack = newVideoTrack
     }
 
     public func videoView(_ videoView: RTCVideoRenderer, didChangeVideoSize size: CGSize) {
