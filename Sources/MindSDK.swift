@@ -46,13 +46,13 @@ public class MindSDK {
             if (microphone != nil) {
                 if (stream.getMode().isStreamingAudio()) {
                     microphone.acquire()
-                    stream.setAudioTrack(microphone.getAudioTrack())
+                    stream.setAudioTrack(peerConnectionFactory.audioTrack(with: microphone.getAudioSource(), trackId: UUID().uuidString))
                 }
             }
             if (camera != nil) {
                 if (stream.getMode().isStreamingVideo()) {
                     camera.acquire()
-                    stream.setVideoTrack(camera.getVideoTrack())
+                    stream.setVideoTrack(peerConnectionFactory.videoTrack(with: camera.getVideoSource(), trackId: UUID().uuidString))
                 }
             }
         }
@@ -61,7 +61,7 @@ public class MindSDK {
                 if (stream.getMode().isStreamingAudio()) {
                     if (stream.getAudioTrack() == nil) {
                         microphone.acquire()
-                        stream.setAudioTrack(microphone.getAudioTrack())
+                        stream.setAudioTrack(peerConnectionFactory.audioTrack(with: microphone.getAudioSource(), trackId: UUID().uuidString))
                     }
                 } else {
                     if (stream.getAudioTrack() != nil) {
@@ -74,7 +74,7 @@ public class MindSDK {
                 if (stream.getMode().isStreamingVideo()) {
                     if (stream.getVideoTrack() == nil) {
                         camera.acquire()
-                        stream.setVideoTrack(camera.getVideoTrack())
+                        stream.setVideoTrack(peerConnectionFactory.videoTrack(with: camera.getVideoSource(), trackId: UUID().uuidString))
                     }
                 } else {
                     if (stream.getVideoTrack() != nil) {

@@ -7,7 +7,6 @@ public class Camera {
 
     private var videoSource: RTCVideoSource!
     private var capturer: RTCCameraVideoCapturer!
-    private var videoTrack: RTCVideoTrack!
 
     private var facing: AVCaptureDevice.Position = .front
     private var width: Int32 = 640
@@ -83,7 +82,6 @@ public class Camera {
                 capturer = RTCCameraVideoCapturer(delegate: videoSource)
                 let device = findCamera(position: facing)
                 capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-                videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
             }
 
         }
@@ -96,18 +94,18 @@ public class Camera {
         precondition(acquisitions > 0, "Camera should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
-            if (videoTrack != nil) {
-                videoTrack  = nil // TODO: Is it enough for disposing the object
+            if (capturer != nil) {
                 capturer.stopCapture()
-                videoSource = nil // TODO: Is it enough for disposing the object
+                capturer = nil
+                videoSource = nil
             }
         }
     }
 
-    func getVideoTrack() -> RTCVideoTrack! {
+    func getVideoSource() -> RTCVideoSource! {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        return videoTrack
+        return videoSource
     }
 
     private func findCamera(position: AVCaptureDevice.Position) -> AVCaptureDevice {
