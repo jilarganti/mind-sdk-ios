@@ -13,11 +13,16 @@ public class MediaStream {
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
+    private var audioMuted: Bool;
+    private var videoMuted: Bool;
+
     private var mode: MediaStreamMode!
 
     init() {
         self.audioTrack = nil
         self.videoTrack = nil
+        self.audioMuted = false;
+        self.videoMuted = false;
     }
 
     /**
@@ -47,6 +52,28 @@ public class MediaStream {
         }
     }
 
+    public func isAudioMuted() -> Bool {
+        return audioMuted;
+    }
+
+    public func setAudioMuted(_ audioMuted: Bool) {
+        self.audioMuted = audioMuted;
+        if (audioTrack != nil) {
+            audioTrack.isEnabled = !audioMuted;
+        }
+    }
+
+    public func isVideoMuted() -> Bool {
+        return videoMuted;
+    }
+
+    public func setVideoMuted(_ videoMuted: Bool) {
+        self.videoMuted = videoMuted;
+        if (videoTrack != nil) {
+            videoTrack.isEnabled = !videoMuted;
+        }
+    }
+
     @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
     public func close() {}
 
@@ -62,6 +89,9 @@ public class MediaStream {
         let oldAudioTrack = audioTrack
         if (newAudioTrack !== oldAudioTrack) {
             audioTrack = newAudioTrack
+            if (audioTrack != nil) {
+                audioTrack.isEnabled = !audioMuted;
+            }
             for consumer in consumers {
                 (consumer as! MediaStreamConsumer).onAudioTrackReplaced(newAudioTrack, oldAudioTrack)
             }
@@ -76,6 +106,9 @@ public class MediaStream {
         let oldVideoTrack = videoTrack
         if (newVideoTrack !== oldVideoTrack) {
             videoTrack = newVideoTrack
+            if (videoTrack != nil) {
+                videoTrack.isEnabled = !videoMuted;
+            }
             for consumer in consumers {
                 (consumer as! MediaStreamConsumer).onVideoTrackReplaced(newVideoTrack, oldVideoTrack)
             }
