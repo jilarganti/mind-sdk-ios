@@ -266,20 +266,22 @@ public class Conference {
     }
 
     /**
-     * This method returns {@link MediaStream} of the conference. The returned stream is a mix of all audios and videos
-     * (excluding an audio of the local participant) that participants are at the moment streaming to the conference.
-     * The videos in the {@link MediaStream} are arranged using {@link Participant#getLayout() current layout} of the
-     * local participant. The returned stream could include one video track and one audio track. The track set depends
-     * on the {@link StreamingMode} given as the first argument.
+     * This method returns {@link MediaStream media stream} of the conference. The returned stream is a mix of all
+     * audios and videos (excluding an audio of the local participant) that participants are at the moment streaming to
+     * the conference. The videos in the media stream are arranged using {@link Participant#getLayout() current layout}
+     * of the local participant. The returned stream can be played with a help of {@link Video video view}. The stream
+     * is available at any time.
      *
-     * - Parameter mode: The streaming mode which determines whether the returned {@link MediaStream} should
-     *                   include audio and video tracks.
-     *
-     * - Returns: The {@link MediaStream} of the conference.
+     * - Returns: The media steam of the conference.
      */
+    public func getMediaStream() -> MediaStream {
+        return subscription.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use Conference.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         let mediaStream = subscription.getMediaStream()
-        mediaStream.setMode(mode)
+        mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return mediaStream
     }
 

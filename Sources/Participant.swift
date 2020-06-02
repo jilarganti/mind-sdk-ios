@@ -23,8 +23,8 @@ public class Participant {
     private var name: String
     private var role: ParticipantRole
     private var layout: ConferenceLayout
-    var media: ParticipantMedia
-    var secondaryMedia: ParticipantMedia
+    private var media: ParticipantMedia
+    private var secondaryMedia: ParticipantMedia
 
     init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
         self.context = context
@@ -89,7 +89,7 @@ public class Participant {
      *            video or not.
      */
     public func isStreamingVideo() -> Bool {
-        return media.isVideo();
+        return media.isVideo()
     }
 
     /**
@@ -101,13 +101,26 @@ public class Participant {
      *            audio or not.
      */
     public func isStreamingAudio() -> Bool {
-        return media.isAudio();
+        return media.isAudio()
     }
 
+    /**
+     * Returns {@link MediaStream primary media stream} of the participant. The primary media stream is intended to be
+     * used for streaming participant's video taken from his camera and participant's voice taken from his microphone.
+     * The returned stream can be played with a help of {@link Video video view}. The primary media stream is available
+     * at any time, even if the participant is not streaming neither primary video nor primary audio at the moment.
+     *
+     * - Returns: The primary media stream of the participant.
+     */
+    public func getMediaStream() -> MediaStream {
+        return subscription.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use Me.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        let mediaStream = subscription.getMediaStream();
-        mediaStream.setMode(mode);
-        return mediaStream;
+        let mediaStream = subscription.getMediaStream()
+        mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
+        return mediaStream
     }
 
     @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
@@ -124,7 +137,7 @@ public class Participant {
      *            with video or not.
      */
     public func isStreamingSecondaryVideo() -> Bool {
-        return secondaryMedia.isVideo();
+        return secondaryMedia.isVideo()
     }
 
     /**
@@ -136,13 +149,26 @@ public class Participant {
      *            with audio or not.
      */
     public func isStreamingSecondaryAudio() -> Bool {
-        return secondaryMedia.isAudio();
+        return secondaryMedia.isAudio()
     }
 
+    /**
+     * Returns {@link MediaStream secondary media stream} of the participant. The secondary media stream is intended be
+     * used for streaming an arbitrary audio/video content, e.g. for sharing a screen of participant's computer. The
+     * returned stream can be played with a help of {@link Video video view}. The secondary media stream is available
+     * at any time, even if the participant is not streaming neither secondary video nor secondary audio at the moment.
+     *
+     * - Returns: The secondary media stream of the participant.
+     */
+    public func getSecondaryMediaStream() -> MediaStream {
+        return secondarySubscription.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
-        let secondaryMediaStream = secondarySubscription.getMediaStream();
-        secondaryMediaStream.setMode(mode);
-        return secondaryMediaStream;
+        let secondaryMediaStream = secondarySubscription.getMediaStream()
+        secondaryMediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
+        return secondaryMediaStream
     }
 
     func update(_ dto: [String: Any], _ fire: Bool) {

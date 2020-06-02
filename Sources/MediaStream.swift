@@ -13,22 +13,32 @@ public class MediaStream {
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
-    private var mode: StreamingMode!
+    private var mode: MediaStreamMode!
 
     init() {
         self.audioTrack = nil
         self.videoTrack = nil
     }
 
-    var onConsumptionStarted: (() -> Void) = { preconditionFailure("Abstract onConsumptionStarted should be implemented") }
-    var onModeChanged: (() -> Void) = { preconditionFailure("Abstract onModeChanged should be implemented") }
-    var onConsumptionStopped: (() -> Void) = { preconditionFailure("Abstract onConsumptionStopped should be implemented") }
-
-    func getMode() -> StreamingMode {
+    /**
+     * Returns the current {@link MediaStreamMode mode} of the media stream. The mode determines a set of tracks which
+     * the stream should transmit to its consumers.
+     *
+     * - Returns: The current mode of the media stream.
+     */
+    public func getMode() -> MediaStreamMode {
         return mode
     }
 
-    func setMode(_ mode: StreamingMode) {
+    /**
+     * Changes the {@link MediaStreamMode mode} of the media stream. The mode determines a set of tracks which the
+     * stream should transmit to its consumers, i.e. it can be used to disable and enable video- or/and audio-track of
+     * the stream, but it can not be used to force the stream to transmit the track which the stream has never had. The
+     * mode can be changed at any time, even while the stream is being consumed.
+     *
+     * - Parameter mode: The mode which determines the sets of tracks which the stream should transmit to its consumers.
+     */
+    public func setMode(_ mode: MediaStreamMode) {
         if (self.mode != mode) {
             self.mode = mode
             if (consumers.count > 0) {
@@ -39,6 +49,10 @@ public class MediaStream {
 
     @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
     public func close() {}
+
+    var onConsumptionStarted: (() -> Void) = { preconditionFailure("Abstract onConsumptionStarted should be implemented") }
+    var onModeChanged: (() -> Void) = { preconditionFailure("Abstract onModeChanged should be implemented") }
+    var onConsumptionStopped: (() -> Void) = { preconditionFailure("Abstract onConsumptionStopped should be implemented") }
 
     func getAudioTrack() -> RTCAudioTrack! {
         return audioTrack

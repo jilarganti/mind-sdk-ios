@@ -29,6 +29,7 @@
 		C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53B22F2080B0035CD11 /* Microphone.swift */; };
 		C177010522E86AAA0042291A /* MindSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C17700FB22E86AAA0042291A /* MindSDK.framework */; };
 		C177010A22E86AAA0042291A /* MindSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177010922E86AAA0042291A /* MindSDKTests.swift */; };
+		C191A68E248679030068FB03 /* MediaStreamMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C191A68D248679030068FB03 /* MediaStreamMode.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +68,7 @@
 		C177010422E86AAA0042291A /* MindSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MindSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C177010922E86AAA0042291A /* MindSDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindSDKTests.swift; sourceTree = "<group>"; };
 		C177010B22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C191A68D248679030068FB03 /* MediaStreamMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamMode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,6 +121,7 @@
 				C15BE52B22F2080A0035CD11 /* MediaDeviceRegistry.swift */,
 				C15BE53922F2080B0035CD11 /* MediaStream.swift */,
 				C15BE52922F2080A0035CD11 /* MediaStreamConsumer.swift */,
+				C191A68D248679030068FB03 /* MediaStreamMode.swift */,
 				C15BE53522F2080B0035CD11 /* Message.swift */,
 				C15BE53B22F2080B0035CD11 /* Microphone.swift */,
 				C15BE52E22F2080A0035CD11 /* MindSDK.swift */,
@@ -255,6 +258,7 @@
 				C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */,
 				C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */,
 				C15BE54B22F2080B0035CD11 /* ConferenceWebSocket.swift in Sources */,
+				C191A68E248679030068FB03 /* MediaStreamMode.swift in Sources */,
 				C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */,
 				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,
 				C15BE54D22F2080B0035CD11 /* ParticipantRole.swift in Sources */,

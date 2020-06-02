@@ -114,14 +114,14 @@ class WebRtcSubscription {
                 self.audioTransceiver = self.pc.addTransceiver(of: .audio, init: inactive)
                 self.videoTransceiver = self.pc.addTransceiver(of: .video, init: inactive)
             }
-            if (self.stream.getMode().isAudio()) {
+            if (self.stream.getMode().isStreamingAudio()) {
                 self.audioTransceiver.direction = .recvOnly
                 self.stream.setAudioTrack(self.audioTransceiver.receiver.track as! RTCAudioTrack)
             } else {
                 self.audioTransceiver.direction = .inactive
                 self.stream.setAudioTrack(nil)
             }
-            if (self.stream.getMode().isVideo()) {
+            if (self.stream.getMode().isStreamingVideo()) {
                 self.videoTransceiver.direction = .recvOnly
                 self.stream.setVideoTrack(self.videoTransceiver.receiver.track as! RTCVideoTrack)
             } else {

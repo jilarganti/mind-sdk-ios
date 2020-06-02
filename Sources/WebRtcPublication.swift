@@ -25,7 +25,7 @@ class WebRtcPublication: MediaStreamConsumer, Hashable {
         self.context = context
     }
 
-    func getMediaStream() -> MediaStream {
+    func getMediaStream() -> MediaStream! {
         return stream
     }
 

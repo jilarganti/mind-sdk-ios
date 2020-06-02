@@ -3,8 +3,8 @@ import WebRTC
 public class MindSDK {
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
-    private static var microphone: Microphone!;
-    private static var camera: Camera!;
+    private static var microphone: Microphone!
+    private static var camera: Camera!
     private static var mediaDeviceRegistry: MediaDeviceRegistry!
 
     private init() {}
@@ -44,36 +44,61 @@ public class MindSDK {
         let stream = MediaStream()
         stream.onConsumptionStarted = {
             if (microphone != nil) {
-                if (stream.getMode().isAudio()) {
+                if (stream.getMode().isStreamingAudio()) {
                     microphone.acquire()
                     stream.setAudioTrack(microphone.getAudioTrack())
                 }
             }
             if (camera != nil) {
-                if (stream.getMode().isVideo()) {
+                if (stream.getMode().isStreamingVideo()) {
                     camera.acquire()
                     stream.setVideoTrack(camera.getVideoTrack())
                 }
             }
         }
         stream.onModeChanged = {
-            preconditionFailure("Mode changing isn't supported")
+            if (microphone != nil) {
+                if (stream.getMode().isStreamingAudio()) {
+                    if (stream.getAudioTrack() == nil) {
+                        microphone.acquire()
+                        stream.setAudioTrack(microphone.getAudioTrack())
+                    }
+                } else {
+                    if (stream.getAudioTrack() != nil) {
+                        stream.setAudioTrack(nil)
+                        microphone.release()
+                    }
+                }
+            }
+            if (camera != nil) {
+                if (stream.getMode().isStreamingVideo()) {
+                    if (stream.getVideoTrack() == nil) {
+                        camera.acquire()
+                        stream.setVideoTrack(camera.getVideoTrack())
+                    }
+                } else {
+                    if (stream.getVideoTrack() != nil) {
+                        stream.setVideoTrack(nil)
+                        camera.release()
+                    }
+                }
+            }
         }
         stream.onConsumptionStopped = {
             if (microphone != nil) {
-                if (stream.getMode().isAudio()) {
+                if (stream.getMode().isStreamingAudio()) {
                     stream.setAudioTrack(nil)
                     microphone.release()
                 }
             }
             if (camera != nil) {
-                if (stream.getMode().isVideo()) {
+                if (stream.getMode().isStreamingVideo()) {
                     stream.setVideoTrack(nil)
                     camera.release()
                 }
             }
         }
-        stream.setMode(StreamingMode(camera != nil, microphone != nil))
+        stream.setMode(MediaStreamMode.of(microphone != nil, camera != nil))
         return stream
     }
 

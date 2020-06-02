@@ -1,39 +1,30 @@
-/**
- * StreamingMode enumerates all available modes that the local participant can use to receive media streams of the
- * conference and remote participants. There are three streaming mode: `VIDEO_AND_AUDIO`, `VIDEO_ONLY` and `AUDIO_ONLY`.
- */
+@available(*, deprecated, message: "Is not in use any more.")
 public class StreamingMode: Equatable {
 
-    /**
-     * The `AUDIO_ONLY` streaming mode assumes that the local participant will receive `MediaStream` of the conference
-     * or remote participant without video track.
-     */
+    @available(*, deprecated, message: "Is not in use any more.")
     public static let AUDIO_ONLY: StreamingMode = StreamingMode(false, true)
 
-    /**
-     * The `VIDEO_ONLY` streaming mode assumes that the local participant will receive `MediaStream` of the conference
-     * or remote participant without audio track.
-     */
+    @available(*, deprecated, message: "Is not in use any more.")
     public static let VIDEO_ONLY: StreamingMode = StreamingMode(true, false)
 
-    /**
-     * The `VIDEO_AND_AUDIO` streaming mode assumes that the local participant want to receive `MediaStream` of the
-     * conference or remote participant with audio and video tracks.
-     */
+    @available(*, deprecated, message: "Is not in use any more.")
     public static let VIDEO_AND_AUDIO: StreamingMode = StreamingMode(true, true)
 
     private let video: Bool
     private let audio: Bool
 
+    @available(*, deprecated, message: "Is not in use any more.")
     public init(_ video: Bool, _ audio: Bool) {
         self.video = video
         self.audio = audio
     }
 
+    @available(*, deprecated, message: "Is not in use any more.")
     public func isVideo() -> Bool {
         return video
     }
 
+    @available(*, deprecated, message: "Is not in use any more.")
     public func isAudio() -> Bool {
         return audio
     }

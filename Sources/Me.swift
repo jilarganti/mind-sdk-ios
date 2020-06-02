@@ -24,38 +24,76 @@ public class Me: Participant {
         super.init(context, id, name, role, layout, media, secondaryMedia)
     }
 
+    @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
+    public override func getMedia() -> ParticipantMedia {
+        let stream = publication.getMediaStream()
+        return ParticipantMedia(stream != nil && stream!.getAudioTrack() != nil, stream != nil && stream!.getVideoTrack() != nil)
+    }
+
+    public override func isStreamingAudio() -> Bool {
+        let stream = publication.getMediaStream()
+        return stream != nil && stream!.getAudioTrack() != nil
+    }
+
+    public override func isStreamingVideo() -> Bool {
+        let stream = publication.getMediaStream()
+        return stream != nil && stream!.getVideoTrack() != nil
+    }
+
+    public override func getMediaStream() -> MediaStream {
+        return publication.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use Me.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public override func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         return publication.getMediaStream()
     }
 
     /**
-     * Sets primary {@link MediaStream} for streaming on behalf of the participant. The primary media stream is
-     * intended for streaming video and voice taken from camera and microphone, respectively, which participant is
-     * using at the moment. If primary media stream is already set, then it will replaced with the passed one. Setting
-     * `null` stops streaming.
+     * Sets {@link MediaStream primary media stream} for streaming on behalf of the participant. The primary media
+     * stream is intended for streaming video and voice taken from camera and microphone, respectively. If primary
+     * media stream is already set, then it will replaced with the passed one. Setting `nil` stops streaming.
      *
-     * - Parameter stream: The {@link MediaStream} for streaming on behalf of the participant as primary media stream.
+     * - Parameter stream: The media stream for streaming on behalf of the participant as primary media stream.
      */
     public func setMediaStream(_ stream: MediaStream!) {
-        self.publication.setMediaStream(stream)
-        self.media = ParticipantMedia(stream != nil && stream.getAudioTrack() != nil, stream != nil && stream.getVideoTrack() != nil)
-
+        publication.setMediaStream(stream)
     }
 
+    @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
+    public override func getSecondaryMedia() -> ParticipantMedia {
+        let stream = secondaryPublication.getMediaStream()
+        return ParticipantMedia(stream != nil && stream!.getAudioTrack() != nil, stream != nil && stream!.getVideoTrack() != nil)
+    }
+
+    public override func isStreamingSecondaryAudio() -> Bool {
+        let stream = secondaryPublication.getMediaStream()
+        return stream != nil && stream!.getAudioTrack() != nil
+    }
+
+    public override func isStreamingSecondaryVideo() -> Bool {
+        let stream = secondaryPublication.getMediaStream()
+        return stream != nil && stream!.getVideoTrack() != nil
+    }
+
+    public override func getSecondaryMediaStream() -> MediaStream {
+        return secondaryPublication.getMediaStream()
+    }
+
+    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public override func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         return secondaryPublication.getMediaStream()
     }
 
     /**
-     * Sets secondary {@link MediaStream} for streaming on behalf of the participant. The secondary media stream is
-     * intended for streaming an arbitrary audio/video content (e.g. for sharing a screen or window). If secondary
-     * media stream is already set, then it will replaced with the passed one. Setting `null` stops streaming.
+     * Sets {@link MediaStream secondary media stream} for streaming on behalf of the participant. The secondary media
+     * stream is intended for streaming an arbitrary audio/video content (e.g. for sharing a screen or window). If
+     * secondary media stream is already set, then it will replaced with the passed one. Setting `nil` stops streaming.
      *
-     * - Parameter stream: The {@link MediaStream} for streaming on behalf of the participant as secondary media stream.
+     * - Parameter stream: The media stream for streaming on behalf of the participant as secondary media stream.
      */
     public func setSecondaryMediaStream(stream: MediaStream!) {
-        self.secondaryPublication.setMediaStream(stream)
-        self.secondaryMedia = ParticipantMedia(stream != nil && stream.getAudioTrack() != nil, stream != nil && stream.getVideoTrack() != nil)
+        secondaryPublication.setMediaStream(stream)
     }
 
     /**
