@@ -86,15 +86,14 @@ public class MediaStream {
         return audioTrack
     }
 
-    func setAudioTrack(_ newAudioTrack: RTCAudioTrack!) {
-        let oldAudioTrack = audioTrack
-        if (newAudioTrack !== oldAudioTrack) {
-            audioTrack = newAudioTrack
+    func setAudioTrack(_ audioTrack: RTCAudioTrack!) {
+        if (self.audioTrack !== audioTrack) {
+            self.audioTrack = audioTrack
             if (audioTrack != nil) {
                 audioTrack.isEnabled = !audioMuted;
             }
             for consumer in consumers {
-                (consumer as! MediaStreamConsumer).onAudioTrackReplaced(newAudioTrack, oldAudioTrack)
+                (consumer as! MediaStreamConsumer).onMediaStreamChanged(self)
             }
         }
     }
@@ -103,15 +102,14 @@ public class MediaStream {
         return videoTrack
     }
 
-    func setVideoTrack(_ newVideoTrack: RTCVideoTrack!) {
-        let oldVideoTrack = videoTrack
-        if (newVideoTrack !== oldVideoTrack) {
-            videoTrack = newVideoTrack
+    func setVideoTrack(_ videoTrack: RTCVideoTrack!) {
+        if (self.videoTrack !== videoTrack) {
+            self.videoTrack = videoTrack
             if (videoTrack != nil) {
                 videoTrack.isEnabled = !videoMuted;
             }
             for consumer in consumers {
-                (consumer as! MediaStreamConsumer).onVideoTrackReplaced(newVideoTrack, oldVideoTrack)
+                (consumer as! MediaStreamConsumer).onMediaStreamChanged(self)
             }
         }
     }

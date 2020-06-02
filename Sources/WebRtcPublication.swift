@@ -137,11 +137,7 @@ class WebRtcPublication: MediaStreamConsumer, Hashable {
         self.stream = stream
     }
 
-    func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {
-        setMediaStream(stream)
-    }
-
-    func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
+    func onMediaStreamChanged(_ stream: MediaStream) {
         setMediaStream(stream)
     }
 

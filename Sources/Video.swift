@@ -82,18 +82,8 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
         setNeedsLayout()
     }
 
-    public func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {}
-
-    public func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
-        if (oldVideoTrack != nil) {
-            oldVideoTrack.remove(self.videoView)
-            videoSize = CGSize.zero
-            setNeedsLayout()
-        }
-        if (newVideoTrack != nil) {
-            newVideoTrack.add(self.videoView)
-        }
-        videoTrack = newVideoTrack
+    public func onMediaStreamChanged(_ stream: MediaStream) {
+        setMediaStream(stream);
     }
 
     public func videoView(_ videoView: RTCVideoRenderer, didChangeVideoSize size: CGSize) {
