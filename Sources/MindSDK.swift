@@ -98,7 +98,6 @@ public class MindSDK {
                 }
             }
         }
-        stream.setMode(MediaStreamMode.of(microphone != nil, camera != nil))
         return stream
     }
 

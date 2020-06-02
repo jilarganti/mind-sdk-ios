@@ -23,6 +23,7 @@ public class MediaStream {
         self.videoTrack = nil
         self.audioMuted = false;
         self.videoMuted = false;
+        self.mode = MediaStreamMode.AUDIO_AND_VIDEO;
     }
 
     /**
