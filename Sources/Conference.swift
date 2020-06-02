@@ -95,7 +95,7 @@ public class Conference {
             })
         }
         ws.onMessageReceived = { notification in
-            self.notifications.append(notification);
+            self.notifications.append(notification)
             if (joined) {
                 self.processNotifications()
             }
@@ -145,7 +145,7 @@ public class Conference {
         for participant in participants {
             participant.destroy()
         }
-        subscription.close()
+        subscription.destroy()
         if (ws != nil) {
             ws.close()
             ws = nil
@@ -278,10 +278,9 @@ public class Conference {
      * - Returns: The {@link MediaStream} of the conference.
      */
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        if (subscription.getMode() != mode) {
-            subscription.open(mode)
-        }
-        return subscription.getMediaStream()
+        let mediaStream = subscription.getMediaStream()
+        mediaStream.setMode(mode)
+        return mediaStream
     }
 
     private func updateEntireModel(_ dto: [String: Any], _ fire: Bool) {
@@ -394,7 +393,7 @@ public class Conference {
                         break
                 }
             } catch {
-                print("Can't parse notification `\(notification)`: \(error)");
+                print("Can't parse notification `\(notification)`: \(error)")
             }
         }
         notifications.removeAll()

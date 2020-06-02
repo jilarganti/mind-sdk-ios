@@ -37,13 +37,9 @@ public class Me: Participant {
      * - Parameter stream: The {@link MediaStream} for streaming on behalf of the participant as primary media stream.
      */
     public func setMediaStream(_ stream: MediaStream!) {
-        if (stream == nil || stream.getAudioTrack() == nil && stream.getVideoTrack() == nil) {
-            publication.close(true)
-            media = ParticipantMedia(false, false)
-        } else {
-            publication.open(stream)
-            media = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
-        }
+        self.publication.setMediaStream(stream)
+        self.media = ParticipantMedia(stream != nil && stream.getAudioTrack() != nil, stream != nil && stream.getVideoTrack() != nil)
+
     }
 
     public override func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
@@ -58,13 +54,8 @@ public class Me: Participant {
      * - Parameter stream: The {@link MediaStream} for streaming on behalf of the participant as secondary media stream.
      */
     public func setSecondaryMediaStream(stream: MediaStream!) {
-        if (stream == nil || stream.getAudioTrack() == nil && stream.getVideoTrack() == nil) {
-            secondaryPublication.close(true)
-            secondaryMedia = ParticipantMedia(false, false)
-        } else {
-            secondaryPublication.open(stream)
-            secondaryMedia = ParticipantMedia(stream.getAudioTrack() != nil, stream.getVideoTrack() != nil)
-        }
+        self.secondaryPublication.setMediaStream(stream)
+        self.secondaryMedia = ParticipantMedia(stream != nil && stream.getAudioTrack() != nil, stream != nil && stream.getVideoTrack() != nil)
     }
 
     /**
@@ -102,8 +93,8 @@ public class Me: Participant {
     }
 
     override func destroy() {
-        publication.close(false)
-        secondaryPublication.close(false)
+        publication.destroy()
+        secondaryPublication.destroy()
         super.destroy()
     }
 

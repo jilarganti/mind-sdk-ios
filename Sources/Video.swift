@@ -91,10 +91,8 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
     public func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
         if (oldVideoTrack != nil) {
             oldVideoTrack.remove(self.videoView)
-            DispatchQueue.main.async {
-                self.videoSize = CGSize.zero
-                self.setNeedsLayout()
-            }
+            videoSize = CGSize.zero
+            setNeedsLayout()
         }
         if (newVideoTrack != nil) {
             newVideoTrack.add(self.videoView)

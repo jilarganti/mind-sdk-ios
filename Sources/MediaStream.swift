@@ -1,62 +1,82 @@
 import WebRTC
 
+// Thread-Safety: any public method can be called on the main thread only
 public class MediaStream {
 
-    public static func of(microphone: Microphone?, camera: Camera?) -> MediaStream {
-        var audioTrack: RTCAudioTrack! = nil
-        if let microphone = microphone {
-            microphone.acquire()
-            audioTrack = microphone.getAudioTrack()
-        }
-        var videoTrack: RTCVideoTrack! = nil
-        if let camera = camera {
-            camera.acquire()
-            videoTrack = camera.getVideoTrack()
-        }
-        let stream = MediaStream(audioTrack: audioTrack, videoTrack: videoTrack)
-        stream.onclose = {
-            if let microphone = microphone {
-                microphone.release()
+    public static func of(microphone: Microphone!, camera: Camera!) -> MediaStream {
+        let stream = MediaStream()
+        stream.onConsumptionStarted = {
+            if (microphone != nil) {
+                if (stream.getMode().isAudio()) {
+                    microphone.acquire()
+                    stream.setAudioTrack(microphone.getAudioTrack())
+                }
             }
-            if let camera = camera {
-                camera.release()
+            if (camera != nil) {
+                if (stream.getMode().isVideo()) {
+                    camera.acquire()
+                    stream.setVideoTrack(camera.getVideoTrack())
+                }
             }
         }
+        stream.onModeChanged = {
+            preconditionFailure("Mode changing isn't supported")
+        }
+        stream.onConsumptionStopped = {
+            if (microphone != nil) {
+                if (stream.getMode().isAudio()) {
+                    stream.setAudioTrack(nil)
+                    microphone.release()
+                }
+            }
+            if (camera != nil) {
+                if (stream.getMode().isVideo()) {
+                    stream.setVideoTrack(nil)
+                    camera.release()
+                }
+            }
+        }
+        stream.setMode(StreamingMode(camera != nil, microphone != nil))
         return stream
     }
-
-    var onclose: (() -> Void) = {}
 
     private var consumers = Set<AnyHashable>()
 
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
+    private var mode: StreamingMode!
+
     init() {
         self.audioTrack = nil
         self.videoTrack = nil
     }
 
-    init(audioTrack: RTCAudioTrack!, videoTrack: RTCVideoTrack!) {
-        self.audioTrack = audioTrack
-        self.videoTrack = videoTrack
+    var onConsumptionStarted: (() -> Void) = { preconditionFailure("Abstract onConsumptionStarted should be implemented") }
+    var onModeChanged: (() -> Void) = { preconditionFailure("Abstract onModeChanged should be implemented") }
+    var onConsumptionStopped: (() -> Void) = { preconditionFailure("Abstract onConsumptionStopped should be implemented") }
+
+    func getMode() -> StreamingMode {
+        return mode
     }
 
-    public func close() {
-        setAudioTrack(nil)
-        setVideoTrack(nil)
-        onclose()
+    func setMode(_ mode: StreamingMode) {
+        if (self.mode != mode) {
+            self.mode = mode
+            if (consumers.count > 0) {
+                onModeChanged()
+            }
+        }
     }
+
+    @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
+    public func close() {}
 
     func getAudioTrack() -> RTCAudioTrack! {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return audioTrack
     }
 
     func setAudioTrack(_ newAudioTrack: RTCAudioTrack!) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         let oldAudioTrack = audioTrack
         if (newAudioTrack !== oldAudioTrack) {
             audioTrack = newAudioTrack
@@ -67,14 +87,10 @@ public class MediaStream {
     }
 
     func getVideoTrack() -> RTCVideoTrack!  {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return videoTrack
     }
 
     func setVideoTrack(_ newVideoTrack: RTCVideoTrack!) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         let oldVideoTrack = videoTrack
         if (newVideoTrack !== oldVideoTrack) {
             videoTrack = newVideoTrack
@@ -84,16 +100,21 @@ public class MediaStream {
         }
     }
 
+    func isEmpty() -> Bool {
+        return audioTrack == nil && videoTrack == nil
+    }
+
     func acquire(_ consumer: MediaStreamConsumer) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        consumers.insert(consumer as! AnyHashable)
+        if (consumers.isEmpty) {
+            onConsumptionStarted()
+            consumers.insert(consumer as! AnyHashable)
+        }
     }
 
     func release(_ consumer: MediaStreamConsumer) {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        consumers.remove(consumer as! AnyHashable)
+        if (consumers.remove(consumer as! AnyHashable) != nil && consumers.isEmpty) {
+            onConsumptionStopped()
+        }
     }
 
 }

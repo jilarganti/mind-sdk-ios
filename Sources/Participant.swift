@@ -105,10 +105,9 @@ public class Participant {
     }
 
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        if (subscription.getMode() != mode) {
-            subscription.open(mode)
-        }
-        return subscription.getMediaStream()
+        let mediaStream = subscription.getMediaStream();
+        mediaStream.setMode(mode);
+        return mediaStream;
     }
 
     @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
@@ -141,12 +140,11 @@ public class Participant {
     }
 
     public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
-        if (secondarySubscription.getMode() != mode) {
-            secondarySubscription.open(mode)
-        }
-        return secondarySubscription.getMediaStream()
+        let secondaryMediaStream = secondarySubscription.getMediaStream();
+        secondaryMediaStream.setMode(mode);
+        return secondaryMediaStream;
     }
-    
+
     func update(_ dto: [String: Any], _ fire: Bool) {
         let name = dto["name"] as! String
         if (self.name != name) {
@@ -186,8 +184,8 @@ public class Participant {
     }
 
     func destroy() {
-        subscription.close()
-        secondarySubscription.close()
+        subscription.destroy()
+        secondarySubscription.destroy()
     }
 
 }
