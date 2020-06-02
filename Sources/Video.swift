@@ -50,9 +50,6 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
                 videoSize = CGSize.zero
                 setNeedsLayout()
             }
-            if (self.stream.getAudioTrack() != nil) {
-                self.stream.getAudioTrack()?.isEnabled = false
-            }
             self.stream.release(self)
         }
         if (stream == nil) {
@@ -61,9 +58,6 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
             stream.acquire(self)
             if (stream.getVideoTrack() != nil) {
                 stream.getVideoTrack()?.add(videoView)
-            }
-            if (stream.getAudioTrack() != nil) {
-                stream.getAudioTrack()?.isEnabled = true
             }
             self.stream = stream
         }
@@ -79,14 +73,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
         setNeedsLayout()
     }
 
-    public func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {
-        if (oldAudioTrack != nil) {
-            oldAudioTrack.isEnabled = false
-        }
-        if (newAudioTrack != nil) {
-            newAudioTrack.isEnabled = true
-        }
-    }
+    public func onAudioTrackReplaced(_ newAudioTrack: RTCAudioTrack!, _ oldAudioTrack: RTCAudioTrack!) {}
 
     public func onVideoTrackReplaced(_ newVideoTrack: RTCVideoTrack!, _ oldVideoTrack: RTCVideoTrack!) {
         if (oldVideoTrack != nil) {

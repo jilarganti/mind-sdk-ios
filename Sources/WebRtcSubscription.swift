@@ -116,7 +116,6 @@ class WebRtcSubscription {
             }
             if (self.stream.getMode().isAudio()) {
                 self.audioTransceiver.direction = .recvOnly
-                self.audioTransceiver.receiver.track!.isEnabled = false
                 self.stream.setAudioTrack(self.audioTransceiver.receiver.track as! RTCAudioTrack)
             } else {
                 self.audioTransceiver.direction = .inactive
