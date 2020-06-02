@@ -3,41 +3,9 @@ import WebRTC
 // Thread-Safety: any public method can be called on the main thread only
 public class MediaStream {
 
+    @available(*, deprecated, message: "Use MindSDK.createMediaStream instead")
     public static func of(microphone: Microphone!, camera: Camera!) -> MediaStream {
-        let stream = MediaStream()
-        stream.onConsumptionStarted = {
-            if (microphone != nil) {
-                if (stream.getMode().isAudio()) {
-                    microphone.acquire()
-                    stream.setAudioTrack(microphone.getAudioTrack())
-                }
-            }
-            if (camera != nil) {
-                if (stream.getMode().isVideo()) {
-                    camera.acquire()
-                    stream.setVideoTrack(camera.getVideoTrack())
-                }
-            }
-        }
-        stream.onModeChanged = {
-            preconditionFailure("Mode changing isn't supported")
-        }
-        stream.onConsumptionStopped = {
-            if (microphone != nil) {
-                if (stream.getMode().isAudio()) {
-                    stream.setAudioTrack(nil)
-                    microphone.release()
-                }
-            }
-            if (camera != nil) {
-                if (stream.getMode().isVideo()) {
-                    stream.setVideoTrack(nil)
-                    camera.release()
-                }
-            }
-        }
-        stream.setMode(StreamingMode(camera != nil, microphone != nil))
-        return stream
+        return MindSDK.createMediaStream(microphone: microphone, camera: camera)
     }
 
     private var consumers = Set<AnyHashable>()

@@ -38,6 +38,45 @@ public class MindSDK {
         return camera
     }
 
+    public static func createMediaStream(microphone: Microphone!, camera: Camera!) -> MediaStream {
+        objc_sync_enter(self)
+        defer { objc_sync_exit(self) }
+        let stream = MediaStream()
+        stream.onConsumptionStarted = {
+            if (microphone != nil) {
+                if (stream.getMode().isAudio()) {
+                    microphone.acquire()
+                    stream.setAudioTrack(microphone.getAudioTrack())
+                }
+            }
+            if (camera != nil) {
+                if (stream.getMode().isVideo()) {
+                    camera.acquire()
+                    stream.setVideoTrack(camera.getVideoTrack())
+                }
+            }
+        }
+        stream.onModeChanged = {
+            preconditionFailure("Mode changing isn't supported")
+        }
+        stream.onConsumptionStopped = {
+            if (microphone != nil) {
+                if (stream.getMode().isAudio()) {
+                    stream.setAudioTrack(nil)
+                    microphone.release()
+                }
+            }
+            if (camera != nil) {
+                if (stream.getMode().isVideo()) {
+                    stream.setVideoTrack(nil)
+                    camera.release()
+                }
+            }
+        }
+        stream.setMode(StreamingMode(camera != nil, microphone != nil))
+        return stream
+    }
+
     @available(*, deprecated, message: "Use getCamera and getMicrophone directly instead")
     public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
         objc_sync_enter(self)
