@@ -1,6 +1,7 @@
 import AVFoundation
 import WebRTC
 
+// Thread-Safety: any method can be called on the main thread only
 public class Camera {
 
     private let peerConnectionFactory: RTCPeerConnectionFactory
@@ -28,8 +29,6 @@ public class Camera {
         if (facing == .unspecified) {
             preconditionFailure("Invalid facing value: \(facing)")
         }
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         if (self.facing != facing) {
             self.facing = facing
             if (acquisitions > 0) {
@@ -46,8 +45,6 @@ public class Camera {
         if (height <= 0) {
             preconditionFailure("Invalid height value: \(height)")
         }
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         if (self.width != width || self.height != height) {
             self.width = width
             self.height = height
@@ -62,8 +59,6 @@ public class Camera {
         if (fps <= 0) {
             preconditionFailure("Invalid fps value: \(fps)")
         }
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         if (self.fps != fps) {
             self.fps = fps
             if (acquisitions > 0) {
@@ -74,8 +69,6 @@ public class Camera {
     }
 
     func acquire() {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         if (acquisitions == 0) {
             if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
                 videoSource = peerConnectionFactory.videoSource()
@@ -89,8 +82,6 @@ public class Camera {
     }
 
     func release() {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         precondition(acquisitions > 0, "Camera should be acquired first")
         acquisitions -= 1
         if (acquisitions == 0) {
@@ -103,8 +94,6 @@ public class Camera {
     }
 
     func getVideoSource() -> RTCVideoSource! {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return videoSource
     }
 
