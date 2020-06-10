@@ -121,8 +121,8 @@ public class MediaStream {
     func acquire(_ consumer: MediaStreamConsumer) {
         if (consumers.isEmpty) {
             onConsumptionStarted()
-            consumers.insert(consumer as! AnyHashable)
         }
+        consumers.insert(consumer as! AnyHashable)
     }
 
     func release(_ consumer: MediaStreamConsumer) {
