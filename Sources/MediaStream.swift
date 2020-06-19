@@ -10,20 +10,25 @@ public class MediaStream: Hashable {
 
     private var consumers = Set<AnyHashable>()
 
+    private let audioSupplier: MediaStreamAudioSupplier!
+    private let videoSupplier: MediaStreamVideoSupplier!
+
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
-    private var audioMuted: Bool;
-    private var videoMuted: Bool;
+    private var audioMuted: Bool
+    private var videoMuted: Bool
 
     private var mode: MediaStreamMode!
 
-    init() {
+    init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
+        self.audioSupplier = audioSupplier
+        self.videoSupplier = videoSupplier
         self.audioTrack = nil
         self.videoTrack = nil
-        self.audioMuted = false;
-        self.videoMuted = false;
-        self.mode = MediaStreamMode.AUDIO_AND_VIDEO;
+        self.audioMuted = false
+        self.videoMuted = false
+        self.mode = MediaStreamMode.AUDIO_AND_VIDEO
     }
 
     /**
@@ -48,7 +53,20 @@ public class MediaStream: Hashable {
         if (self.mode != mode) {
             self.mode = mode
             if (consumers.count > 0) {
-                onModeChanged()
+                if (audioSupplier != nil) {
+                    if (mode.isStreamingAudio()) {
+                        audioSupplier.addAudioConsumer(self)
+                    } else {
+                        audioSupplier.removeAudioConsumer(self)
+                    }
+                }
+                if (videoSupplier != nil) {
+                    if (mode.isStreamingVideo()) {
+                        videoSupplier.addVideoConsumer(self)
+                    } else {
+                        videoSupplier.removeVideoConsumer(self)
+                    }
+                }
             }
         }
     }
@@ -77,10 +95,6 @@ public class MediaStream: Hashable {
 
     @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
     public func close() {}
-
-    var onConsumptionStarted: (() -> Void) = { preconditionFailure("Abstract onConsumptionStarted should be implemented") }
-    var onModeChanged: (() -> Void) = { preconditionFailure("Abstract onModeChanged should be implemented") }
-    var onConsumptionStopped: (() -> Void) = { preconditionFailure("Abstract onConsumptionStopped should be implemented") }
 
     func getAudioTrack() -> RTCAudioTrack! {
         return audioTrack
@@ -120,14 +134,28 @@ public class MediaStream: Hashable {
 
     func acquire(_ consumer: MediaStreamConsumer) {
         if (consumers.isEmpty) {
-            onConsumptionStarted()
+            if (audioSupplier != nil) {
+                if (mode.isStreamingAudio()) {
+                    audioSupplier.addAudioConsumer(self)
+                }
+            }
+            if (videoSupplier != nil) {
+                if (mode.isStreamingVideo()) {
+                    videoSupplier.addVideoConsumer(self)
+                }
+            }
         }
         consumers.insert(consumer as! AnyHashable)
     }
 
     func release(_ consumer: MediaStreamConsumer) {
         if (consumers.remove(consumer as! AnyHashable) != nil && consumers.isEmpty) {
-            onConsumptionStopped()
+            if (audioSupplier != nil) {
+                audioSupplier.removeAudioConsumer(self)
+            }
+            if (videoSupplier != nil) {
+                videoSupplier.removeVideoConsumer(self)
+            }
         }
     }
 

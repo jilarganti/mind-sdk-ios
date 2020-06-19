@@ -46,44 +46,7 @@ public class MindSDK {
     public static func createMediaStream(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) -> MediaStream {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        let stream = MediaStream()
-        stream.onConsumptionStarted = {
-            if (audioSupplier != nil) {
-                if (stream.getMode().isStreamingAudio()) {
-                    audioSupplier.addAudioConsumer(stream)
-                }
-            }
-            if (videoSupplier != nil) {
-                if (stream.getMode().isStreamingVideo()) {
-                    videoSupplier.addVideoConsumer(stream)
-                }
-            }
-        }
-        stream.onModeChanged = {
-            if (audioSupplier != nil) {
-                if (stream.getMode().isStreamingAudio()) {
-                    audioSupplier.addAudioConsumer(stream)
-                } else {
-                    audioSupplier.removeAudioConsumer(stream)
-                }
-            }
-            if (videoSupplier != nil) {
-                if (stream.getMode().isStreamingVideo()) {
-                    videoSupplier.addVideoConsumer(stream)
-                } else {
-                    videoSupplier.removeVideoConsumer(stream)
-                }
-            }
-        }
-        stream.onConsumptionStopped = {
-            if (audioSupplier != nil) {
-                audioSupplier.removeAudioConsumer(stream)
-            }
-            if (videoSupplier != nil) {
-                videoSupplier.removeVideoConsumer(stream)
-            }
-        }
-        return stream
+        return MediaStream(audioSupplier, videoSupplier)
     }
 
     @available(*, deprecated, message: "Use getCamera and getMicrophone directly instead")
