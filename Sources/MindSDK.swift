@@ -17,11 +17,11 @@ public class MindSDK {
             RTCInitializeSSL()
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
-            microphone = Microphone(peerConnectionFactory)
+            microphone = Microphone(peerConnectionFactory, false)
             camera = Camera(peerConnectionFactory)
             mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
                                                       backCamera: Camera(peerConnectionFactory, .back),
-                                                      microphone: microphone)
+                                                      microphone: Microphone(peerConnectionFactory, true))
 
         }
     }

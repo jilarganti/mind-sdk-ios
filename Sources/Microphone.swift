@@ -1,5 +1,5 @@
-import AVFoundation
 import WebRTC
+import Promises
 
 // Thread-Safety: any method can be called on the main thread only
 public class Microphone: MediaStreamAudioSupplier {
@@ -11,21 +11,27 @@ public class Microphone: MediaStreamAudioSupplier {
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
 
-    init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
+    private let autoAcquiring: Bool
+
+    init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ autoAcquiring: Bool) {
         self.peerConnectionFactory = peerConnectionFactory
+        self.autoAcquiring = autoAcquiring
     }
 
-    func acquire() {
-        if (AVAudioSession.sharedInstance().recordPermission == .granted) {
-            if (audioSource == nil) {
-                audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-                audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
-                fireAudioTrack(audioTrack)
-            }
+    public func acquire() -> Promise<Void> {
+        if (audioTrack != nil) {
+            return Promise(())
         }
+        if (AVAudioSession.sharedInstance().recordPermission != .granted) {
+            return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
+        }
+        audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
+        audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+        fireAudioTrack(audioTrack)
+        return Promise(())
     }
 
-    func release() {
+    public func release() {
         if (audioTrack != nil) {
             fireAudioTrack(nil)
             audioTrack = nil
@@ -34,7 +40,7 @@ public class Microphone: MediaStreamAudioSupplier {
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
-        if (consumers.count == 0) {
+        if (autoAcquiring && consumers.count == 0) {
             acquire()
         }
         if (consumers.insert(consumer).inserted) {
@@ -46,7 +52,7 @@ public class Microphone: MediaStreamAudioSupplier {
         if (consumers.remove(consumer) != nil) {
             consumer.onAudioTrack(nil)
         }
-        if (consumers.count == 0) {
+        if (autoAcquiring && consumers.count == 0) {
             release()
         }
     }

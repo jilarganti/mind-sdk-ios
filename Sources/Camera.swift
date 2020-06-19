@@ -1,5 +1,5 @@
-import AVFoundation
 import WebRTC
+import Promises
 
 // Thread-Safety: any method can be called on the main thread only
 public class Camera: MediaStreamVideoSupplier {
@@ -16,14 +16,17 @@ public class Camera: MediaStreamVideoSupplier {
     private var width: Int32 = 640
     private var height: Int32 = 480
     private var fps: Int = 30
+    private let autoAcquiring: Bool
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
+        self.autoAcquiring = false
     }
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
         self.peerConnectionFactory = peerConnectionFactory
         self.facing = facing
+        self.autoAcquiring = true
     }
 
     public func set(facing: AVCaptureDevice.Position) {
@@ -69,20 +72,23 @@ public class Camera: MediaStreamVideoSupplier {
         }
     }
 
-    func acquire() {
-        if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
-            if (capturer == nil) {
-                videoSource = peerConnectionFactory.videoSource()
-                capturer = RTCCameraVideoCapturer(delegate: videoSource)
-                let device = findCamera(position: facing)
-                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-                videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
-                fireVideoTrack(videoTrack)
-            }
+    public func acquire() -> Promise<Void> {
+        if (videoTrack != nil) {
+            return Promise(())
         }
+        if (AVCaptureDevice.authorizationStatus(for: .video) != .authorized) {
+            return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire camera: permission denied"]))
+        }
+        videoSource = peerConnectionFactory.videoSource()
+        capturer = RTCCameraVideoCapturer(delegate: videoSource)
+        let device = findCamera(position: facing)
+        capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+        videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
+        fireVideoTrack(videoTrack)
+        return Promise(())
     }
 
-    func release() {
+    public func release() {
         if (videoTrack != nil) {
             fireVideoTrack(nil)
             videoTrack = nil
@@ -93,7 +99,7 @@ public class Camera: MediaStreamVideoSupplier {
     }
 
     public func addVideoConsumer(_ consumer: MediaStream) {
-        if (consumers.count == 0) {
+        if (autoAcquiring && consumers.count == 0) {
             acquire()
         }
         if (consumers.insert(consumer).inserted) {
@@ -105,7 +111,7 @@ public class Camera: MediaStreamVideoSupplier {
         if (consumers.remove(consumer) != nil) {
             consumer.onVideoTrack(nil)
         }
-        if (consumers.count == 0) {
+        if (autoAcquiring && consumers.count == 0) {
             release()
         }
     }
