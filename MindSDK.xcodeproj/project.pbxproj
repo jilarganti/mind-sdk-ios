@@ -29,7 +29,8 @@
 		C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53B22F2080B0035CD11 /* Microphone.swift */; };
 		C177010522E86AAA0042291A /* MindSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C17700FB22E86AAA0042291A /* MindSDK.framework */; };
 		C177010A22E86AAA0042291A /* MindSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177010922E86AAA0042291A /* MindSDKTests.swift */; };
-		C1897F27249BD3E5001496CD /* MediaStreamSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1897F26249BD3E5001496CD /* MediaStreamSupplier.swift */; };
+		C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */; };
+		C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */; };
 		C191A68E248679030068FB03 /* MediaStreamMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C191A68D248679030068FB03 /* MediaStreamMode.swift */; };
 /* End PBXBuildFile section */
 
@@ -69,7 +70,8 @@
 		C177010422E86AAA0042291A /* MindSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MindSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C177010922E86AAA0042291A /* MindSDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindSDKTests.swift; sourceTree = "<group>"; };
 		C177010B22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C1897F26249BD3E5001496CD /* MediaStreamSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamSupplier.swift; sourceTree = "<group>"; };
+		C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioSupplier.swift; sourceTree = "<group>"; };
+		C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoSupplier.swift; sourceTree = "<group>"; };
 		C191A68D248679030068FB03 /* MediaStreamMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamMode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -122,9 +124,10 @@
 				C15BE53422F2080B0035CD11 /* Me.swift */,
 				C15BE52B22F2080A0035CD11 /* MediaDeviceRegistry.swift */,
 				C15BE53922F2080B0035CD11 /* MediaStream.swift */,
+				C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */,
 				C15BE52922F2080A0035CD11 /* MediaStreamConsumer.swift */,
 				C191A68D248679030068FB03 /* MediaStreamMode.swift */,
-				C1897F26249BD3E5001496CD /* MediaStreamSupplier.swift */,
+				C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */,
 				C15BE53522F2080B0035CD11 /* Message.swift */,
 				C15BE53B22F2080B0035CD11 /* Microphone.swift */,
 				C15BE52E22F2080A0035CD11 /* MindSDK.swift */,
@@ -260,12 +263,13 @@
 				C15BE53F22F2080B0035CD11 /* Camera.swift in Sources */,
 				C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */,
 				C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */,
+				C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */,
 				C15BE54B22F2080B0035CD11 /* ConferenceWebSocket.swift in Sources */,
 				C191A68E248679030068FB03 /* MediaStreamMode.swift in Sources */,
 				C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */,
 				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,
+				C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */,
 				C15BE54D22F2080B0035CD11 /* ParticipantRole.swift in Sources */,
-				C1897F27249BD3E5001496CD /* MediaStreamSupplier.swift in Sources */,
 				C15BE54022F2080B0035CD11 /* MediaDeviceRegistry.swift in Sources */,
 				C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */,
 				C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */,

@@ -43,60 +43,44 @@ public class MindSDK {
         return createMediaStream(microphone, camera)
     }
 
-    public static func createMediaStream(_ suppliers: MediaStreamSupplier...) -> MediaStream {
+    public static func createMediaStream(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) -> MediaStream {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        var audioSupplier: MediaStreamSupplier!
-        var videoSupplier: MediaStreamSupplier!
-        for supplier in suppliers {
-            if (supplier.isSupplyingAudio()) {
-                if (audioSupplier != nil) {
-                    preconditionFailure("Can't create MediaStream with multiple audio suppliers")
-                }
-                audioSupplier = supplier
-            }
-            if (supplier.isSupplyingVideo()) {
-                if (videoSupplier != nil) {
-                    preconditionFailure("Can't create MediaStream with multiple video suppliers")
-                }
-                videoSupplier = supplier;
-            }
-        }
         let stream = MediaStream()
         stream.onConsumptionStarted = {
             if (audioSupplier != nil) {
                 if (stream.getMode().isStreamingAudio()) {
-                    audioSupplier.addMediaStream(stream)
+                    audioSupplier.addAudioConsumer(stream)
                 }
             }
             if (videoSupplier != nil) {
                 if (stream.getMode().isStreamingVideo()) {
-                    videoSupplier.addMediaStream(stream)
+                    videoSupplier.addVideoConsumer(stream)
                 }
             }
         }
         stream.onModeChanged = {
             if (audioSupplier != nil) {
                 if (stream.getMode().isStreamingAudio()) {
-                    audioSupplier.addMediaStream(stream)
+                    audioSupplier.addAudioConsumer(stream)
                 } else {
-                    audioSupplier.removeMediaStream(stream)
+                    audioSupplier.removeAudioConsumer(stream)
                 }
             }
             if (videoSupplier != nil) {
                 if (stream.getMode().isStreamingVideo()) {
-                    videoSupplier.addMediaStream(stream)
+                    videoSupplier.addVideoConsumer(stream)
                 } else {
-                    videoSupplier.removeMediaStream(stream)
+                    videoSupplier.removeVideoConsumer(stream)
                 }
             }
         }
         stream.onConsumptionStopped = {
             if (audioSupplier != nil) {
-                audioSupplier.removeMediaStream(stream)
+                audioSupplier.removeAudioConsumer(stream)
             }
             if (videoSupplier != nil) {
-                videoSupplier.removeMediaStream(stream)
+                videoSupplier.removeVideoConsumer(stream)
             }
         }
         return stream

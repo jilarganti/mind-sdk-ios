@@ -2,7 +2,9 @@ import AVFoundation
 import WebRTC
 
 // Thread-Safety: any method can be called on the main thread only
-public class Camera: MediaStreamSupplier {
+public class Camera: MediaStreamVideoSupplier {
+
+    private var consumers = Set<MediaStream>()
 
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
@@ -17,13 +19,11 @@ public class Camera: MediaStreamSupplier {
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
-        super.init(false, true)
     }
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
         self.peerConnectionFactory = peerConnectionFactory
         self.facing = facing
-        super.init(false, true)
     }
 
     public func set(facing: AVCaptureDevice.Position) {
@@ -69,7 +69,7 @@ public class Camera: MediaStreamSupplier {
         }
     }
 
-    override func acquire() {
+    func acquire() {
         if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
             if (capturer == nil) {
                 videoSource = peerConnectionFactory.videoSource()
@@ -82,7 +82,7 @@ public class Camera: MediaStreamSupplier {
         }
     }
 
-    override func release() {
+    func release() {
         if (videoTrack != nil) {
             fireVideoTrack(nil)
             videoTrack = nil
@@ -92,8 +92,28 @@ public class Camera: MediaStreamSupplier {
         }
     }
 
-    override func getVideoTrack() -> RTCVideoTrack! {
-        return videoTrack
+    public func addVideoConsumer(_ consumer: MediaStream) {
+        if (consumers.count == 0) {
+            acquire()
+        }
+        if (consumers.insert(consumer).inserted) {
+            consumer.setVideoTrack(videoTrack)
+        }
+    }
+
+    public func removeVideoConsumer(_ consumer: MediaStream) {
+        if (consumers.remove(consumer) != nil) {
+            consumer.setVideoTrack(nil)
+        }
+        if (consumers.count == 0) {
+            release()
+        }
+    }
+
+    private func fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
+        for consumer in consumers {
+            consumer.setVideoTrack(videoTrack)
+        }
     }
 
     private func findCamera(position: AVCaptureDevice.Position) -> AVCaptureDevice {
