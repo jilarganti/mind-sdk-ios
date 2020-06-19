@@ -29,10 +29,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     }
 
     func destroy() {
+        destroyed = true
         release()
         audioConsumers.removeAll()
         videoConsumers.removeAll()
-        destroyed = true
     }
 
     func addAudioConsumer(_ consumer: MediaStream) {

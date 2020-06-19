@@ -1,7 +1,7 @@
 import Foundation
 import WebRTC
 
-public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
+public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, MediaStreamVideoConsumer {
 
 #if arch(arm64)
     private var videoView: RTCMTLVideoView!
@@ -45,31 +45,22 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
      * value can be used for stopping playing previously set {@code MediaStream}.
      */
     public func setMediaStream(_ stream: MediaStream!) {
-        if (stream != nil && stream !== self.stream) {
-            stream.acquire(self)
-        }
-        if (stream == nil) {
-            if (videoTrack != nil) {
-                videoTrack.remove(videoView)
-                videoTrack = nil
-                videoSize = CGSize.zero
-                setNeedsLayout()
+        if (self.stream !== stream) {
+            if (self.stream != nil) {
+                self.stream.removeAudioConsumer(self)
+                self.stream.removeVideoConsumer(self)
             }
-        } else {
-            if (videoTrack != stream.getVideoTrack()) {
-                if (videoTrack != nil) {
-                    videoTrack.remove(videoView)
+            if (stream == nil) {
+                if (self.stream != nil) {
+                    videoSize = CGSize.zero
+                    setNeedsLayout()
                 }
-                videoTrack = stream.getVideoTrack()
-                if (videoTrack != nil) {
-                    videoTrack.add(videoView)
-                }
+            } else {
+                stream.addAudioConsumer(self)
+                stream.addVideoConsumer(self)
             }
+            self.stream = stream
         }
-        if (self.stream != nil && self.stream !== stream) {
-            self.stream.release(self)
-        }
-        self.stream = stream
     }
 
     /**
@@ -82,8 +73,18 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamConsumer {
         setNeedsLayout()
     }
 
-    public func onMediaStreamChanged(_ stream: MediaStream) {
-        setMediaStream(stream);
+    public func onAudioTrack(_ audioTrack: RTCAudioTrack!) {}
+
+    public func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
+        if (self.videoTrack !== videoTrack) {
+            if (self.videoTrack != nil) {
+                self.videoTrack.remove(videoView)
+            }
+            self.videoTrack = videoTrack
+            if (self.videoTrack != nil) {
+                self.videoTrack.add(videoView)
+            }
+        }
     }
 
     public func videoView(_ videoView: RTCVideoRenderer, didChangeVideoSize size: CGSize) {

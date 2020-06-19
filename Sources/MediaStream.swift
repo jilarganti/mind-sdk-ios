@@ -8,7 +8,8 @@ public class MediaStream: Hashable {
         return MindSDK.createMediaStream(microphone, camera)
     }
 
-    private var consumers = Set<AnyHashable>()
+    private var audioConsumers = Set<AnyHashable>()
+    private var videoConsumers = Set<AnyHashable>()
 
     private let audioSupplier: MediaStreamAudioSupplier!
     private let videoSupplier: MediaStreamVideoSupplier!
@@ -52,7 +53,7 @@ public class MediaStream: Hashable {
     public func setMode(_ mode: MediaStreamMode) {
         if (self.mode != mode) {
             self.mode = mode
-            if (consumers.count > 0) {
+            if (audioConsumers.count > 0) {
                 if (audioSupplier != nil) {
                     if (mode.isStreamingAudio()) {
                         audioSupplier.addAudioConsumer(self)
@@ -60,6 +61,8 @@ public class MediaStream: Hashable {
                         audioSupplier.removeAudioConsumer(self)
                     }
                 }
+            }
+            if (videoConsumers.count > 0) {
                 if (videoSupplier != nil) {
                     if (mode.isStreamingVideo()) {
                         videoSupplier.addVideoConsumer(self)
@@ -72,88 +75,87 @@ public class MediaStream: Hashable {
     }
 
     public func isAudioMuted() -> Bool {
-        return audioMuted;
+        return audioMuted
     }
 
     public func setAudioMuted(_ audioMuted: Bool) {
-        self.audioMuted = audioMuted;
+        self.audioMuted = audioMuted
         if (audioTrack != nil) {
-            audioTrack.isEnabled = !audioMuted;
+            audioTrack.isEnabled = !audioMuted
         }
     }
 
     public func isVideoMuted() -> Bool {
-        return videoMuted;
+        return videoMuted
     }
 
     public func setVideoMuted(_ videoMuted: Bool) {
-        self.videoMuted = videoMuted;
+        self.videoMuted = videoMuted
         if (videoTrack != nil) {
-            videoTrack.isEnabled = !videoMuted;
+            videoTrack.isEnabled = !videoMuted
         }
     }
 
     @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
     public func close() {}
 
-    func getAudioTrack() -> RTCAudioTrack! {
-        return audioTrack
-    }
-
     func setAudioTrack(_ audioTrack: RTCAudioTrack!) {
         if (self.audioTrack !== audioTrack) {
             self.audioTrack = audioTrack
             if (audioTrack != nil) {
-                audioTrack.isEnabled = !audioMuted;
+                audioTrack.isEnabled = !audioMuted
             }
-            for consumer in consumers {
-                (consumer as! MediaStreamConsumer).onMediaStreamChanged(self)
+            for consumer in audioConsumers {
+                (consumer as! MediaStreamAudioConsumer).onAudioTrack(audioTrack)
             }
         }
-    }
-
-    func getVideoTrack() -> RTCVideoTrack!  {
-        return videoTrack
     }
 
     func setVideoTrack(_ videoTrack: RTCVideoTrack!) {
         if (self.videoTrack !== videoTrack) {
             self.videoTrack = videoTrack
             if (videoTrack != nil) {
-                videoTrack.isEnabled = !videoMuted;
+                videoTrack.isEnabled = !videoMuted
             }
-            for consumer in consumers {
-                (consumer as! MediaStreamConsumer).onMediaStreamChanged(self)
+            for consumer in videoConsumers {
+                (consumer as! MediaStreamVideoConsumer).onVideoTrack(videoTrack)
+            }
+        }
+    }
+
+    func addAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
+        if (audioConsumers.insert(consumer as! AnyHashable).inserted) {
+            if (audioConsumers.count == 1 && audioSupplier != nil && mode.isStreamingAudio()) {
+                audioSupplier.addAudioConsumer(self)
+            } else {
+                consumer.onAudioTrack(audioTrack)
             }
         }
     }
 
-    func isEmpty() -> Bool {
-        return audioTrack == nil && videoTrack == nil
-    }
-
-    func acquire(_ consumer: MediaStreamConsumer) {
-        if (consumers.isEmpty) {
-            if (audioSupplier != nil) {
-                if (mode.isStreamingAudio()) {
-                    audioSupplier.addAudioConsumer(self)
-                }
-            }
-            if (videoSupplier != nil) {
-                if (mode.isStreamingVideo()) {
-                    videoSupplier.addVideoConsumer(self)
-                }
-            }
-        }
-        consumers.insert(consumer as! AnyHashable)
-    }
-
-    func release(_ consumer: MediaStreamConsumer) {
-        if (consumers.remove(consumer as! AnyHashable) != nil && consumers.isEmpty) {
-            if (audioSupplier != nil) {
+    func removeAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
+        if (audioConsumers.remove(consumer as! AnyHashable) != nil) {
+            consumer.onAudioTrack(nil)
+            if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
             }
-            if (videoSupplier != nil) {
+        }
+    }
+
+    func addVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
+        if (videoConsumers.insert(consumer as! AnyHashable).inserted) {
+            if (videoConsumers.count == 1 && videoSupplier != nil && mode.isStreamingVideo()) {
+                videoSupplier.addVideoConsumer(self)
+            } else {
+                consumer.onVideoTrack(videoTrack)
+            }
+        }
+    }
+
+    func removeVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
+        if (videoConsumers.remove(consumer as! AnyHashable) != nil) {
+            consumer.onVideoTrack(nil)
+            if (videoConsumers.count == 0 && videoSupplier != nil) {
                 videoSupplier.removeVideoConsumer(self)
             }
         }

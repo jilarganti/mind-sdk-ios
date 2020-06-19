@@ -26,18 +26,15 @@ public class Me: Participant {
 
     @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
     public override func getMedia() -> ParticipantMedia {
-        let stream = publication.getMediaStream()
-        return ParticipantMedia(stream != nil && stream!.getAudioTrack() != nil, stream != nil && stream!.getVideoTrack() != nil)
+        return ParticipantMedia(publication.hasAudioTrack(), publication.hasVideoTrack())
     }
 
     public override func isStreamingAudio() -> Bool {
-        let stream = publication.getMediaStream()
-        return stream != nil && stream!.getAudioTrack() != nil
+        return publication.hasAudioTrack()
     }
 
     public override func isStreamingVideo() -> Bool {
-        let stream = publication.getMediaStream()
-        return stream != nil && stream!.getVideoTrack() != nil
+        return publication.hasVideoTrack()
     }
 
     public override func getMediaStream() -> MediaStream {
@@ -62,18 +59,15 @@ public class Me: Participant {
 
     @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
     public override func getSecondaryMedia() -> ParticipantMedia {
-        let stream = secondaryPublication.getMediaStream()
-        return ParticipantMedia(stream != nil && stream!.getAudioTrack() != nil, stream != nil && stream!.getVideoTrack() != nil)
+        return ParticipantMedia(secondaryPublication.hasAudioTrack(), secondaryPublication.hasVideoTrack())
     }
 
     public override func isStreamingSecondaryAudio() -> Bool {
-        let stream = secondaryPublication.getMediaStream()
-        return stream != nil && stream!.getAudioTrack() != nil
+        return secondaryPublication.hasAudioTrack()
     }
 
     public override func isStreamingSecondaryVideo() -> Bool {
-        let stream = secondaryPublication.getMediaStream()
-        return stream != nil && stream!.getVideoTrack() != nil
+        return secondaryPublication.hasVideoTrack()
     }
 
     public override func getSecondaryMediaStream() -> MediaStream {
