@@ -16,7 +16,9 @@ public class Participant {
     // Thread-Safety: immutable references to thread-safe objects
     let context: ConferenceContext
     private let subscription: WebRtcSubscription
+    private let mediaStream: MediaStream
     private let secondarySubscription: WebRtcSubscription
+    private let secondaryMediaStream: MediaStream
 
     // Thread-Safety: accessed only on the main thread
     private let id: String
@@ -34,8 +36,10 @@ public class Participant {
         self.layout = layout
         self.media = media
         self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media")
+        self.mediaStream = MindSDK.createMediaStream(subscription, subscription)
         self.secondaryMedia = secondaryMedia
         self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia")
+        self.secondaryMediaStream = MindSDK.createMediaStream(secondarySubscription, secondarySubscription)
     }
 
     public func getId() -> String {
@@ -113,12 +117,11 @@ public class Participant {
      * - Returns: The primary media stream of the participant.
      */
     public func getMediaStream() -> MediaStream {
-        return subscription.getMediaStream()
+        return mediaStream
     }
 
     @available(*, deprecated, message: "Use Me.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        let mediaStream = subscription.getMediaStream()
         mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return mediaStream
     }
@@ -161,12 +164,11 @@ public class Participant {
      * - Returns: The secondary media stream of the participant.
      */
     public func getSecondaryMediaStream() -> MediaStream {
-        return secondarySubscription.getMediaStream()
+        return secondaryMediaStream
     }
 
     @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
-        let secondaryMediaStream = secondarySubscription.getMediaStream()
         secondaryMediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return secondaryMediaStream
     }

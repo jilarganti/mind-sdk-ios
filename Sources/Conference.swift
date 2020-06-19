@@ -7,6 +7,7 @@ public class Conference {
     // Thread-Safety: immutable references to thread-safe objects
     private let uri: String
     private let subscription: WebRtcSubscription
+    private let mediaStream: MediaStream
 
     // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
     private let context: ConferenceContext
@@ -43,8 +44,9 @@ public class Conference {
         self.messages = [Message]()
         self.index = [String: Any]()
         self.notifications = [String]()
-        context = ConferenceContext(self.uri, listener ?? ConferenceListener())
-        subscription = WebRtcSubscription(context, "/media")
+        self.context = ConferenceContext(self.uri, listener ?? ConferenceListener())
+        self.subscription = WebRtcSubscription(context, "/media")
+        self.mediaStream = MindSDK.createMediaStream(subscription, subscription)
     }
 
     /**
@@ -275,12 +277,11 @@ public class Conference {
      * - Returns: The media steam of the conference.
      */
     public func getMediaStream() -> MediaStream {
-        return subscription.getMediaStream()
+        return mediaStream
     }
 
     @available(*, deprecated, message: "Use Conference.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        let mediaStream = subscription.getMediaStream()
         mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return mediaStream
     }
