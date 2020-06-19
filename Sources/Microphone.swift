@@ -38,13 +38,13 @@ public class Microphone: MediaStreamAudioSupplier {
             acquire()
         }
         if (consumers.insert(consumer).inserted) {
-            consumer.setAudioTrack(audioTrack)
+            consumer.onAudioTrack(audioTrack)
         }
     }
 
     public func removeAudioConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
-            consumer.setAudioTrack(nil)
+            consumer.onAudioTrack(nil)
         }
         if (consumers.count == 0) {
             release()
@@ -53,7 +53,7 @@ public class Microphone: MediaStreamAudioSupplier {
 
     private func fireAudioTrack(_ audioTrack: RTCAudioTrack!) {
         for consumer in consumers {
-            consumer.setAudioTrack(audioTrack)
+            consumer.onAudioTrack(audioTrack)
         }
     }
 

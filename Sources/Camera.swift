@@ -97,13 +97,13 @@ public class Camera: MediaStreamVideoSupplier {
             acquire()
         }
         if (consumers.insert(consumer).inserted) {
-            consumer.setVideoTrack(videoTrack)
+            consumer.onVideoTrack(videoTrack)
         }
     }
 
     public func removeVideoConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
-            consumer.setVideoTrack(nil)
+            consumer.onVideoTrack(nil)
         }
         if (consumers.count == 0) {
             release()
@@ -112,7 +112,7 @@ public class Camera: MediaStreamVideoSupplier {
 
     private func fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
         for consumer in consumers {
-            consumer.setVideoTrack(videoTrack)
+            consumer.onVideoTrack(videoTrack)
         }
     }
 

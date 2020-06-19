@@ -99,7 +99,7 @@ public class MediaStream: Hashable {
     @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
     public func close() {}
 
-    func setAudioTrack(_ audioTrack: RTCAudioTrack!) {
+    func onAudioTrack(_ audioTrack: RTCAudioTrack!) {
         if (self.audioTrack !== audioTrack) {
             self.audioTrack = audioTrack
             if (audioTrack != nil) {
@@ -111,7 +111,7 @@ public class MediaStream: Hashable {
         }
     }
 
-    func setVideoTrack(_ videoTrack: RTCVideoTrack!) {
+    func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
         if (self.videoTrack !== videoTrack) {
             self.videoTrack = videoTrack
             if (videoTrack != nil) {

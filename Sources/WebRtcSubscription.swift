@@ -41,7 +41,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 if (audioConsumers.count == 1) {
                     acquire()
                 } else {
-                    consumer.setAudioTrack(audioTrack)
+                    consumer.onAudioTrack(audioTrack)
                 }
             }
         }
@@ -50,7 +50,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func removeAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (audioConsumers.remove(consumer) != nil) {
-                consumer.setAudioTrack(nil)
+                consumer.onAudioTrack(nil)
                 if (audioConsumers.count == 0) {
                     if (videoConsumers.count == 0) {
                         release()
@@ -68,7 +68,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 if (videoConsumers.count == 1) {
                     acquire()
                 } else {
-                    consumer.setVideoTrack(videoTrack)
+                    consumer.onVideoTrack(videoTrack)
                 }
             }
         }
@@ -77,7 +77,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func removeVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (videoConsumers.remove(consumer) != nil) {
-                consumer.setVideoTrack(nil)
+                consumer.onVideoTrack(nil)
                 if (videoConsumers.count == 0) {
                     if (audioConsumers.count == 0) {
                         release()
@@ -203,13 +203,13 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     
     private func fireAudioTrack(_ audioTrack: RTCAudioTrack!) {
         for consumer in audioConsumers {
-            consumer.setAudioTrack(audioTrack)
+            consumer.onAudioTrack(audioTrack)
         }
     }
     
     private func  fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
         for consumer in videoConsumers {
-            consumer.setVideoTrack(videoTrack)
+            consumer.onVideoTrack(videoTrack)
         }
     }
 
