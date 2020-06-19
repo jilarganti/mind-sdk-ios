@@ -280,7 +280,7 @@ public class Conference {
         return mediaStream
     }
 
-    @available(*, deprecated, message: "Use Conference.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
+    @available(*, deprecated, message: "Use Conference.getMediaStream() instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return mediaStream

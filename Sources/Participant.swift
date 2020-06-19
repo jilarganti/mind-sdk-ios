@@ -36,9 +36,11 @@ public class Participant {
         self.layout = layout
         self.media = media
         self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media")
+        self.subscription.setConstraints(media.isAudio(), media.isVideo())
         self.mediaStream = MindSDK.createMediaStream(subscription, subscription)
         self.secondaryMedia = secondaryMedia
         self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia")
+        self.secondarySubscription.setConstraints(secondaryMedia.isAudio(), secondaryMedia.isVideo())
         self.secondaryMediaStream = MindSDK.createMediaStream(secondarySubscription, secondarySubscription)
     }
 
@@ -120,7 +122,7 @@ public class Participant {
         return mediaStream
     }
 
-    @available(*, deprecated, message: "Use Me.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
+    @available(*, deprecated, message: "Use Me.getMediaStream() instead.")
     public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
         mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return mediaStream
@@ -167,7 +169,7 @@ public class Participant {
         return secondaryMediaStream
     }
 
-    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
+    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() instead.")
     public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         secondaryMediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return secondaryMediaStream
@@ -198,6 +200,7 @@ public class Participant {
         let media = ParticipantMedia.fromDTO(dto["media"] as! [String: Any])
         if (self.media != media) {
             self.media = media
+            self.subscription.setConstraints(media.isAudio(), media.isVideo())
             if (fire) {
                 context.fireOnParticipantMediaChanged(self)
             }
@@ -205,6 +208,7 @@ public class Participant {
         let secondaryMedia: ParticipantMedia = ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [String: Any])
         if (self.secondaryMedia != secondaryMedia) {
             self.secondaryMedia = secondaryMedia
+            self.secondarySubscription.setConstraints(secondaryMedia.isAudio(), secondaryMedia.isVideo())
             if (fire) {
                 context.fireOnParticipantSecondaryMediaChanged(self)
             }

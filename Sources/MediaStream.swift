@@ -32,24 +32,12 @@ public class MediaStream: Hashable {
         self.mode = MediaStreamMode.AUDIO_AND_VIDEO
     }
 
-    /**
-     * Returns the current {@link MediaStreamMode mode} of the media stream. The mode determines a set of tracks which
-     * the stream should transmit to its consumers.
-     *
-     * - Returns: The current mode of the media stream.
-     */
+    @available(*, deprecated)
     public func getMode() -> MediaStreamMode {
         return mode
     }
 
-    /**
-     * Changes the {@link MediaStreamMode mode} of the media stream. The mode determines a set of tracks which the
-     * stream should transmit to its consumers, i.e. it can be used to disable and enable video- or/and audio-track of
-     * the stream, but it can not be used to force the stream to transmit the track which the stream has never had. The
-     * mode can be changed at any time, even while the stream is being consumed.
-     *
-     * - Parameter mode: The mode which determines the sets of tracks which the stream should transmit to its consumers.
-     */
+    @available(*, deprecated, message: "Now SDK enables and disalbes tracks in all remote streams on its own automatically. To enable disable tracks in local streams you should use `acquire` and `release` methods of corresponding supplier")
     public func setMode(_ mode: MediaStreamMode) {
         if (self.mode != mode) {
             self.mode = mode

@@ -13,6 +13,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private let context: ConferenceContext
 
     // Thread-Safety: accessed on the main thread only
+    private var receiveAudio: Bool
+    private var receiveVideo: Bool
     private var pc: RTCPeerConnection!
     private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
@@ -26,6 +28,20 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     init(_ context: ConferenceContext, _ mediaURI: String) {
         self.subscribeURI = mediaURI + "/subscribe"
         self.context = context
+        self.receiveAudio = true
+        self.receiveVideo = true
+    }
+
+    func setConstraints(_ receiveAudio: Bool, _ receiveVideo: Bool) {
+        if (self.receiveAudio != receiveAudio || self.receiveVideo != receiveVideo) {
+            self.receiveAudio = receiveAudio;
+            self.receiveVideo = receiveVideo;
+            if (audioConsumers.count > 0 && receiveAudio || videoConsumers.count > 0 && receiveVideo) {
+                acquire();
+            } else {
+                release();
+            }
+        }
     }
 
     func destroy() {
@@ -38,7 +54,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (audioConsumers.insert(consumer).inserted) {
-                if (audioConsumers.count == 1) {
+                if (audioConsumers.count == 1 && receiveAudio) {
                     acquire()
                 } else {
                     consumer.onAudioTrack(audioTrack)
@@ -51,11 +67,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (audioConsumers.remove(consumer) != nil) {
                 consumer.onAudioTrack(nil)
-                if (audioConsumers.count == 0) {
-                    if (videoConsumers.count == 0) {
+                if (audioConsumers.count == 0 && receiveAudio) {
+                    if (videoConsumers.count == 0 || !receiveVideo) {
                         release()
-                    } else {
-                        acquire()
                     }
                 }
             }
@@ -65,7 +79,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (videoConsumers.insert(consumer).inserted) {
-                if (videoConsumers.count == 1) {
+                if (videoConsumers.count == 1 && receiveVideo) {
                     acquire()
                 } else {
                     consumer.onVideoTrack(videoTrack)
@@ -78,11 +92,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (videoConsumers.remove(consumer) != nil) {
                 consumer.onVideoTrack(nil)
-                if (videoConsumers.count == 0) {
-                    if (audioConsumers.count == 0) {
+                if (videoConsumers.count == 0 && receiveVideo) {
+                    if (audioConsumers.count == 0 || !receiveAudio) {
                         release()
-                    } else {
-                        acquire()
                     }
                 }
             }
@@ -178,22 +190,20 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             audioTransceiver = pc.addTransceiver(of: .audio, init: inactive)
             videoTransceiver = pc.addTransceiver(of: .video, init: inactive)
         }
-        if (audioConsumers.count > 0) {
+        if (audioConsumers.count > 0 && receiveAudio) {
             audioTransceiver.direction = .recvOnly
-            audioTrack = audioTransceiver.receiver.track as? RTCAudioTrack
+            fireAudioTrack(audioTransceiver.receiver.track as? RTCAudioTrack)
         } else {
             audioTransceiver.direction = .inactive
-            audioTrack = nil
+            fireAudioTrack(nil)
         }
-        if (videoConsumers.count > 0) {
+        if (videoConsumers.count > 0 && receiveVideo) {
             videoTransceiver.direction = .recvOnly
-            videoTrack = videoTransceiver.receiver.track as? RTCVideoTrack
+            fireVideoTrack(videoTransceiver.receiver.track as? RTCVideoTrack)
         } else {
             videoTransceiver.direction = .inactive
-            videoTrack = nil
+            fireVideoTrack(nil)
         }
-        fireAudioTrack(audioTrack)
-        fireVideoTrack(videoTrack)
     }
 
     private func release() {
@@ -202,14 +212,20 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     }
     
     private func fireAudioTrack(_ audioTrack: RTCAudioTrack!) {
-        for consumer in audioConsumers {
-            consumer.onAudioTrack(audioTrack)
+        if (self.audioTrack != audioTrack) {
+            self.audioTrack = audioTrack
+            for consumer in audioConsumers {
+                consumer.onAudioTrack(audioTrack)
+            }
         }
     }
     
     private func  fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
-        for consumer in videoConsumers {
-            consumer.onVideoTrack(videoTrack)
+        if (self.videoTrack != videoTrack) {
+            self.videoTrack = videoTrack
+            for consumer in videoConsumers {
+                consumer.onVideoTrack(videoTrack)
+            }
         }
     }
 
@@ -223,8 +239,6 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             self.pc = nil
             audioTransceiver = nil
             videoTransceiver = nil
-            audioTrack = nil
-            videoTrack = nil
         }
         if (httpPost != nil) {
             httpPost.cancel()
