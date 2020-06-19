@@ -2,27 +2,28 @@ import AVFoundation
 import WebRTC
 
 // Thread-Safety: any method can be called on the main thread only
-public class Camera {
+public class Camera: MediaStreamSupplier {
 
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
     private var videoSource: RTCVideoSource!
     private var capturer: RTCCameraVideoCapturer!
+    private var videoTrack: RTCVideoTrack!
 
     private var facing: AVCaptureDevice.Position = .front
     private var width: Int32 = 640
     private var height: Int32 = 480
     private var fps: Int = 30
 
-    private var acquisitions: Int = 0
-
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
+        super.init(false, true)
     }
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
         self.peerConnectionFactory = peerConnectionFactory
         self.facing = facing
+        super.init(false, true)
     }
 
     public func set(facing: AVCaptureDevice.Position) {
@@ -31,7 +32,7 @@ public class Camera {
         }
         if (self.facing != facing) {
             self.facing = facing
-            if (acquisitions > 0) {
+            if (capturer != nil) {
                 let device = findCamera(position: facing)
                 capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
             }
@@ -48,7 +49,7 @@ public class Camera {
         if (self.width != width || self.height != height) {
             self.width = width
             self.height = height
-            if (acquisitions > 0) {
+            if (capturer != nil) {
                 let device = findCamera(position: facing)
                 capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
             }
@@ -61,40 +62,38 @@ public class Camera {
         }
         if (self.fps != fps) {
             self.fps = fps
-            if (acquisitions > 0) {
+            if (capturer != nil) {
                 let device = findCamera(position: facing)
                 capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
             }
         }
     }
 
-    func acquire() {
-        if (acquisitions == 0) {
-            if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
+    override func acquire() {
+        if (AVCaptureDevice.authorizationStatus(for: .video) == .authorized) {
+            if (capturer == nil) {
                 videoSource = peerConnectionFactory.videoSource()
                 capturer = RTCCameraVideoCapturer(delegate: videoSource)
                 let device = findCamera(position: facing)
                 capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-            }
-
-        }
-        acquisitions += 1
-    }
-
-    func release() {
-        precondition(acquisitions > 0, "Camera should be acquired first")
-        acquisitions -= 1
-        if (acquisitions == 0) {
-            if (capturer != nil) {
-                capturer.stopCapture()
-                capturer = nil
-                videoSource = nil
+                videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
+                fireVideoTrack(videoTrack)
             }
         }
     }
 
-    func getVideoSource() -> RTCVideoSource! {
-        return videoSource
+    override func release() {
+        if (videoTrack != nil) {
+            fireVideoTrack(nil)
+            videoTrack = nil
+            capturer.stopCapture()
+            capturer = nil
+            videoSource = nil
+        }
+    }
+
+    override func getVideoTrack() -> RTCVideoTrack! {
+        return videoTrack
     }
 
     private func findCamera(position: AVCaptureDevice.Position) -> AVCaptureDevice {

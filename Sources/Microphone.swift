@@ -2,39 +2,38 @@ import AVFoundation
 import WebRTC
 
 // Thread-Safety: any method can be called on the main thread only
-public class Microphone {
+public class Microphone: MediaStreamSupplier {
 
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
     private var audioSource: RTCAudioSource!
-
-    private var acquisitions: Int = 0
+    private var audioTrack: RTCAudioTrack!
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
+        super.init(true, false)
     }
 
-    func acquire() {
-        if (acquisitions == 0) {
-            if (AVAudioSession.sharedInstance().recordPermission == .granted) {
+    override func acquire() {
+        if (AVAudioSession.sharedInstance().recordPermission == .granted) {
+            if (audioSource == nil) {
                 audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-            }
-        }
-        acquisitions += 1
-    }
-
-    func release() {
-        precondition(acquisitions > 0, "Microphone should be acquired first")
-        acquisitions -= 1
-        if (acquisitions == 0) {
-            if (audioSource != nil) {
-                audioSource = nil
+                audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+                fireAudioTrack(audioTrack)
             }
         }
     }
 
-    func getAudioSource() -> RTCAudioSource! {
-        return audioSource
+    override func release() {
+        if (audioTrack != nil) {
+            fireAudioTrack(nil)
+            audioTrack = nil
+            audioSource = nil
+        }
+    }
+
+    override func getAudioTrack() -> RTCAudioTrack! {
+        return audioTrack
     }
 
 }

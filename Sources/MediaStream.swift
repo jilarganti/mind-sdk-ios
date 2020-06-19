@@ -1,11 +1,11 @@
 import WebRTC
 
 // Thread-Safety: any public method can be called on the main thread only
-public class MediaStream {
+public class MediaStream: Hashable {
 
     @available(*, deprecated, message: "Use MindSDK.createMediaStream instead")
     public static func of(microphone: Microphone!, camera: Camera!) -> MediaStream {
-        return MindSDK.createMediaStream(microphone: microphone, camera: camera)
+        return MindSDK.createMediaStream(microphone, camera)
     }
 
     private var consumers = Set<AnyHashable>()
@@ -129,6 +129,14 @@ public class MediaStream {
         if (consumers.remove(consumer as! AnyHashable) != nil && consumers.isEmpty) {
             onConsumptionStopped()
         }
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
+
+    public static func == (lhs: MediaStream, rhs: MediaStream) -> Bool {
+        return lhs === rhs
     }
 
 }

@@ -38,64 +38,65 @@ public class MindSDK {
         return camera
     }
 
+    @available(*, deprecated, message: "Use MindSDK.createMediaStream which takes suppliers instead")
     public static func createMediaStream(microphone: Microphone!, camera: Camera!) -> MediaStream {
+        return createMediaStream(microphone, camera)
+    }
+
+    public static func createMediaStream(_ suppliers: MediaStreamSupplier...) -> MediaStream {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
+        var audioSupplier: MediaStreamSupplier!
+        var videoSupplier: MediaStreamSupplier!
+        for supplier in suppliers {
+            if (supplier.isSupplyingAudio()) {
+                if (audioSupplier != nil) {
+                    preconditionFailure("Can't create MediaStream with multiple audio suppliers")
+                }
+                audioSupplier = supplier
+            }
+            if (supplier.isSupplyingVideo()) {
+                if (videoSupplier != nil) {
+                    preconditionFailure("Can't create MediaStream with multiple video suppliers")
+                }
+                videoSupplier = supplier;
+            }
+        }
         let stream = MediaStream()
         stream.onConsumptionStarted = {
-            if (microphone != nil) {
+            if (audioSupplier != nil) {
                 if (stream.getMode().isStreamingAudio()) {
-                    microphone.acquire()
-                    stream.setAudioTrack(peerConnectionFactory.audioTrack(with: microphone.getAudioSource(), trackId: UUID().uuidString))
+                    audioSupplier.addMediaStream(stream)
                 }
             }
-            if (camera != nil) {
+            if (videoSupplier != nil) {
                 if (stream.getMode().isStreamingVideo()) {
-                    camera.acquire()
-                    stream.setVideoTrack(peerConnectionFactory.videoTrack(with: camera.getVideoSource(), trackId: UUID().uuidString))
+                    videoSupplier.addMediaStream(stream)
                 }
             }
         }
         stream.onModeChanged = {
-            if (microphone != nil) {
+            if (audioSupplier != nil) {
                 if (stream.getMode().isStreamingAudio()) {
-                    if (stream.getAudioTrack() == nil) {
-                        microphone.acquire()
-                        stream.setAudioTrack(peerConnectionFactory.audioTrack(with: microphone.getAudioSource(), trackId: UUID().uuidString))
-                    }
+                    audioSupplier.addMediaStream(stream)
                 } else {
-                    if (stream.getAudioTrack() != nil) {
-                        stream.setAudioTrack(nil)
-                        microphone.release()
-                    }
+                    audioSupplier.removeMediaStream(stream)
                 }
             }
-            if (camera != nil) {
+            if (videoSupplier != nil) {
                 if (stream.getMode().isStreamingVideo()) {
-                    if (stream.getVideoTrack() == nil) {
-                        camera.acquire()
-                        stream.setVideoTrack(peerConnectionFactory.videoTrack(with: camera.getVideoSource(), trackId: UUID().uuidString))
-                    }
+                    videoSupplier.addMediaStream(stream)
                 } else {
-                    if (stream.getVideoTrack() != nil) {
-                        stream.setVideoTrack(nil)
-                        camera.release()
-                    }
+                    videoSupplier.removeMediaStream(stream)
                 }
             }
         }
         stream.onConsumptionStopped = {
-            if (microphone != nil) {
-                if (stream.getMode().isStreamingAudio()) {
-                    stream.setAudioTrack(nil)
-                    microphone.release()
-                }
+            if (audioSupplier != nil) {
+                audioSupplier.removeMediaStream(stream)
             }
-            if (camera != nil) {
-                if (stream.getMode().isStreamingVideo()) {
-                    stream.setVideoTrack(nil)
-                    camera.release()
-                }
+            if (videoSupplier != nil) {
+                videoSupplier.removeMediaStream(stream)
             }
         }
         return stream
