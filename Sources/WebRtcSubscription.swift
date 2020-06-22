@@ -68,7 +68,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (audioConsumers.remove(consumer) != nil) {
                 consumer.onAudioTrack(nil)
                 if (audioConsumers.count == 0 && receiveAudio) {
-                    if (videoConsumers.count == 0 || !receiveVideo) {
+                    if (videoConsumers.count > 0 && receiveVideo) {
+                        acquire()
+                    } else {
                         release()
                     }
                 }
@@ -93,7 +95,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (videoConsumers.remove(consumer) != nil) {
                 consumer.onVideoTrack(nil)
                 if (videoConsumers.count == 0 && receiveVideo) {
-                    if (audioConsumers.count == 0 || !receiveAudio) {
+                    if (audioConsumers.count > 0 && receiveAudio) {
+                        acquire()
+                    } else {
                         release()
                     }
                 }
