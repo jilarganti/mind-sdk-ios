@@ -37,11 +37,11 @@ public class Participant {
         self.media = media
         self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media")
         self.subscription.setConstraints(media.isAudio(), media.isVideo())
-        self.mediaStream = MindSDK.createMediaStream(subscription, subscription)
+        self.mediaStream = MediaStream(subscription, subscription)
         self.secondaryMedia = secondaryMedia
         self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia")
         self.secondarySubscription.setConstraints(secondaryMedia.isAudio(), secondaryMedia.isVideo())
-        self.secondaryMediaStream = MindSDK.createMediaStream(secondarySubscription, secondarySubscription)
+        self.secondaryMediaStream = MediaStream(secondarySubscription, secondarySubscription)
     }
 
     public func getId() -> String {

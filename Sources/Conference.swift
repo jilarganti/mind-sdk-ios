@@ -46,7 +46,7 @@ public class Conference {
         self.notifications = [String]()
         self.context = ConferenceContext(self.uri, listener ?? ConferenceListener())
         self.subscription = WebRtcSubscription(context, "/media")
-        self.mediaStream = MindSDK.createMediaStream(subscription, subscription)
+        self.mediaStream = MediaStream(subscription, subscription)
     }
 
     /**
