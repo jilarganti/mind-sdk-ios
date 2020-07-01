@@ -26,6 +26,7 @@
 		C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53922F2080B0035CD11 /* MediaStream.swift */; };
 		C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53A22F2080B0035CD11 /* Conference.swift */; };
 		C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53B22F2080B0035CD11 /* Microphone.swift */; };
+		C176BEAA24AC929400A0AB46 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C176BEA924AC929400A0AB46 /* Audio.swift */; };
 		C177010522E86AAA0042291A /* MindSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C17700FB22E86AAA0042291A /* MindSDK.framework */; };
 		C177010A22E86AAA0042291A /* MindSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177010922E86AAA0042291A /* MindSDKTests.swift */; };
 		C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */; };
@@ -65,6 +66,7 @@
 		C15BE53922F2080B0035CD11 /* MediaStream.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MediaStream.swift; sourceTree = "<group>"; };
 		C15BE53A22F2080B0035CD11 /* Conference.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Conference.swift; sourceTree = "<group>"; };
 		C15BE53B22F2080B0035CD11 /* Microphone.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Microphone.swift; sourceTree = "<group>"; };
+		C176BEA924AC929400A0AB46 /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		C17700FB22E86AAA0042291A /* MindSDK.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MindSDK.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		C17700FF22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C177010422E86AAA0042291A /* MindSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MindSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -117,6 +119,7 @@
 		C17700FD22E86AAA0042291A /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				C176BEA924AC929400A0AB46 /* Audio.swift */,
 				C15BE52A22F2080A0035CD11 /* Camera.swift */,
 				C15BE53A22F2080B0035CD11 /* Conference.swift */,
 				C15BE53222F2080B0035CD11 /* ConferenceContext.swift */,
@@ -277,6 +280,7 @@
 				C15BE54022F2080B0035CD11 /* MediaDeviceRegistry.swift in Sources */,
 				C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */,
 				C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */,
+				C176BEAA24AC929400A0AB46 /* Audio.swift in Sources */,
 				C15BE54C22F2080B0035CD11 /* StreamingMode.swift in Sources */,
 				C15BE54922F2080B0035CD11 /* Me.swift in Sources */,
 				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
