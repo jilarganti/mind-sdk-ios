@@ -1,5 +1,6 @@
 import WebRTC
 
+// Thread-Safety: any public method can be called on the main thread only
 public class MindSDK {
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
