@@ -10,21 +10,32 @@ public class MindSDK {
 
     private init() {}
 
-    public static func prepare() {
+    public static func initialize() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
-        if (MindSDK.peerConnectionFactory == nil) {
+        if (peerConnectionFactory == nil) {
             RTCInitFieldTrialDictionary([:])
             RTCInitializeSSL()
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
+        }
+        if (microphone == nil) {
             microphone = Microphone(peerConnectionFactory, false)
+        }
+        if (camera == nil) {
             camera = Camera(peerConnectionFactory)
+        }
+        if (mediaDeviceRegistry == nil) {
             mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
                                                       backCamera: Camera(peerConnectionFactory, .back),
                                                       microphone: Microphone(peerConnectionFactory, true))
 
         }
+    }
+
+    @available(*, deprecated, message: "Use initialize() instead.")
+    public static func prepare() {
+        initialize()
     }
 
     public static func getMicrophone() -> Microphone {
@@ -60,6 +71,7 @@ public class MindSDK {
         return mediaDeviceRegistry
     }
 
+    @available(*, deprecated, message: "There is no need to call this method anymore.")
     public static func release() {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
