@@ -171,19 +171,19 @@ class ConferenceContext {
     }
 
     func fireOnConferenceNameChanged(_ conference: Conference) {
-        listener.onConferenceNameChanged(conference.getName())
+        listener.onConferenceNameChanged(conference)
     }
 
     func fireOnConferenceRecordingStarted(_ conference: Conference) {
-        listener.onConferenceRecordingStarted()
+        listener.onConferenceRecordingStarted(conference)
     }
 
     func fireOnConferenceRecordingStopped(_ conference: Conference) {
-        listener.onConferenceRecordingStopped()
+        listener.onConferenceRecordingStopped(conference)
     }
 
     func fireOnConferenceEnded(_ conference: Conference) {
-        listener.onConferenceEnded()
+        listener.onConferenceEnded(conference)
     }
 
     func fireOnParticipantJoined(_ participant: Participant) {
@@ -194,32 +194,48 @@ class ConferenceContext {
         listener.onParticipantExited(participant)
     }
 
-    func fireOnParticipantExpelled(_ participant: Participant) {
-        listener.onParticipantExpelled(participant)
-    }
-
     func fireOnParticipantNameChanged(_ participant: Participant) {
-        listener.onParticipantNameChanged(participant, participant.getName())
+        listener.onParticipantNameChanged(participant)
     }
 
     func fireOnParticipantRoleChanged(_ participant: Participant) {
-        listener.onParticipantRoleChanged(participant, participant.getRole())
+        listener.onParticipantRoleChanged(participant)
     }
 
     func fireOnParticipantLayoutChanged(_ participant: Participant) {
-        listener.onParticipantLayoutChanged(participant, participant.getLayout())
+        listener.onParticipantLayoutChanged(participant)
     }
 
     func fireOnParticipantMediaChanged(_ participant: Participant) {
-        listener.onParticipantMediaChanged(participant, participant.isStreamingVideo(), participant.isStreamingAudio())
+        listener.onParticipantMediaChanged(participant)
     }
 
     func fireOnParticipantSecondaryMediaChanged(_ participant: Participant) {
-        listener.onParticipantSecondaryMediaChanged(participant, participant.isStreamingSecondaryVideo(), participant.isStreamingSecondaryAudio())
+        listener.onParticipantSecondaryMediaChanged(participant)
     }
 
-    func fireOnMessageReceived(_ message: Message) {
-        listener.onConferenceMessageReceived(message)
+    func fireOnMeExpelled(_ me: Me) {
+        listener.onMeExpelled(me)
+    }
+
+    func fireOnMeNameChanged(_ me: Me) {
+        listener.onMeNameChanged(me)
+    }
+
+    func fireOnMeRoleChanged(_ me: Me) {
+        listener.onMeRoleChanged(me)
+    }
+
+    func fireOnMeLayoutChanged(_ me: Me) {
+        listener.onMeLayoutChanged(me)
+    }
+
+    func fireOnMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
+        listener.onMeReceivedMessageFromApplication(me, message);
+    }
+
+    func fireOnMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
+        listener.onMeReceivedMessageFromParticipant(me, message, participant);
     }
 
 }

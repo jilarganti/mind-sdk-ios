@@ -339,7 +339,11 @@ public class Conference {
                 index[location] = message // FIXME: Do we really need to index messages, since they are never deleted?
             }
             if (fire) {
-                context.fireOnMessageReceived(message)
+                if (message.getSentBy() == context.getApplicationId()) {
+                    context.fireOnMeReceivedMessageFromApplication(me, message.getText())
+                } else {
+                    context.fireOnMeReceivedMessageFromParticipant(me, message.getText(), getParticipantById(message.getSentBy())!)
+                }
             }
         }
     }
@@ -366,7 +370,7 @@ public class Conference {
             context.fireOnConferenceEnded(self)
             exit()
         } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
-            context.fireOnParticipantExpelled(me)
+            context.fireOnMeExpelled(me)
             exit()
         } else if (location.starts(with: "/participants/") && index[location] != nil) {
             let participant = index[location] as! Participant

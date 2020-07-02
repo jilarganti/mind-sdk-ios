@@ -22,9 +22,9 @@ public class Participant {
 
     // Thread-Safety: accessed only on the main thread
     private let id: String
-    private var name: String
-    private var role: ParticipantRole
-    private var layout: ConferenceLayout
+    var name: String
+    var role: ParticipantRole
+    var layout: ConferenceLayout
     private var media: ParticipantMedia
     private var secondaryMedia: ParticipantMedia
 

@@ -17,7 +17,7 @@ public class Message {
     private let text: String
     private let persistent: Bool
 
-    private init(_ id: String, _ sentTo: String, _ sentBy: String, _ sentAt: Int64, _ text: String, _ persistent: Bool) {
+    init(_ id: String, _ sentTo: String, _ sentBy: String, _ sentAt: Int64, _ text: String, _ persistent: Bool) {
         self.id = id
         self.sentTo = sentTo
         self.sentBy = sentBy

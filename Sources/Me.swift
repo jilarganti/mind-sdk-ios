@@ -9,8 +9,8 @@ public class Me: Participant {
                   dto["name"] as! String,
                   ParticipantRole.fromString(dto["role"] as! String),
                   ConferenceLayout.fromString(dto["layout"] as! String),
-                  ParticipantMedia.fromDTO(dto["media"] as! [ String: Any]),
-                  ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [ String: Any]))
+                  ParticipantMedia(false, false),
+                  ParticipantMedia(false, false))
 
     }
 
@@ -122,6 +122,30 @@ public class Me: Participant {
     @discardableResult public func sendMessageToAll(_ message: String) -> Promise<Void> {
         let requestDTO: [String: Any] = [ "sendTo":  context.getConferenceId(), "text":  message, "persistent":  false ]
         return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+    }
+
+    override func update(_ dto: [String : Any], _ fire: Bool) {
+        let name = dto["name"] as! String
+        if (self.name != name) {
+            self.name = name
+            if (fire) {
+                context.fireOnParticipantNameChanged(self)
+            }
+        }
+        let role = ParticipantRole.fromString(dto["role"] as! String)
+        if (self.role != role) {
+            self.role = role
+            if (fire) {
+                context.fireOnParticipantRoleChanged(self)
+            }
+        }
+        let layout = ConferenceLayout.fromString(dto["layout"] as! String)
+        if (self.layout != layout) {
+            self.layout = layout
+            if (fire) {
+                context.fireOnParticipantLayoutChanged(self)
+            }
+        }
     }
 
     override func destroy() {
