@@ -25,15 +25,7 @@ public class Conference {
     private var recordingURL: String!
     private var recordingStarted: Bool = false
 
-    /**
-     * Creates and returns Conference object that represents the conference with a given URI. The second
-     * argument used for registering a conference listener which will notify local participant about all the
-     * actions of the remote participants. The created object isn't operational till local participant {@link
-     * Conference#join joined} conference.
-     *
-     * - Parameter uri: The URI of the conference
-     * - Parameter listener: The conference listener to get notifications about the actions of remote participants
-     */
+    @available(*, deprecated, message: "Use MindSDK.join instead")
     public init(uri: String, listener: ConferenceListener?) {
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
             preconditionFailure("Conference URI is malformed")
@@ -49,17 +41,7 @@ public class Conference {
         self.mediaStream = MediaStream(subscription, subscription)
     }
 
-    /**
-     * Joins the conference on behalf of a participant with a given token. The joining is asynchronous operation which
-     * assumes establishing a WebSocket connection with the server and loading the current conference state. The method
-     * returns a {@link CompletableFuture} that either resolves to a {@link Me} (if joining succeed) or throws an
-     * exception (if joining failed). Any failure of the WebSocket connection that happened after the {@link
-     * CompletableFuture} had been resolved, would be recovered automatically, so that the {@link Me} will stay online
-     * till we {@link Conference#exit() exit} the conference.
-     *
-     * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
-     * - Returns: The {@link CompletableFuture} that resolves to {@link Me}.
-     */
+    @available(*, deprecated, message: "Use MindSDK.join instead")
     @discardableResult public func join(token: String) -> Promise<Me> {
         let result = Promise<Me>.pending()
         recordingURL = self.uri + "/recording?access_token=" + token
@@ -128,13 +110,8 @@ public class Conference {
         return result
     }
 
-    /**
-     * Leaves the conference if it has been {@link Conference#join(String) joined}. The leaving is a asynchronous
-     * operation which assumes closing all connections with the server and freeing all allocated resources. The method
-     * returns a {@link CompletableFuture} that either resolves (if leaving succeed) or throws an exception (if leaving
-     * failed). After leaving all the objects related to the conference shouldn't be used again.
-     */
-    @discardableResult public func exit() -> Promise<Void> { // TODO: Should return nothing
+    @available(*, deprecated, message: "Use MindSDK.exit instead")
+    @discardableResult public func exit() -> Promise<Void> {
         let result = Promise<Void>.pending()
         if (recoveryWorkItem != nil) {
             recoveryWorkItem.cancel()

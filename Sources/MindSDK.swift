@@ -1,3 +1,4 @@
+import Promises
 import WebRTC
 
 // Thread-Safety: any public method can be called on the main thread only
@@ -62,6 +63,40 @@ public class MindSDK {
         objc_sync_enter(self)
         defer { objc_sync_exit(self) }
         return MediaStream(audioSupplier, videoSupplier)
+    }
+
+    /**
+     * Joins the conference on behalf of a participant with a given token. The third argument is a listener which will be notified about all the changes in the
+     * conference. The joining is asynchronous operation which assumes establishing a connection with Mind API cloud and loading the current conference state.
+     * The method returns a `Promise` that either resolves to a [Conference](x-source-tag://Conference) if joining succeed, or throws an exception if
+     * joining failed. Any failure of the connection that happened after the `Promise`had been resolved, would be recovered automatically.
+     *
+     * - Parameter uri: The URI of the conference.
+     * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
+     * - Parameter listener: The listener to get notifications about all the changes in the conference.
+     *
+     * - Returns: The {@link CompletableFuture} that resolves to {@link Conference}.
+     *
+     * - Tag: MindSDK.join
+     */
+    public static func join(_ uri: String, _ token: String, _ listener: ConferenceListener) -> Promise<Conference> {
+        let conference = Conference(uri: uri, listener: listener)
+        return conference.join(token: token).then({ me in
+            return conference
+        })
+    }
+
+    /**
+     * Leaves the conference if it has been [joined](x-source-tag://MindSDK.join). The leaving is a synchronous idempotent operation which assumes
+     * closing all connections with the Mind API cloud and freeing all allocated resources. After the leaving the conference object itself and all other objects related
+     * to the conference aren't functional.
+     *
+     * - Parameter conference: The conference which we are leaving.
+     *
+     * - Tag: MindSDK.exit
+     */
+    public static func exit(_ conference: Conference) {
+        conference.exit()
     }
 
     @available(*, deprecated, message: "Use getCamera and getMicrophone directly instead")
