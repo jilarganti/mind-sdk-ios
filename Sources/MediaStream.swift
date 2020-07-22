@@ -1,6 +1,60 @@
 import WebRTC
 
-// Thread-Safety: any public method can be called on the main thread only
+/**
+ * ***
+ * MediaStream class is used for representing audio/video content which participants can send and receive. It can
+ * contain one audio and one video only. There are two types of media streams: local and remote. The distinction is
+ * nominal — still there is only one class to represent both of them.
+ *
+ * Local media streams are created explicitly with a help of
+ * [createMediaStream](x-source-tag://MindSDK.createMediaStream) method of [MindSDK](x-source-tag://MindSDK) class.
+ * They can contains audio/video from local suppliers only (such as [Microphone](x-source-tag://Microphone) and
+ * [Camera](x-source-tag://Camera)). Local media streams are intended to be
+ * [streamed on behalf of the local participant](x-source-tag://Me.setMediaStream) only.
+ *
+ * Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary
+ * media streams of any remote participant
+ * can be got with help of [getMediaStream](x-source-tag://Participant.getMediaStream) or
+ * [getSecondaryMediaStream](x-source-tag://Participant.getSecondaryMediaStream) methods of
+ * [Participant](x-source-tag://Participant) class, respectively. The media stream of the conference can be got with
+ * [getMediaStream](x-source-tag://Participant.getMediaStream) method of [Conference](x-source-tag://Conference) class.
+ *
+ * Any media stream can be played with [Video](x-source-tag://Video) or [Audio](x-source-tag://Audio) classes. Keep in
+ * mind that [Video](x-source-tag://Video) tries to play (tries to consume) audio and video of the media stream,
+ * whereas [Audio](x-source-tag://Audio) tries to play (tries to consumes) audio only of the media stream. This means
+ * that if you want to play only audio of a remote media stream, it is better to play it with
+ * [Audio](x-source-tag://Audio) instead of playing it with invisible [Video](x-source-tag://Video) because the latter
+ * will force underlying WebRTC connection to receive and decode both audio and video.
+ *
+ * ```
+ * let me = conference.getMe()
+ *
+ * // We assume that microphone and camera have been already acquired or will be acquired later
+ * let myStream = MindSDK.createMediaStream(microphone, camera)
+ * me.setMediaStream(myStream)
+ * let myVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+ * myVideo.setMediaStream(myStream)
+ * addSubview(myVideo)
+ *
+ * ...
+ *
+ * if participant = conference.getParticipantById("<PARTICIPANT_ID>") {
+ *     let participantVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+ *     participantVideo.setMediaStream(participant.getMediaStream())
+ *     addSubview(participantVideo)
+ * }
+ *
+ * ...
+ *
+ * let conferenceAudio = Audio()
+ * conferenceAudio.setMediaStream(conference.getMediaStream())
+ * ```
+ *
+ * Thread-Safety: all methods of MediaStream class can be called on the main thread only. Calling these methods on
+ * another thread will result in an `Error` or undefined behavior.
+ *
+ * - Tag: MediaStream
+ */
 public class MediaStream: Hashable {
 
     @available(*, deprecated, message: "Use MindSDK.createMediaStream instead")

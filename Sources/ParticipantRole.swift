@@ -1,16 +1,47 @@
+/**
+ * ***
+ * ParticipantRole enumerates all available roles that can be assigned to participants. The role defines a set of
+ * permissions which the assignee is granted. If the local participant is a
+ * [moderator](x-source-tag://ParticipantRole.MODERATOR) than you can change the role of the local participant with
+ * [setRole](x-source-tag://Me.setRole) and the role of any remote participants with
+ * [setRole](x-source-tag://Participant.setRole) method of [Participant](x-source-tag://Participant) class.
+ *
+ * ```
+ * let me = conference.getMe()
+ * // Turn all remote participants into SPEAKERs if we are permitted to do so
+ * if me.getRole() == ParticipantRole.MODERATOR {
+ *     for participant in conference.getParticipants() {
+ *         participant.setRole(ParticipantRole.SPEAKER)
+ *     }
+ * }
+ * ```
+ *
+ * - Tag: ParticipantRole
+ */
 public enum ParticipantRole: String {
 
     /**
+     * The `ATTENDEE` can join and leave the conference, can change his own name, can choose layout for receiving
+     * conference media stream, can receive media streams (of the conference and other participants), and finally it
+     * can receive messages.
+     *
      * - Tag: ParticipantRole.ATTENDEE
      */
     case ATTENDEE = "attendee"
 
     /**
+     * The `SPEAKER` can do everything the `ATTENDEE` can, and also it can send messages and can stream primary and
+     * secondary media streams.
+     *
      * - Tag: ParticipantRole.SPEAKER
      */
     case SPEAKER = "speaker"
 
     /**
+     * The `MODERATOR` can do everything the `SPEAKER` can, and also it can change the name of the conference, can
+     * change name, role and layout of any participant, and finally it can start/stop and download recording of the
+     * conference.
+     *
      * - Tag: ParticipantRole.MODERATOR
      */
     case MODERATOR = "moderator"

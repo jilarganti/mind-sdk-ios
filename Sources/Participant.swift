@@ -1,7 +1,36 @@
 import Foundation
 import Promises
 
-// Thread-Safety: any public method can be called on the main thread only
+/**
+ * ***
+ * Participant class is used for representing remote participants (each instance represents a single remote
+ * participants). The participant on behalf of whom web-application is participating in the conference (aka the local
+ * participant) is represented with [Me](x-source-tag://Me) class. You can get representations of all remote
+ * participants and a representation of a specific remote participant with
+ * [getParticipants](x-source-tag://Conference.getParticipants) and
+ * [getParticipantById](x-source-tag://Conference.getParticipantById) methods of
+ * [Conference](x-source-tag://Conference) class, respectively. Participant class contains methods for getting and
+ * setting parameters of the remote participant and for getting its primary and secondary media streams:
+ *
+ * ```
+ * let participant = conference.getParticipantById("<PARTICIPANT_ID>")
+ *
+ * let primaryVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+ * let primaryStream = participant.getMediaStream()
+ * primaryVideo.setMediaStream(primaryStream)
+ * addSubview(primaryVideo)
+ *
+ * let secondaryVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+ * let secondaryStream = participant.getSecondaryMediaStream()
+ * secondaryVideo.setMediaStream(secondaryStream)
+ * addSubview(secondaryVideo)
+ * ```
+ *
+ * Thread-Safety: all methods of Participant class can be called on the main thread only. Calling these methods on
+ * another thread will result in an `Error` or undefined behavior.
+ *
+ * - Tag: Participant
+ */
 public class Participant {
 
     class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Participant {
@@ -44,14 +73,42 @@ public class Participant {
         self.secondaryMediaStream = MediaStream(secondarySubscription, secondarySubscription)
     }
 
+    /**
+     * Return the ID of the remote participant. The ID is unique and never changes.
+     *
+     * - Returns: The ID of the remote participant.
+     *
+     * - Tag: Participant.getId
+     */
     public func getId() -> String {
         return id
     }
 
+    /**
+     * Returns the current name of the remote participant. The name of the remote participant can be shown above his
+     * video in the conference media stream and recording.
+     *
+     * - Returns: The current name of the remote participant.
+     *
+     * - Tag: Participant.
+     */
     public func getName() -> String {
         return name
     }
 
+    /**
+     * Changes the name of the remote participant. The name of the remote participant can be shown above his video in
+     * the conference media stream and recording. The name changing is an asynchronous operation, that's why this
+     * method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an
+     * `Error` (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
+     * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter name: The new name for the remote participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Participant.setName
+     */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
         return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
@@ -59,10 +116,31 @@ public class Participant {
         })
     }
 
+    /**
+     * Returns the current [role](x-source-tag://ParticipantRole) of the remote participant. The role defines a set of
+     * permissions which the remote participant is granted.
+     *
+     * - Returns: The current role of the remote participant.
+     *
+     * - Tag: Participant.getRole
+     */
     public func getRole() -> ParticipantRole {
         return role
     }
 
+    /**
+     * Changes the [role](x-source-tag://ParticipantRole) of the remote participant. The role defines a set of
+     * permissions which the remote participant is granted. The role changing is an asynchronous operation, that's why
+     * this method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with
+     * an `Error (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
+     * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter role: The new role for the remote participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Participant.setRole
+     */
     @discardableResult public func setRole(_ role: ParticipantRole) -> Promise<Void> {
         let requestDTO = [ "role":  role.rawValue ]
         return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
@@ -70,10 +148,33 @@ public class Participant {
         })
     }
 
+    /**
+     * Returns the current [layout](x-source-tag://ConferenceLayout) of the remote participant. The layout determines
+     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
+     * participant receives.
+     *
+     * - Returns: The current layout of the remote participant.
+     *
+     * - Tag: Participant.getLayout
+     */
     public func getLayout() -> ConferenceLayout {
         return layout
     }
 
+    /**
+     * Changes the [layout](x-source-tag://ConferenceLayout) of the remote participant. The layout determines
+     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
+     * participant receives. The layout changing is an asynchronous operation, that's why this method returns a
+     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
+     * operation fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of
+     * a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter layout: The new layout for the remote participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Participant.setLayout
+     */
     @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
         let requestDTO = [ "layout":  layout.rawValue ]
         return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
@@ -87,36 +188,41 @@ public class Participant {
     }
 
     /**
-     * Checks whether the participant is at the moment streaming primary video (i.e. video taken from his camera). If
-     * both this method and {@link Participant#isStreamingAudio()}  return `false` then the participant is not at the
-     * moment streaming primary media stream to the conference at all.
+     * Checks whether the remote participant is streaming primary audio (i.e. audio taken from his microphone). If both
+     * this method and [isStreamingVideo](x-source-tag://Participant.isStreamingVideo) return `false` then the
+     * participant is not streaming the primary media stream at all.
      *
-     * - Returns: The boolean value which indicates whether the participant is streaming primary media stream with
-     *            video or not.
-     */
-    public func isStreamingVideo() -> Bool {
-        return media.isVideo()
-    }
-
-    /**
-     * Checks whether the participant is at the moment streaming primary audio (i.e. audio taken from his microphone).
-     * If both this method and {@link Participant#isStreamingVideo()} return `false` then the participant is not at the
-     * moment streaming primary media stream to the conference at all.
+     * - Returns: The boolean value which indicates if the remote participant is streaming primary audio or not.
      *
-     * - Returns: The boolean value which indicates whether the participant is streaming primary media stream with
-     *            audio or not.
+     * - Tag: Participant.isStreamingAudio
      */
     public func isStreamingAudio() -> Bool {
         return media.isAudio()
     }
 
     /**
-     * Returns {@link MediaStream primary media stream} of the participant. The primary media stream is intended to be
-     * used for streaming participant's video taken from his camera and participant's voice taken from his microphone.
-     * The returned stream can be played with a help of {@link Video video view}. The primary media stream is available
-     * at any time, even if the participant is not streaming neither primary video nor primary audio at the moment.
+     * Checks whether the remote participant is streaming primary video (i.e. video taken from his camera). If both
+     * this method and [isStreamingAudio](x-source-tag://Participant.isStreamingAudio) return `false` then the
+     * participant is not streaming the primary media stream at all.
      *
-     * - Returns: The primary media stream of the participant.
+     * - Returns: The boolean value which indicates if the remote participant is streaming primary video or not.
+     *
+     * - Tag: Participant.isStreamingVideo
+     */
+    public func isStreamingVideo() -> Bool {
+        return media.isVideo()
+    }
+
+    /**
+     * Returns the [primary media stream](x-source-tag://MediaStream) of the remote participant. The primary media
+     * stream is intended for streaming video and audio taken from a camera and a microphone of participant's iOS
+     * device, respectively. You can get and play the primary media stream at any moment regardless of whether the
+     * participant is streaming its primary video/audio or not: if the participant started or stopped streaming its
+     * primary video or/and audio, the returned media stream would be updated automatically.
+     *
+     * - Returns: The primary media stream of the remote participant.
+     *
+     * - Tag: Participant.getMediaStream
      */
     public func getMediaStream() -> MediaStream {
         return mediaStream
@@ -134,36 +240,41 @@ public class Participant {
     }
 
     /**
-     * Checks whether the participant is at the moment streaming secondary video (i.e. an arbitrary content with video).
-     * If both this method and {@link Participant#isStreamingSecondaryAudio()} return `false` then the participant is
-     * not at the moment streaming secondary media stream to the conference at all.
+     * Checks whether the remote participant is streaming secondary audio (i.e. an arbitrary content with audio). If
+     * both this method and [isStreamingSecondaryVideo](x-source-tag://Participant.isStreamingSecondaryVideo) return
+     * `false` then the participant is not streaming secondary media stream at all.
      *
-     * - Returns: The boolean value which indicates whether the participant is streaming secondary media stream
-     *            with video or not.
-     */
-    public func isStreamingSecondaryVideo() -> Bool {
-        return secondaryMedia.isVideo()
-    }
-
-    /**
-     * Checks whether the participant is at the moment streaming secondary audio (i.e. an arbitrary content with audio).
-     * If both this method and {@link Participant#isStreamingSecondaryVideo()} return `false` then the participant is
-     * not at the moment streaming secondary media stream to the conference at all.
+     * - Returns: The boolean value which indicates if the remote participant is streaming secondary audio or not.
      *
-     * - Returns: The boolean value which indicates whether the participant is streaming secondary media stream
-     *            with audio or not.
+     * - Tag: Participant.isStreamingSecondaryAudio
      */
     public func isStreamingSecondaryAudio() -> Bool {
         return secondaryMedia.isAudio()
     }
 
     /**
-     * Returns {@link MediaStream secondary media stream} of the participant. The secondary media stream is intended be
-     * used for streaming an arbitrary audio/video content, e.g. for sharing a screen of participant's computer. The
-     * returned stream can be played with a help of {@link Video video view}. The secondary media stream is available
-     * at any time, even if the participant is not streaming neither secondary video nor secondary audio at the moment.
+     * Checks whether the remote participant is streaming secondary video (i.e. an arbitrary content with video). If
+     * both this method and [isStreamingSecondaryAudio](x-source-tag://Participant.isStreamingSecondaryAudio) return
+     * `false` then the participant is not streaming secondary media stream at all.
      *
-     * - Returns: The secondary media stream of the participant.
+     * - Returns: The boolean value which indicates if the remote participant is streaming secondary video or not.
+     *
+     * - Tag: Participant.isStreamingSecondaryVideo
+     */
+    public func isStreamingSecondaryVideo() -> Bool {
+        return secondaryMedia.isVideo()
+    }
+
+    /**
+     * Returns the [secondary media stream](x-source-tag://MediaStream) of the remote participant. The secondary media
+     * stream is intended for streaming an arbitrary audio/video content, e.g. for sharing a screen of the
+     * participant's iOS device. You can get and play the secondary media stream at any moment regardless of whether
+     * the participant is streaming its secondary video/audio or not: if the participant started or stopped streaming
+     * its secondary video or/and audio, the returned media stream would be updated automatically.
+     *
+     * - Returns: The secondary media stream of the remote participant.
+     *
+     * - Tag: Participant.getSecondaryMediaStream
      */
     public func getSecondaryMediaStream() -> MediaStream {
         return secondaryMediaStream

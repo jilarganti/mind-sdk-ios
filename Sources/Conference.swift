@@ -1,7 +1,33 @@
 import Foundation
 import Promises
 
-// Thread-Safety: any public method can be called on the main thread only
+/**
+ * ***
+ * Conference class is used for representing a conferences from point of view of the
+ * [local participant](x-source-tag://Me). You can get a representation of the conference only after
+ * [joining](x-source-tag://MindSDK.join) it on behalf of one of the participants. Conference class contains methods
+ * for getting and setting parameters of the conference, for [starting](x-source-tag://Conference.startRecording) and
+ * [stopping](x-source-tag://Conference.stopRecording) conference recording, for getting
+ * [local](x-source-tag://Conference.getMe) and [remote](x-source-tag://Conference.getParticipants) participants, and
+ * for getting [conference media stream](x-source-tag://Conference.getMediaStream):
+ *
+ * ```
+ * let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
+ * let participantToken = "<PARTICIPANT_TOKEN>"
+ * let conferenceListener = ConferenceListener()
+ * MindSDK.join(conferenceURI, participantToken, conferenceListener).then({ me in
+ *     let conferenceVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+ *     let conferenceStream = conference.getMediaStream()
+ *     conferenceVideo.setMediaStream(conferenceStream)
+ *     addSubview(conferenceVideo)
+ * })
+ * ```
+ *
+ * Thread-Safety: all methods of Conference class can be called on the main thread only. Calling these methods on
+ * another thread will result in an `Error` or undefined behavior.
+ *
+ *  - Tag: Conference
+ */
 public class Conference {
 
     // Thread-Safety: immutable references to thread-safe objects
@@ -138,27 +164,37 @@ public class Conference {
      * Returns the ID of the conference. The ID is unique and never changes.
      *
      * - Returns: The ID of the conference.
+     *
+     * - Tag: Conference.getId
      */
     public func getId() -> String {
         return context.getConferenceId()
     }
 
     /**
-     * Returns the current name of the conference.
+     * Returns the current name of the conference. The name of the conference can be shown above the video in the
+     * conference media stream and recording.
      *
-     * - Returns: The current name of the conference
+     * - Returns: The current name of the conference.
+     *
+     * - Tag: Conference.getName
      */
     public func getName() -> String {
         return name
     }
 
     /**
-     * Changes the name of the conference. Only a {@link ParticipantRole#MODERATOR MODERATOR} can change the name of
-     * the conference. This is an asynchronous operation, that's why this method returns a {@link CompletableFuture}
-     * that resolves when the name changing is completed.
+     * Changes the name of the conference. The name of the conference can be shown above the video in the conference
+     * media stream and recording. The name changing is an asynchronous operation, that's why this method returns a
+     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
+     * operation fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
-     * - Parameter name: The new name for the conference
-     * - Returns: The {@link CompletableFuture} that resolves when the renaming is completed
+     * - Parameter name: The new name for the conference.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Conference.setName
      */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
@@ -168,48 +204,59 @@ public class Conference {
     }
 
     /**
-     * Returns the local participant who the conference is tied to.
+     * Returns the [local participant](x-source-tag://Me).
      *
-     * - Returns: The local participant who the conference is tied to
+     * - Returns: The local participant.
+     *
+     * - Tag: Conference.getMe
      */
     public func getMe() -> Me {
         return me
     }
 
     /**
-     * Returns the list of all remote participants.
+     * Returns the list of all online [remote participants](x-source-tag://Participant).
      *
-     * - Returns: The list of remote participants
+     * - Returns: The list of all remote participants.
+     *
+     * - Tag: Conference.getParticipants
      */
     public func getParticipants() -> [Participant]  {
         return participants
     }
 
     /**
-     * Returns remote participant with the given ID or null, if remote participant with the given ID wasn't found.
+     * Returns [remote participant](x-source-tag://Participant) with the specified ID or `nil` value, if it doesn't
+     * exists or if it is offline.
      *
-     * - Returns: The remote participant or null if it wasn't found
+     * - Returns: The remote participant or `nil` value, if it doesn't exists or if it is offline.
+     *
+     * - Tag: Conference.getParticipantById
      */
     public func getParticipantById(_ participantId: String) -> Participant? {
         return index["/participants/" + participantId] as? Participant
     }
 
     /**
-     * Checks whether the conference is at the moment being recorded or not.
+     * Checks whether the conference is being recorded or not.
      *
-     * - Returns: The boolean value which indicates if the conference is at the moment being recorded or not.
+     * - Returns: The boolean value which indicates if the conference is being recorded or not.
+     *
+     * - Tag: Conference.isRecording
      */
     public func isRecording() -> Bool {
         return recordingStarted
     }
 
     /**
-     * Starts recording of the conference into a media file on the server. Only a participant who plays a role of
-     * {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can start the
-     * recording. The method is asynchronous and returns a {@link CompletableFuture} that resolves when operation is
-     * completed.
+     * Starts recording of the conference. This is an asynchronous operation, that's why this method returns a `Promise`
+     * that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the operation
+     * fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
-     * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Conference.startRecording
      */
     @discardableResult public func startRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
@@ -219,12 +266,14 @@ public class Conference {
     }
 
     /**
-     * Stops recording of the conference into a media file on the server. Only a participant who plays a role of
-     * {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can close the
-     * recording. The method is asynchronous and returns a {@link CompletableFuture} that resolves when operation is
-     * completed.
+     * Stops recording of the conference. This is an asynchronous operation, that's why this method returns a `Promise`
+     * that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the operation
+     * fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
-     * - Returns: The {@link CompletableFuture} that resolves when the operation is completed.
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Conference.stopRecording
      */
     @discardableResult public func stopRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
@@ -234,24 +283,27 @@ public class Conference {
     }
 
     /**
-     * Returns personalized URL for downloading recording file. Any participant can get the URL, but only the one who
-     * plays a role of {@link ParticipantRole#MODERATOR MODERATOR} or an application who has created the conference can
-     * actually used it for downloading the recording file.
+     * Returns a URL for downloading the recording of the conference. The returned URL can be used for downloading only
+     * if the [local participant](x-source-tag://Me) plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
-     * - Returns: The personalized URL for downloading recording file.
+     * - Returns: The URL for downloading the recording of the conference.
+     *
+     * - Tag: Conference.getRecordingURL
      */
     public func getRecordingURL() -> String {
         return recordingURL
     }
 
     /**
-     * This method returns {@link MediaStream media stream} of the conference. The returned stream is a mix of all
-     * audios and videos (excluding an audio of the local participant) that participants are at the moment streaming to
-     * the conference. The videos in the media stream are arranged using {@link Participant#getLayout() current layout}
-     * of the local participant. The returned stream can be played with a help of {@link Video video view}. The stream
-     * is available at any time.
+     * Returns [media stream](x-source-tag://MediaStream) of the conference. The returned media stream stream is a mix
+     * of all audios and videos (excluding only audio of the local participant) that participants are streaming at the
+     * moment. The videos in the media stream are arranged using [current layout](x-source-tag://Me.getLayout) of the
+     * [local participant](x-source-tag://Me). You can get and play the media stream of the conference at any time.
      *
      * - Returns: The media steam of the conference.
+     *
+     * - Tag: Conference.getMediaStream
      */
     public func getMediaStream() -> MediaStream {
         return mediaStream
