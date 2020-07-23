@@ -12,14 +12,16 @@ import Promises
  * for getting [conference media stream](x-source-tag://Conference.getMediaStream):
  *
  * ```
+ * @IBOutlet var conferenceVideo: Video!
+ *
+ * ...
+ *
  * let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
  * let participantToken = "<PARTICIPANT_TOKEN>"
  * let conferenceListener = ConferenceListener()
  * MindSDK.join(conferenceURI, participantToken, conferenceListener).then({ me in
- *     let conferenceVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
  *     let conferenceStream = conference.getMediaStream()
- *     conferenceVideo.setMediaStream(conferenceStream)
- *     addSubview(conferenceVideo)
+ *     self.conferenceVideo.setMediaStream(conferenceStream)
  * })
  * ```
  *

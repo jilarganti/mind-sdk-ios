@@ -8,10 +8,12 @@
  * [setLayout](x-source-tag://Participant.setLayout) method of [Participant](x-source-tag://Participant) class.
  *
  * ```
- * let video = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
- * video.setMediaStream(conference.getMediaStream())
- * addSubview(video)
- * // Make the `video` play the conference media stream in SELECTOR layout
+ * @IBOutlet var conferenceVideo: Video!
+ *
+ * ...
+ *
+ * self.conferenceVideo.setMediaStream(conference.getMediaStream())
+ * // Make the `conferenceVideo` play the conference media stream in SELECTOR layout
  * me.setLayout(ConferenceLayout.SELECTOR)
  * ```
  *

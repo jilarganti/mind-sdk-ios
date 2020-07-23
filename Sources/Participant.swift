@@ -13,17 +13,18 @@ import Promises
  * setting parameters of the remote participant and for getting its primary and secondary media streams:
  *
  * ```
+ * @IBOutlet var participantVideo: Video!
+ * @IBOutlet var participantSecondaryVideo: Video!
+ *
+ * ...
+ *
  * let participant = conference.getParticipantById("<PARTICIPANT_ID>")
  *
- * let primaryVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
- * let primaryStream = participant.getMediaStream()
- * primaryVideo.setMediaStream(primaryStream)
- * addSubview(primaryVideo)
+ * let participantStream = participant.getMediaStream()
+ * self.participantVideo.setMediaStream(participantStream)
  *
- * let secondaryVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
- * let secondaryStream = participant.getSecondaryMediaStream()
- * secondaryVideo.setMediaStream(secondaryStream)
- * addSubview(secondaryVideo)
+ * let participantSecondaryStream = participant.getSecondaryMediaStream()
+ * self.participantSecondaryVideo.setMediaStream(participantSecondaryStream)
  * ```
  *
  * Thread-Safety: all methods of Participant class can be called on the main thread only. Calling these methods on

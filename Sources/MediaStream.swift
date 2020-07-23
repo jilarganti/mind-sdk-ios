@@ -27,21 +27,20 @@ import WebRTC
  * will force underlying WebRTC connection to receive and decode both audio and video.
  *
  * ```
+ * @IBOutlet var myVideo: Video!
+ * @IBOutlet var participantVideo: Video!
+ *
+ * ...
+ *
  * let me = conference.getMe()
  *
  * // We assume that microphone and camera have been already acquired or will be acquired later
  * let myStream = MindSDK.createMediaStream(microphone, camera)
  * me.setMediaStream(myStream)
- * let myVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
- * myVideo.setMediaStream(myStream)
- * addSubview(myVideo)
- *
- * ...
+ * self.myVideo.setMediaStream(myStream)
  *
  * if participant = conference.getParticipantById("<PARTICIPANT_ID>") {
- *     let participantVideo = Video(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
- *     participantVideo.setMediaStream(participant.getMediaStream())
- *     addSubview(participantVideo)
+ *     self.participantVideo.setMediaStream(participant.getMediaStream())
  * }
  *
  * ...
