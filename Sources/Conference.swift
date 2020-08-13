@@ -399,10 +399,10 @@ public class Conference {
     private func deleteModelItem(_ location: String, _ fire: Bool) {
         if (location == "/") {
             context.fireOnConferenceEnded(self)
-            exit()
+            MindSDK.exit(self)
         } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
             context.fireOnMeExpelled(me)
-            exit()
+            MindSDK.exit(self)
         } else if (location.starts(with: "/participants/") && index[location] != nil) {
             let participant = index[location] as! Participant
             if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
