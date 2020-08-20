@@ -15,7 +15,7 @@ export PATH="$PWD/build/depot_tools:$PATH"
 cd build/webrtc_ios
 fetch --nohooks webrtc_ios
 cd src
-git checkout branch-heads/4103 # Which corresponds to Chromium 83 <https://chromiumdash.appspot.com/branches>
+git checkout branch-heads/4147 # Which corresponds to Chromium 84 <https://chromiumdash.appspot.com/branches>
 gclient sync -D
 ./tools_webrtc/ios/build_ios_libs.py
 rm -rf "$WEBRTC_DIRECTORY/WebRTC.framework"
