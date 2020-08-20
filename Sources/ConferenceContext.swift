@@ -62,6 +62,19 @@ class ConferenceContext {
         return item
     }
 
+    func scheduleOnMainThreadWithFixedDelay(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
+        let result = DispatchWorkItem(block: {})
+        var block: (() -> Void)! = nil
+        block = {
+            if (!self.destroyed && !result.isCancelled) {
+                function()
+                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: DispatchWorkItem(block: block))
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: DispatchWorkItem(block: block))
+        return result
+    }
+
     @discardableResult func newHttpGet(_ relativeURI: String, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
