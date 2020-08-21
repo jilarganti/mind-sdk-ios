@@ -1,3 +1,4 @@
+import Promises
 import WebRTC
 
 // Thread-Safety: any public method can be called on the main thread only
@@ -12,8 +13,9 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection!
-    private var recoveryDelay:Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
+    private var recoveryDelay: Int = 0
+    private var recoveryStartTimestamp: Int64!
     private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
@@ -22,10 +24,27 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private var stream: MediaStream!
     private var destroyed: Bool = false
 
+    private var statisticsUpdatingWorkItem: DispatchWorkItem!
+    private var oldStatistics: [String: Int64]!
+    private var audioTotalDuration: Int64
+    private var audioTotalRecoveryDuration: Int64
+    private var audioTotalSilenceDuration: Int64
+    private var videoTotalDuration: Int64
+    private var videoTotalRecoveryDuration: Int64
+    private var videoTotalFreezesDuration: Int64
+    private var transports: [String]
+
     init(_ context: ConferenceContext, _ mediaURI: String) {
         self.publishURI = mediaURI + "/publish"
         self.unpublishURI = mediaURI + "/unpublish"
         self.context = context
+        self.audioTotalDuration = 0
+        self.audioTotalRecoveryDuration = 0
+        self.audioTotalSilenceDuration = 0
+        self.videoTotalDuration = 0
+        self.videoTotalRecoveryDuration = 0
+        self.videoTotalFreezesDuration = 0
+        self.transports = []
     }
 
     func getMediaStream() -> MediaStream! {
@@ -67,6 +86,13 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             stream.removeVideoConsumer(self)
             stream = nil
         }
+        audioTotalDuration = 0
+        audioTotalRecoveryDuration = 0
+        audioTotalSilenceDuration = 0
+        videoTotalDuration = 0
+        videoTotalRecoveryDuration = 0
+        videoTotalFreezesDuration = 0
+        transports.removeAll()
     }
 
     func onAudioTrack(_ audioTrack: RTCAudioTrack!) {
@@ -99,6 +125,9 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         let recover: ((Error) -> Void) = { error in
             print("WebRTC publication to `\(self.publishURI)` will be recovered in \(self.recoveryDelay) seconds after a failure \(error)")
             self.abort()
+            if (self.recoveryStartTimestamp == nil) {
+                self.recoveryStartTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
+            }
             self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.acquire() }, self.recoveryDelay * 1000)
             self.recoveryDelay = min(self.recoveryDelay + 1, 10)
         }
@@ -138,12 +167,22 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 self.context.executeOnMainThread {
                     if (self.pc === PC) {
                         switch (connectionState) {
-                        case .connected:
-                            self.recoveryDelay = 0
-                        case .failed:
-                            recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
-                        default:
-                            break
+                            case .connected:
+                                self.recoveryDelay = 0
+                                if (self.recoveryStartTimestamp != nil) {
+                                    let dT = Int64(Date().timeIntervalSince1970 * 1000) - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
+                                    if (self.audioTrack != nil) {
+                                        self.audioTotalRecoveryDuration += dT
+                                    }
+                                    if (self.videoTrack != nil) {
+                                        self.videoTotalRecoveryDuration += dT
+                                    }
+                                    self.recoveryStartTimestamp = nil
+                                }
+                            case .failed:
+                                recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
+                            default:
+                                break
                         }
                     }
                 }
@@ -183,6 +222,11 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             inactive.direction = .inactive
             audioTransceiver = pc.addTransceiver(of: .audio, init: inactive)
             videoTransceiver = pc.addTransceiver(of: .video, init: inactive)
+            if (statisticsUpdatingWorkItem == nil) {
+                oldStatistics = nil
+                updateStatistics()
+                statisticsUpdatingWorkItem = context.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
+            }
         }
         audioTransceiver.sender.track = audioTrack
         audioTransceiver.direction = audioTrack != nil ? .sendOnly : .inactive
@@ -195,7 +239,12 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (!destroyed) {
             context.newHttpPost(unpublishURI, [:], { httpPost in self.httpPost = httpPost })
         }
+        if (statisticsUpdatingWorkItem != nil) {
+            statisticsUpdatingWorkItem.cancel()
+            statisticsUpdatingWorkItem = nil
+        }
         recoveryDelay = 0
+        recoveryStartTimestamp = nil
     }
 
     private func abort() {
@@ -214,6 +263,162 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (recoveryWorkItem != nil) {
             recoveryWorkItem.cancel()
             recoveryWorkItem = nil
+        }
+        if (oldStatistics != nil) {
+            oldStatistics = nil
+            updateStatistics()
+        }
+    }
+
+    private func updateStatistics() {
+        var newStatistics: [String: Int64] = [:]
+        newStatistics["roundTripTime"] = 0
+        newStatistics["audioBytesSent"] = 0
+        newStatistics["audioPacketSendDelay"] = 0
+        newStatistics["audioPacketsSent"] = 0
+        newStatistics["audioPacketsLost"] = 0
+        newStatistics["audioLevel"] = 0
+        newStatistics["audioSamplesSent"] = 0
+        newStatistics["videoBytesSent"] = 0
+        newStatistics["videoPacketSendDelay"] = 0
+        newStatistics["videoPacketsSent"] = 0
+        newStatistics["videoPacketsLost"] = 0
+        newStatistics["videoWidth"] = 0
+        newStatistics["videoHeight"] = 0
+        newStatistics["videoFramesSent"] = 0
+        if (oldStatistics == nil) {
+            let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
+            newStatistics["timestamp"] = currentTimestamp
+            oldStatistics = newStatistics
+        } else {
+            let PC = pc
+            let gettingStatsPromise = Promise<RTCStatisticsReport?>.pending()
+            if (pc == nil) {
+                gettingStatsPromise.fulfill(nil)
+            } else {
+                pc.statistics { report in
+                    gettingStatsPromise.fulfill(report)
+                }
+            }
+            gettingStatsPromise.then({ report in
+                if (self.pc == PC) {
+                    let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
+                    newStatistics["timestamp"] = currentTimestamp
+                    if (report != nil) {
+                        var selectedCandidatePair: RTCStatistics! = nil
+                        var localCandidate: RTCStatistics! = nil
+                        var remoteCandidate: RTCStatistics! = nil
+                        var audioOutboundRtp: RTCStatistics! = nil
+                        var videoOutboundRtp: RTCStatistics! = nil
+                        var audioRemoteInboundRtp: RTCStatistics! = nil
+                        var videoRemoteInboundRtp: RTCStatistics! = nil
+                        var audioTrack: RTCStatistics! = nil
+                        var videoTrack: RTCStatistics! = nil
+                        var audioSource: RTCStatistics! = nil
+                        var videoSource: RTCStatistics! = nil
+                        for stats in report!.statistics.values {
+                            switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                                case "nil-transport":
+                                    if (stats.values["selectedCandidatePairId"] != nil) {
+                                        selectedCandidatePair = report!.statistics[stats.values["selectedCandidatePairId"] as! String]
+                                        if (selectedCandidatePair != nil) {
+                                            localCandidate = report!.statistics[selectedCandidatePair.values["localCandidateId"] as! String]
+                                            remoteCandidate = report!.statistics[selectedCandidatePair.values["remoteCandidateId"] as! String]
+                                        }
+                                    }
+                                case "audio-outbound-rtp":
+                                    audioOutboundRtp = stats
+                                case "video-outbound-rtp":
+                                    videoOutboundRtp = stats
+                                case "audio-remote-inbound-rtp":
+                                    audioRemoteInboundRtp = stats
+                                case "video-remote-inbound-rtp":
+                                    videoRemoteInboundRtp = stats
+                                case "audio-track":
+                                    audioTrack = stats
+                                case "video-track":
+                                    videoTrack = stats
+                                case "audio-media-source":
+                                    audioSource = stats
+                                case "video-media-source":
+                                    videoSource = stats
+                                default:
+                                    break
+                            }
+                        }
+                        if (selectedCandidatePair != nil && localCandidate != nil && remoteCandidate != nil) {
+                            let transport = "\(localCandidate.values["protocol"]!) \(localCandidate.values["ip"]!) \(localCandidate.values["port"]!) \(remoteCandidate.values["ip"]!) \(remoteCandidate.values["port"]!)"
+                            if (self.transports.isEmpty || self.transports.first != transport) {
+                                self.transports.insert(transport, at: 0)
+                                if (self.transports.count > 5) {
+                                    self.transports.removeLast()
+                                }
+                            }
+                            newStatistics["roundTripTime"] = Int64(selectedCandidatePair.values["currentRoundTripTime"] as! Double * 1000)
+                        }
+                        if (audioOutboundRtp != nil && audioRemoteInboundRtp != nil && audioTrack != nil && audioSource != nil) {
+                            newStatistics["audioBytesSent"] = (audioOutboundRtp.values["bytesSent"] as! Int64)
+                            newStatistics["audioPacketSendDelay"] = 0 // TODO: Replace with `totalPacketSendDelay` when it is added
+                            newStatistics["audioPacketsSent"] = (audioOutboundRtp.values["packetsSent"] as! Int64)
+                            newStatistics["audioPacketsLost"] = (audioRemoteInboundRtp.values["packetsLost"] as! Int64)
+                            newStatistics["audioLevel"] = Int64(audioSource.values["audioLevel"] as! Double * 100)
+                            newStatistics["audioSamplesSent"] = Int64(audioSource.values["totalSamplesDuration"] as! Double * 48000)
+                        }
+                        if (videoOutboundRtp != nil && videoRemoteInboundRtp != nil && videoTrack != nil) {
+                            newStatistics["videoBytesSent"] = (videoOutboundRtp.values["bytesSent"] as! Int64)
+                            newStatistics["videoPacketSendDelay"] = Int64(videoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
+                            newStatistics["videoPacketsSent"] = (videoOutboundRtp.values["packetsSent"] as! Int64)
+                            newStatistics["videoPacketsLost"] = (videoRemoteInboundRtp.values["packetsLost"] as! Int64)
+                            if (videoTrack.values["frameWidth"] != nil) {
+                                newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
+                            }
+                            if (videoTrack.values["frameHeight"] != nil) {
+                                newStatistics["videoHeight"] = (videoTrack.values["frameHeight"] as! Int64)
+                            }
+                            newStatistics["videoFramesSent"] = (videoTrack.values["framesSent"] as! Int64)
+                        }
+                    }
+                    let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
+                    let audioStatistics = MediaStreamAudioStatistics(self.audioTotalDuration, self.audioTotalRecoveryDuration, self.audioTotalSilenceDuration, self.transports)
+                    let videoStatistics = MediaStreamVideoStatistics(self.videoTotalDuration, self.videoTotalRecoveryDuration, self.videoTotalFreezesDuration, self.transports)
+                    if (self.audioTrack != nil) {
+                        self.audioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
+                        if (self.recoveryStartTimestamp != nil) {
+                            self.audioTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
+                        }
+                        audioStatistics.setRtt(Int32(newStatistics["roundTripTime"]!))
+                        audioStatistics.setBitrate(Double(newStatistics["audioBytesSent"]! - self.oldStatistics["audioBytesSent"]!) * 8.0 / dT)
+                        audioStatistics.setDelay(Double(newStatistics["audioPacketSendDelay"]! - self.oldStatistics["audioPacketSendDelay"]!) * 1.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]!))
+                        audioStatistics.setLosses(Double(newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]! + newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!))
+                        audioStatistics.setLevel(Int32(newStatistics["audioLevel"]!))
+                        audioStatistics.setRate(Double(newStatistics["audioSamplesSent"]! - self.oldStatistics["audioSamplesSent"]!) / dT)
+                        audioStatistics.setTotalDuration(self.audioTotalDuration)
+                        audioStatistics.setTotalSilenceDuration(self.audioTotalSilenceDuration)
+                        audioStatistics.setTotalRecoveryDuration(self.audioTotalRecoveryDuration)
+                        audioStatistics.setTransports(self.transports)
+                    }
+                    if (self.videoTrack != nil) {
+                        self.videoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
+                        if (self.recoveryStartTimestamp != nil) {
+                            self.videoTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
+                        }
+                        videoStatistics.setRtt(Int32(newStatistics["roundTripTime"]!))
+                        videoStatistics.setBitrate(Double(newStatistics["videoBytesSent"]! - self.oldStatistics["videoBytesSent"]!) * 8.0 / dT)
+                        videoStatistics.setDelay(Double(newStatistics["videoPacketSendDelay"]! - self.oldStatistics["videoPacketSendDelay"]!) * 1.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]!))
+                        videoStatistics.setLosses(Double(newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]! + newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!))
+                        videoStatistics.setWidth(Int32(newStatistics["videoWidth"]!))
+                        videoStatistics.setHeight(Int32(newStatistics["videoHeight"]!))
+                        videoStatistics.setRate(Double(newStatistics["videoFramesSent"]! - self.oldStatistics["videoFramesSent"]!) / dT)
+                        videoStatistics.setTotalDuration(self.videoTotalDuration)
+                        videoStatistics.setTotalFreezesDuration(self.videoTotalFreezesDuration)
+                        videoStatistics.setTotalRecoveryDuration(self.videoTotalRecoveryDuration)
+                        videoStatistics.setTransports(self.transports)
+                    }
+                    self.stream.onAudioStatistics(self, audioStatistics)
+                    self.stream.onVideoStatistics(self, videoStatistics)
+                    self.oldStatistics = newStatistics
+                }
+            })
         }
     }
 

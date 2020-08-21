@@ -67,6 +67,9 @@ public class MediaStream: Hashable {
     private let audioSupplier: MediaStreamAudioSupplier!
     private let videoSupplier: MediaStreamVideoSupplier!
 
+    private var audioStatistics: MediaStreamAudioStatistics
+    private var videoStatistics: MediaStreamVideoStatistics
+
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
@@ -78,11 +81,39 @@ public class MediaStream: Hashable {
     init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
+        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, [])
+        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, [])
         self.audioTrack = nil
         self.videoTrack = nil
         self.audioMuted = false
         self.videoMuted = false
         self.mode = MediaStreamMode.AUDIO_AND_VIDEO
+    }
+
+    /**
+     * Returns the latest [audio statistics](x-source-tag://MediaStreamAudioStatistics) of the media stream. The
+     * statistics consists of instant and cumulative measures of the network connection which is currently used for
+     * transmitting the audio of the media stream.
+     *
+     * - Returns: The latest audio statistics of the media stream.
+     *
+     * - Tag: MediaStream.getAudioStatistics
+     */
+    public func getAudioStatistics() -> MediaStreamAudioStatistics {
+        return audioStatistics
+    }
+
+    /**
+     * Returns the latest [video statistics](x-source-tag://MediaStreamVideoStatistics) of the media stream. The
+     * statistics consists of instant and cumulative measures of the network connection which is currently used for
+     * transmitting the video of the media stream.
+     *
+     * - Returns: The latest video statistics of the media stream.
+     *
+     * - Tag: MediaStream.getVideoStatistics
+     */
+    public func getVideoStatistics() -> MediaStreamVideoStatistics {
+        return videoStatistics
     }
 
     @available(*, deprecated)
@@ -161,6 +192,18 @@ public class MediaStream: Hashable {
             for consumer in videoConsumers {
                 (consumer as! MediaStreamVideoConsumer).onVideoTrack(videoTrack)
             }
+        }
+    }
+
+    func onAudioStatistics(_ reporter: AnyObject, _ audioStatistics: MediaStreamAudioStatistics) {
+        if (reporter === audioSupplier as AnyObject? || audioConsumers.contains(reporter as! AnyHashable)) {
+            self.audioStatistics = audioStatistics
+        }
+    }
+
+    func onVideoStatistics(_ reporter: AnyObject, _ videoStatistics: MediaStreamVideoStatistics) {
+        if (reporter === videoSupplier as AnyObject? || videoConsumers.contains(reporter as! AnyHashable)) {
+            self.videoStatistics = videoStatistics
         }
     }
 
