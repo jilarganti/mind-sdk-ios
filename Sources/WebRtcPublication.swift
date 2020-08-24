@@ -379,40 +379,40 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                         }
                     }
                     let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
-                    let audioStatistics = MediaStreamAudioStatistics(self.audioTotalDuration, self.audioTotalRecoveryDuration, self.audioTotalSilenceDuration, self.transports)
-                    let videoStatistics = MediaStreamVideoStatistics(self.videoTotalDuration, self.videoTotalRecoveryDuration, self.videoTotalFreezesDuration, self.transports)
+                    var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.audioTotalDuration, self.audioTotalRecoveryDuration, self.audioTotalSilenceDuration, self.transports)
+                    var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.videoTotalDuration, self.videoTotalRecoveryDuration, self.videoTotalFreezesDuration, self.transports)
                     if (self.audioTrack != nil) {
                         self.audioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.audioTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
                         }
-                        audioStatistics.setRtt(Int32(newStatistics["roundTripTime"]!))
-                        audioStatistics.setBitrate(Double(newStatistics["audioBytesSent"]! - self.oldStatistics["audioBytesSent"]!) * 8.0 / dT)
-                        audioStatistics.setDelay(Double(newStatistics["audioPacketSendDelay"]! - self.oldStatistics["audioPacketSendDelay"]!) * 1.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]!))
-                        audioStatistics.setLosses(Double(newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]! + newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!))
-                        audioStatistics.setLevel(Int32(newStatistics["audioLevel"]!))
-                        audioStatistics.setRate(Double(newStatistics["audioSamplesSent"]! - self.oldStatistics["audioSamplesSent"]!) / dT)
-                        audioStatistics.setTotalDuration(self.audioTotalDuration)
-                        audioStatistics.setTotalSilenceDuration(self.audioTotalSilenceDuration)
-                        audioStatistics.setTotalRecoveryDuration(self.audioTotalRecoveryDuration)
-                        audioStatistics.setTransports(self.transports)
+                        audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
+                                                                     Double(newStatistics["audioBytesSent"]! - self.oldStatistics["audioBytesSent"]!) * 8.0 / dT,
+                                                                     Double(newStatistics["audioPacketSendDelay"]! - self.oldStatistics["audioPacketSendDelay"]!) * 1.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]!),
+                                                                     Double(newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsSent"]! - self.oldStatistics["audioPacketsSent"]! + newStatistics["audioPacketsLost"]! - self.oldStatistics["audioPacketsLost"]!),
+                                                                     Int32(newStatistics["audioLevel"]!),
+                                                                     Double(newStatistics["audioSamplesSent"]! - self.oldStatistics["audioSamplesSent"]!) / dT,
+                                                                     self.audioTotalDuration,
+                                                                     self.audioTotalRecoveryDuration,
+                                                                     self.audioTotalSilenceDuration,
+                                                                     self.transports)
                     }
                     if (self.videoTrack != nil) {
                         self.videoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.videoTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
                         }
-                        videoStatistics.setRtt(Int32(newStatistics["roundTripTime"]!))
-                        videoStatistics.setBitrate(Double(newStatistics["videoBytesSent"]! - self.oldStatistics["videoBytesSent"]!) * 8.0 / dT)
-                        videoStatistics.setDelay(Double(newStatistics["videoPacketSendDelay"]! - self.oldStatistics["videoPacketSendDelay"]!) * 1.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]!))
-                        videoStatistics.setLosses(Double(newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]! + newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!))
-                        videoStatistics.setWidth(Int32(newStatistics["videoWidth"]!))
-                        videoStatistics.setHeight(Int32(newStatistics["videoHeight"]!))
-                        videoStatistics.setRate(Double(newStatistics["videoFramesSent"]! - self.oldStatistics["videoFramesSent"]!) / dT)
-                        videoStatistics.setTotalDuration(self.videoTotalDuration)
-                        videoStatistics.setTotalFreezesDuration(self.videoTotalFreezesDuration)
-                        videoStatistics.setTotalRecoveryDuration(self.videoTotalRecoveryDuration)
-                        videoStatistics.setTransports(self.transports)
+                        videoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
+                                                                     Double(newStatistics["videoBytesSent"]! - self.oldStatistics["videoBytesSent"]!) * 8.0 / dT,
+                                                                     Double(newStatistics["videoPacketSendDelay"]! - self.oldStatistics["videoPacketSendDelay"]!) * 1.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]!),
+                                                                     Double(newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsSent"]! - self.oldStatistics["videoPacketsSent"]! + newStatistics["videoPacketsLost"]! - self.oldStatistics["videoPacketsLost"]!),
+                                                                     Int32(newStatistics["videoWidth"]!),
+                                                                     Int32(newStatistics["videoHeight"]!),
+                                                                     Double(newStatistics["videoFramesSent"]! - self.oldStatistics["videoFramesSent"]!) / dT,
+                                                                     self.videoTotalDuration,
+                                                                     self.videoTotalFreezesDuration,
+                                                                     self.videoTotalRecoveryDuration,
+                                                                     self.transports)
                     }
                     self.stream.onAudioStatistics(self, audioStatistics)
                     self.stream.onVideoStatistics(self, videoStatistics)

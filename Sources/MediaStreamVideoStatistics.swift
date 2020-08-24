@@ -41,31 +41,31 @@ import Foundation
  */
 public class MediaStreamVideoStatistics {
 
-    private var timestamp: Int64
-    private var rtt: Int32
-    private var bitrate: Int32
-    private var delay: Int32
-    private var losses: Int32
+    private let timestamp: Int64
+    private let rtt: Int32
+    private let bitrate: Int32
+    private let delay: Int32
+    private let losses: Int32
 
-    private var width: Int32
-    private var height: Int32
-    private var rate: Int32
+    private let width: Int32
+    private let height: Int32
+    private let rate: Int32
 
-    private var totalDuration: Int64
-    private var totalRecoveryDuration: Int64
-    private var totalFreezesDuration: Int64
+    private let totalDuration: Int64
+    private let totalRecoveryDuration: Int64
+    private let totalFreezesDuration: Int64
 
-    private var transports: [String]
+    private let transports: [String]
 
-    init(_ totalDuration: Int64, _ totalRecoveryDuration: Int64, _ totalFreezesDuration: Int64, _ transports: [String]) {
+    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ width: Int32, _ height: Int32, _ rate: Double, _ totalDuration: Int64, _ totalRecoveryDuration: Int64, _ totalFreezesDuration: Int64, _ transports: [String]) {
         self.timestamp = Int64(Date().timeIntervalSince1970 * 1000)
-        self.rtt = 0
-        self.bitrate = 0
-        self.delay = 0
-        self.losses = 0
-        self.width = 0
-        self.height = 0
-        self.rate = 0
+        self.rtt = rtt
+        self.bitrate = MediaStreamVideoStatistics.integerify(bitrate)
+        self.delay = MediaStreamVideoStatistics.integerify(delay)
+        self.losses = MediaStreamVideoStatistics.integerify(losses)
+        self.width = width
+        self.height = height
+        self.rate = MediaStreamVideoStatistics.integerify(rate)
         self.totalDuration = totalDuration
         self.totalRecoveryDuration = totalRecoveryDuration
         self.totalFreezesDuration = totalFreezesDuration
@@ -233,51 +233,7 @@ public class MediaStreamVideoStatistics {
         return transports
     }
 
-    func setRtt(_ rtt: Int32) {
-        self.rtt = rtt
-    }
-
-    func setBitrate(_ bitrate: Double) {
-        self.bitrate = integerify(bitrate)
-    }
-
-    func setDelay(_ delay: Double) {
-        self.delay = integerify(delay)
-    }
-
-    func setLosses(_ losses: Double) {
-        self.losses = integerify(losses)
-    }
-
-    func setWidth(_ width: Int32) {
-        self.width = width
-    }
-
-    func setHeight(_ height: Int32) {
-        self.height = height
-    }
-
-    func setRate(_ rate: Double) {
-        self.rate = integerify(rate)
-    }
-
-    func setTotalDuration(_ totalDuration: Int64) {
-        self.totalDuration = totalDuration
-    }
-
-    func setTotalRecoveryDuration(_ totalRecoveryDuration: Int64) {
-        self.totalRecoveryDuration = totalRecoveryDuration
-    }
-
-    func setTotalFreezesDuration(_ totalFreezesDuration: Int64) {
-        self.totalFreezesDuration = totalFreezesDuration
-    }
-
-    func setTransports(_ transports: [String]) {
-        self.transports = transports
-    }
-
-    private func integerify(_ value: Double) -> Int32 {
+    private static func integerify(_ value: Double) -> Int32 {
         return value.isNaN || value.isInfinite ? 0 : Int32(value)
     }
 

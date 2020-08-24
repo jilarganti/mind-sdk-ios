@@ -81,8 +81,8 @@ public class MediaStream: Hashable {
     init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
-        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, [])
-        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, [])
+        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, [])
+        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, [])
         self.audioTrack = nil
         self.videoTrack = nil
         self.audioMuted = false
