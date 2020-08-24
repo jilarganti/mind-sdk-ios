@@ -39,7 +39,7 @@ import Foundation
  *
  *  - Tag: MediaStreamAudioStatistics
  */
-public class MediaStreamAudioStatistics {
+public class MediaStreamAudioStatistics: CustomStringConvertible {
 
     private let timestamp: Int64
     private let rtt: Int32
@@ -218,6 +218,25 @@ public class MediaStreamAudioStatistics {
      */
     public func getTransports() -> [String] {
         return transports
+    }
+
+    public var description: String {
+        return """
+               {
+                 timestamp: \(timestamp),
+                 rtt: \(rtt)ms,
+                 bitrate: \(bitrate / 1024)kbit/s,
+                 delay: \(delay)ms,
+                 losses: \(losses)%,
+                 level: \(level)%,
+                 rate: \(rate)fps,
+                 totalDuration: \(totalDuration / 1000)s,
+                 totalRecoveryDuration: \(Double(totalRecoveryDuration) / 1000.0)s,
+                 totalSilenceDuration: \(Double(totalSilenceDuration) / 1000.0)s,
+                 transports: \(transports)
+               }
+               """
+
     }
 
     private static func integerify(_ value: Double) -> Int32 {
