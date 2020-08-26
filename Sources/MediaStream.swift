@@ -179,6 +179,9 @@ public class MediaStream: Hashable {
             }
             for consumer in audioConsumers {
                 (consumer as! MediaStreamAudioConsumer).onAudioTrack(audioTrack)
+                if (audioTrack == nil && consumer is WebRtcPublication) {
+                    resetAudioStatistics()
+                }
             }
         }
     }
@@ -191,6 +194,9 @@ public class MediaStream: Hashable {
             }
             for consumer in videoConsumers {
                 (consumer as! MediaStreamVideoConsumer).onVideoTrack(videoTrack)
+                if (videoTrack == nil && consumer is WebRtcPublication) {
+                    resetVideoStatistics()
+                }
             }
         }
     }
@@ -222,6 +228,9 @@ public class MediaStream: Hashable {
             consumer.onAudioTrack(nil)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
+                if (audioSupplier is WebRtcSubscription) {
+                    resetAudioStatistics()
+                }
             }
         }
     }
@@ -232,6 +241,9 @@ public class MediaStream: Hashable {
                 videoSupplier.addVideoConsumer(self)
             } else {
                 consumer.onVideoTrack(videoTrack)
+                if (videoSupplier is WebRtcSubscription) {
+                    resetVideoStatistics()
+                }
             }
         }
     }
@@ -243,6 +255,22 @@ public class MediaStream: Hashable {
                 videoSupplier.removeVideoConsumer(self)
             }
         }
+    }
+
+    private func resetAudioStatistics() {
+        audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0,
+                                                     audioStatistics.getTotalDuration(),
+                                                     audioStatistics.getTotalRecoveryDuration(),
+                                                     audioStatistics.getTotalSilenceDuration(),
+                                                     audioStatistics.getTransports());
+    }
+
+    private func resetVideoStatistics() {
+        videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0,
+                                                     videoStatistics.getTotalDuration(),
+                                                     videoStatistics.getTotalRecoveryDuration(),
+                                                     videoStatistics.getTotalFreezesDuration(),
+                                                     videoStatistics.getTransports());
     }
 
     public func hash(into hasher: inout Hasher) {
