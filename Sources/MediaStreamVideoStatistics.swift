@@ -249,7 +249,7 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
                  totalFreezesDuration: \(Double(totalFreezesDuration) / 1000.0)s,
                  transports: \(transports)
                }
-               """
+               """.replacingOccurrences(of: "\"", with: "")
     }
 
     private static func integerify(_ value: Double) -> Int32 {

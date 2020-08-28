@@ -235,7 +235,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
                  totalSilenceDuration: \(Double(totalSilenceDuration) / 1000.0)s,
                  transports: \(transports)
                }
-               """
+               """.replacingOccurrences(of: "\"", with: "")
 
     }
 
