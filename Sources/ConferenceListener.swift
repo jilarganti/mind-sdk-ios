@@ -258,7 +258,7 @@ open class ConferenceListener {
      */
     open func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
         print("Conference listener `onMeReceivedMessageFromApplication` method not overridden")
-        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), me.context.getApplicationId(), Int64(Date().timeIntervalSince1970), message, false))
+        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), me.context.getApplicationId(), Int64(Date().timeIntervalSince1970 * 1000), message, false))
     }
 
     /**
@@ -272,7 +272,7 @@ open class ConferenceListener {
      */
     open func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
         print("Conference listener `onMeReceivedMessageFromParticipant` method not overridden")
-        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), participant.getId(), Int64(Date().timeIntervalSince1970), message, false))
+        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), participant.getId(), Int64(Date().timeIntervalSince1970 * 1000), message, false))
     }
 
 }
