@@ -27,7 +27,7 @@ import Promises
  *
  * me.sendMessageToAll("Hello, everybody!")
  * me.sendMessageToApplication("Hello, the server part of the application!")
- * if participant = conference.getParticipantById("<PARTICIPANT_ID>") {
+ * if let participant = conference.getParticipantById("<PARTICIPANT_ID>") {
  *     me.sendMessageToParticipant("Hello, " + participant.getName(), participant)
  * }
  * ```

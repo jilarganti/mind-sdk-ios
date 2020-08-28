@@ -17,7 +17,7 @@ import WebRTC
  * can be got with help of [getMediaStream](x-source-tag://Participant.getMediaStream) or
  * [getSecondaryMediaStream](x-source-tag://Participant.getSecondaryMediaStream) methods of
  * [Participant](x-source-tag://Participant) class, respectively. The media stream of the conference can be got with
- * [getMediaStream](x-source-tag://Participant.getMediaStream) method of [Conference](x-source-tag://Conference) class.
+ * [getMediaStream](x-source-tag://Conference.getMediaStream) method of [Conference](x-source-tag://Conference) class.
  *
  * Any media stream can be played with [Video](x-source-tag://Video) or [Audio](x-source-tag://Audio) classes. Keep in
  * mind that [Video](x-source-tag://Video) tries to play (tries to consume) audio and video of the media stream,
@@ -39,7 +39,7 @@ import WebRTC
  * me.setMediaStream(myStream)
  * self.myVideo.setMediaStream(myStream)
  *
- * if participant = conference.getParticipantById("<PARTICIPANT_ID>") {
+ * if let participant = conference.getParticipantById("<PARTICIPANT_ID>") {
  *     self.participantVideo.setMediaStream(participant.getMediaStream())
  * }
  *

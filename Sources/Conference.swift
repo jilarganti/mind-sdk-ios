@@ -298,10 +298,10 @@ public class Conference {
     }
 
     /**
-     * Returns [media stream](x-source-tag://MediaStream) of the conference. The returned media stream stream is a mix
-     * of all audios and videos (excluding only audio of the local participant) that participants are streaming at the
-     * moment. The videos in the media stream are arranged using [current layout](x-source-tag://Me.getLayout) of the
-     * [local participant](x-source-tag://Me). You can get and play the media stream of the conference at any time.
+     * Returns the [media stream](x-source-tag://MediaStream) of the conference. The returned media stream stream is a
+     * mix of all audios and videos (excluding only audio of the local participant) that participants are streaming at
+     * the moment. The videos in the media stream are arranged using [current layout](x-source-tag://Me.getLayout) of
+     * the [local participant](x-source-tag://Me). You can get and play the media stream of the conference at any time.
      *
      * - Returns: The media steam of the conference.
      *
