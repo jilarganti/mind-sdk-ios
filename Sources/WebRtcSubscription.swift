@@ -384,22 +384,26 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                             }
                             newStatistics["roundTripTime"] = Int64(selectedCandidatePair.values["currentRoundTripTime"] as! Double * 1000)
                         }
-                        if (audioInboundRtp != nil && audioTrack != nil) {
+                        if (audioInboundRtp != nil) {
                             newStatistics["audioBytesReceived"] = (audioInboundRtp.values["bytesReceived"] as! Int64)
-                            newStatistics["audioJitterBufferDelay"] = Int64(audioTrack.values["jitterBufferDelay"] as! Double * 1000)
-                            newStatistics["audioJitterBufferEmittedCount"] = (audioTrack.values["jitterBufferEmittedCount"] as! Int64)
                             newStatistics["audioPacketsReceived"] = (audioInboundRtp.values["packetsReceived"] as! Int64)
                             newStatistics["audioPacketsLost"] = (audioInboundRtp.values["packetsLost"] as! Int64)
+                        }
+                        if (audioTrack != nil) {
+                            newStatistics["audioJitterBufferDelay"] = Int64(audioTrack.values["jitterBufferDelay"] as! Double * 1000)
+                            newStatistics["audioJitterBufferEmittedCount"] = (audioTrack.values["jitterBufferEmittedCount"] as! Int64)
                             newStatistics["audioLevel"] = Int64((audioTrack.values["audioLevel"] as? Double ?? 0) * 100.0) // FIXME: There could be no `audioLevel` in the firsts reports, so we use `?? 0`
                             newStatistics["audioSamplesPlayedOut"] = (audioTrack.values["totalSamplesReceived"] as! Int64) - (audioTrack.values["concealedSamples"] as! Int64)
                             newStatistics["audioSilenceDuration"] = audioTrack.values["silentConcealedSamples"] as! Int64 / 48
                         }
-                        if (videoInboundRtp != nil && videoTrack != nil) {
+                        if (videoInboundRtp != nil) {
                             newStatistics["videoBytesReceived"] = (videoInboundRtp.values["bytesReceived"] as! Int64)
-                            newStatistics["videoJitterBufferDelay"] = Int64(videoTrack.values["jitterBufferDelay"] as! Double * 1000)
-                            newStatistics["videoJitterBufferEmittedCount"] = (videoTrack.values["jitterBufferEmittedCount"] as! Int64)
                             newStatistics["videoPacketsReceived"] = (videoInboundRtp.values["packetsReceived"] as! Int64)
                             newStatistics["videoPacketsLost"] = (videoInboundRtp.values["packetsLost"] as! Int64)
+                        }
+                        if (videoTrack != nil) {
+                            newStatistics["videoJitterBufferDelay"] = Int64(videoTrack.values["jitterBufferDelay"] as! Double * 1000)
+                            newStatistics["videoJitterBufferEmittedCount"] = (videoTrack.values["jitterBufferEmittedCount"] as! Int64)
                             if (videoTrack.values["frameWidth"] != nil) {
                                 newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
                             }

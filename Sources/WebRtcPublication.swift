@@ -356,19 +356,27 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                             }
                             newStatistics["roundTripTime"] = Int64(selectedCandidatePair.values["currentRoundTripTime"] as! Double * 1000)
                         }
-                        if (audioOutboundRtp != nil && audioRemoteInboundRtp != nil && audioTrack != nil && audioSource != nil) {
+                        if (audioOutboundRtp != nil) {
                             newStatistics["audioBytesSent"] = (audioOutboundRtp.values["bytesSent"] as! Int64)
                             newStatistics["audioPacketSendDelay"] = 0 // TODO: Replace with `totalPacketSendDelay` when it is added
                             newStatistics["audioPacketsSent"] = (audioOutboundRtp.values["packetsSent"] as! Int64)
+                        }
+                        if (audioRemoteInboundRtp != nil) {
                             newStatistics["audioPacketsLost"] = (audioRemoteInboundRtp.values["packetsLost"] as! Int64)
+                        }
+                        if (audioSource != nil) {
                             newStatistics["audioLevel"] = Int64(audioSource.values["audioLevel"] as! Double * 100)
                             newStatistics["audioSamplesSent"] = Int64(audioSource.values["totalSamplesDuration"] as! Double * 48000)
                         }
-                        if (videoOutboundRtp != nil && videoRemoteInboundRtp != nil && videoTrack != nil) {
+                        if (videoOutboundRtp != nil) {
                             newStatistics["videoBytesSent"] = (videoOutboundRtp.values["bytesSent"] as! Int64)
                             newStatistics["videoPacketSendDelay"] = Int64(videoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
                             newStatistics["videoPacketsSent"] = (videoOutboundRtp.values["packetsSent"] as! Int64)
+                        }
+                        if (videoRemoteInboundRtp != nil) {
                             newStatistics["videoPacketsLost"] = (videoRemoteInboundRtp.values["packetsLost"] as! Int64)
+                        }
+                        if (videoTrack != nil) {
                             if (videoTrack.values["frameWidth"] != nil) {
                                 newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
                             }
