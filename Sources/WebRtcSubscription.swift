@@ -432,8 +432,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                                                      Int32(newStatistics["audioLevel"]!),
                                                                      Double(newStatistics["audioSamplesPlayedOut"]! - self.oldStatistics["audioSamplesPlayedOut"]!) / dT,
                                                                      self.audioTotalDuration,
-                                                                     self.audioTotalSilenceDuration,
                                                                      self.audioTotalRecoveryDuration,
+                                                                     self.audioTotalSilenceDuration,
                                                                      self.transports)
                     }
                     if (self.receiveVideo) {
@@ -453,8 +453,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                                                      Int32(newStatistics["videoHeight"]!),
                                                                      videoRate,
                                                                      self.videoTotalDuration,
-                                                                     self.videoTotalFreezesDuration,
                                                                      self.videoTotalRecoveryDuration,
+                                                                     self.videoTotalFreezesDuration,
                                                                      self.transports)
                     }
                     for consumer in self.audioConsumers {

@@ -418,8 +418,8 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                                                                      Int32(newStatistics["videoHeight"]!),
                                                                      Double(newStatistics["videoFramesSent"]! - self.oldStatistics["videoFramesSent"]!) / dT,
                                                                      self.videoTotalDuration,
-                                                                     self.videoTotalFreezesDuration,
                                                                      self.videoTotalRecoveryDuration,
+                                                                     self.videoTotalFreezesDuration,
                                                                      self.transports)
                     }
                     self.stream.onAudioStatistics(self, audioStatistics)
