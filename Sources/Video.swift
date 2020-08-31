@@ -13,6 +13,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
     private var scalingMode: UIView.ContentMode = .scaleAspectFit
     private var stream: MediaStream!
     private var videoTrack: RTCVideoTrack!
+    private var volume: Double = 1.0
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -56,10 +57,23 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
                     setNeedsLayout()
                 }
             } else {
-                stream.addAudioConsumer(self)
+                stream.addAudioConsumer(self, volume)
                 stream.addVideoConsumer(self)
             }
             self.stream = stream
+        }
+    }
+
+    /**
+     * Sets the volume of the audio. The volume can be in range between 0.0 and 1.0, inclusively, where 0.0 means the
+     * absolute silence, and 1.0 means the highest volume. The default volume is 1.0.
+     *
+     * - Parameter volume: The volume of the audio.
+     */
+    public func setVolume(_ volume: Double) {
+        self.volume = volume
+        if (stream != nil) {
+            stream.addAudioConsumer(self, volume)
         }
     }
 

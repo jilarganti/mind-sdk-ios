@@ -61,7 +61,7 @@ public class MediaStream: Hashable {
         return MindSDK.createMediaStream(microphone, camera)
     }
 
-    private var audioConsumers = Set<AnyHashable>()
+    private var audioConsumers = [AnyHashable: Double]()
     private var videoConsumers = Set<AnyHashable>()
 
     private let audioSupplier: MediaStreamAudioSupplier!
@@ -146,10 +146,12 @@ public class MediaStream: Hashable {
         }
     }
 
+    @available(*, deprecated, message: "The corresponding MediaStreamAudioSupplier should control audio of the media stream instead.")
     public func isAudioMuted() -> Bool {
         return audioMuted
     }
 
+    @available(*, deprecated, message: "Use `release and `acquire` methods of corresponding MediaStreamAudioSupplier instead.")
     public func setAudioMuted(_ audioMuted: Bool) {
         self.audioMuted = audioMuted
         if (audioTrack != nil) {
@@ -157,10 +159,12 @@ public class MediaStream: Hashable {
         }
     }
 
+    @available(*, deprecated, message: "The corresponding MediaStreamVideoSupplier should control video of the media stream instead.")
     public func isVideoMuted() -> Bool {
         return videoMuted
     }
 
+    @available(*, deprecated, message: "Use `release and `acquire` methods of corresponding MediaStreamVideoSupplier instead.")
     public func setVideoMuted(_ videoMuted: Bool) {
         self.videoMuted = videoMuted
         if (videoTrack != nil) {
@@ -176,8 +180,9 @@ public class MediaStream: Hashable {
             self.audioTrack = audioTrack
             if (audioTrack != nil) {
                 audioTrack.isEnabled = !audioMuted
+                applyVolume()
             }
-            for consumer in audioConsumers {
+            for consumer in audioConsumers.keys {
                 (consumer as! MediaStreamAudioConsumer).onAudioTrack(audioTrack)
                 if (audioTrack == nil && consumer is WebRtcPublication) {
                     resetAudioStatistics()
@@ -202,7 +207,7 @@ public class MediaStream: Hashable {
     }
 
     func onAudioStatistics(_ reporter: AnyObject, _ audioStatistics: MediaStreamAudioStatistics) {
-        if (reporter === audioSupplier as AnyObject? || audioConsumers.contains(reporter as! AnyHashable)) {
+        if (reporter === audioSupplier as AnyObject? || audioConsumers[reporter as! AnyHashable] != nil) {
             self.audioStatistics = audioStatistics
         }
     }
@@ -213,18 +218,21 @@ public class MediaStream: Hashable {
         }
     }
 
-    func addAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
-        if (audioConsumers.insert(consumer as! AnyHashable).inserted) {
+    func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
+        if (audioConsumers.updateValue(volume, forKey: consumer as! AnyHashable) == nil) {
             if (audioConsumers.count == 1 && audioSupplier != nil && mode.isStreamingAudio()) {
                 audioSupplier.addAudioConsumer(self)
             } else {
                 consumer.onAudioTrack(audioTrack)
             }
         }
+        if (audioTrack != nil) {
+            applyVolume()
+        }
     }
 
     func removeAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
-        if (audioConsumers.remove(consumer as! AnyHashable) != nil) {
+        if (audioConsumers.removeValue(forKey: consumer as! AnyHashable) != nil) {
             consumer.onAudioTrack(nil)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
@@ -262,7 +270,7 @@ public class MediaStream: Hashable {
                                                      audioStatistics.getTotalDuration(),
                                                      audioStatistics.getTotalRecoveryDuration(),
                                                      audioStatistics.getTotalSilenceDuration(),
-                                                     audioStatistics.getTransports());
+                                                     audioStatistics.getTransports())
     }
 
     private func resetVideoStatistics() {
@@ -270,7 +278,17 @@ public class MediaStream: Hashable {
                                                      videoStatistics.getTotalDuration(),
                                                      videoStatistics.getTotalRecoveryDuration(),
                                                      videoStatistics.getTotalFreezesDuration(),
-                                                     videoStatistics.getTransports());
+                                                     videoStatistics.getTransports())
+    }
+
+    private func applyVolume() {
+        var minVolume = 1.0
+        for volume in audioConsumers.values {
+            if (volume < minVolume) {
+                minVolume = volume
+            }
+        }
+        audioTrack.source.volume = minVolume
     }
 
     public func hash(into hasher: inout Hasher) {
