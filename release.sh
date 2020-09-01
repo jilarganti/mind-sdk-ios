@@ -13,8 +13,9 @@ VERSION[2]="$(sed 's|-SNAPSHOT||' <<< ${VERSION[2]})"
 sed -i '' "s|\(.*spec.version.*\"\)[^\"]*\(\".*\)|\1${VERSION[0]}.${VERSION[1]}.${VERSION[2]}\2|" MindSDK.podspec
 git commit -a -m "Prepare release ${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
 git tag "${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
+git tag -f latest
 git push
-git push --tags
+git push -f --tags
 
 VERSION[1]="$((${VERSION[1]} + 1))"
 VERSION[2]="${VERSION[2]}-SNAPSHOT"
