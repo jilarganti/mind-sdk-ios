@@ -11,8 +11,8 @@ Pod::Spec.new do |spec|
   spec.source_files     = "Sources/**/*.{swift}"
   spec.swift_version    = "5.0"
 
-  spec.dependency "Starscream", "~> 3.1.0"
-  spec.dependency "PromisesSwift", "~> 1.2.8"
+  spec.dependency "Starscream", "~> 3.1.1"
+  spec.dependency "PromisesSwift", "~> 1.2.10"
 
   spec.vendored_frameworks = "WebRTC/WebRTC.framework"
 
