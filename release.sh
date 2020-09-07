@@ -9,16 +9,15 @@ fi
 
 VERSION=($(sed -n 's|.*spec.version.*"\([^"]*\)".*|\1|p' MindSDK.podspec | tr . ' '))
 
+sed -i '' "s|-SNAPSHOT||" MindSDK.podspec Sources/Info.plist
 VERSION[2]="$(sed 's|-SNAPSHOT||' <<< ${VERSION[2]})"
-sed -i '' "s|\(.*spec.version.*\"\)[^\"]*\(\".*\)|\1${VERSION[0]}.${VERSION[1]}.${VERSION[2]}\2|" MindSDK.podspec
 git commit -a -m "Prepare release ${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
 git tag "${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
 git tag -f latest
 git push
 git push -f --tags
 
-VERSION[1]="$((${VERSION[1]} + 1))"
-VERSION[2]="${VERSION[2]}-SNAPSHOT"
-sed -i '' "s|\(.*spec.version.*\"\)[^\"]*\(\".*\)|\1${VERSION[0]}.${VERSION[1]}.${VERSION[2]}\2|" MindSDK.podspec
+sed -i '' "s|\"${VERSION[0]}\.${VERSION[1]}\.${VERSION[2]}\"|\"${VERSION[0]}.$((${VERSION[1]} + 1)).${VERSION[2]}-SNAPSHOT\"|" MindSDK.podspec
+sed -i '' "s|>${VERSION[0]}\.${VERSION[1]}\.${VERSION[2]}<|>${VERSION[0]}.$((${VERSION[1]} + 1)).${VERSION[2]}-SNAPSHOT<|" Sources/Info.plist
 git commit -a -m "Prepare for next development iteration"
 git push
