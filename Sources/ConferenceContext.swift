@@ -77,9 +77,8 @@ class ConferenceContext {
 
     @discardableResult func newHttpGet(_ relativeURI: String, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        var request = createURLRequest(url: conferenceURI + relativeURI)
         request.httpMethod = "GET"
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
             do {
@@ -110,9 +109,8 @@ class ConferenceContext {
 
     @discardableResult func newHttpPost(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        var request = createURLRequest(url: conferenceURI + relativeURI)
         request.httpMethod = "POST"
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
@@ -144,9 +142,8 @@ class ConferenceContext {
 
     @discardableResult func newHttpPatch(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = URLRequest(url: URL(string: conferenceURI + relativeURI)!)
+        var request = createURLRequest(url: conferenceURI + relativeURI)
         request.httpMethod = "PATCH"
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
@@ -177,9 +174,8 @@ class ConferenceContext {
     }
 
     func newWebSocket() -> WebSocket {
-        var request = URLRequest(url: URL(string: conferenceURI)!)
+        var request = createURLRequest(url: conferenceURI)
         request.timeoutInterval = 10
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         return WebSocket(request: request)
     }
 
@@ -249,6 +245,13 @@ class ConferenceContext {
 
     func fireOnMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
         listener.onMeReceivedMessageFromParticipant(me, message, participant);
+    }
+
+    private func createURLRequest(url: String) -> URLRequest {
+        var request = URLRequest(url: URL(string: url)!)
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("Mind iOS SDK " + (Bundle(identifier: "org.cocoapods.MindSDK")?.infoDictionary?["CFBundleShortVersionString"] as! String), forHTTPHeaderField: "Mind-SDK")
+        return request
     }
 
 }
