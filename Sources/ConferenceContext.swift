@@ -251,6 +251,7 @@ class ConferenceContext {
         var request = URLRequest(url: URL(string: url)!)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("Mind iOS SDK " + (Bundle(identifier: "org.cocoapods.MindSDK")?.infoDictionary?["CFBundleShortVersionString"] as! String), forHTTPHeaderField: "Mind-SDK")
+        request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
         return request
     }
 
