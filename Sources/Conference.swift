@@ -219,7 +219,7 @@ public class Conference {
     /**
      * Returns the list of all online [remote participants](x-source-tag://Participant).
      *
-     * - Returns: The list of all remote participants.
+     * - Returns: The list of all online remote participants.
      *
      * - Tag: Conference.getParticipants
      */
