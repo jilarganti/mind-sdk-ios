@@ -1,0 +1,26 @@
+# `enumeration` ConferenceLayout
+
+ConferenceLayout enumerates all available layouts for arranging videos in [conference media
+stream](Conference.md#getmediastream). The layout of conference media stream for the local participant can be changed
+with [setLayout](Me.md#setlayoutlayout) method of [Me](Me.md) class. If the local participant is a
+[moderator](ParticipantRole.md#moderator) than you also can change the layout of conference media stream for any remote
+participants with [setLayout](Participant.md#setlayoutlayout) method of [Participant](Participant.md) class.
+
+```swift
+@IBOutlet var conferenceVideo: Video!
+
+...
+
+self.conferenceVideo.setMediaStream(conference.getMediaStream())
+// Make the `conferenceVideo` play the conference media stream in SELECTOR layout
+me.setLayout(ConferenceLayout.SELECTOR)
+```
+## MOSAIC
+
+The `MOSAIC` layout assumes displaying videos of all participants at the same time: the area is divided into equal
+rectangular areas, each of which is given for video of one of the participants.
+
+## SELECTOR 
+
+The `SELECTOR` layout assumes displaying video of only one participant at any moment—the one who currently is the
+loudest.

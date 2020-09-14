@@ -290,7 +290,7 @@ public class Me: Participant {
     /**
      * Sends a text message on behalf of the local participant to the server part of your application. The message
      * sending is an asynchronous operation, that's why this method returns a `Promise` that either resolves with no
-     * value (if the operation succeeds) or rejects with an `Error (if the operation fails).
+     * value (if the operation succeeds) or rejects with an `Error` (if the operation fails).
      *
      * - Parameter message: The text of the message.
      *
@@ -306,7 +306,7 @@ public class Me: Participant {
     /**
      * Sends a text message on behalf of the local participant to the specified participant. The message sending is an
      * asynchronous operation, that's why this method returns a `Promise` that either resolves with no value (if the
-     * operation succeeds) or rejects with an `Error (if the operation fails).
+     * operation succeeds) or rejects with an `Error` (if the operation fails).
      *
      * - Parameter message: The text of the message.
      * - Parameter participant: The participant which the message should be sent to.
@@ -324,7 +324,7 @@ public class Me: Participant {
      * Sends a text message on behalf of the local participant to all in the conference, i.e. to the server part of
      * your application and to all participants at once. The message sending is an asynchronous operation, that's why
      * this method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with
-     * an `Error (if the operation fails).
+     * an `Error` (if the operation fails).
      *
      * - Parameter message: The text of the message.
      *

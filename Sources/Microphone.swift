@@ -44,7 +44,7 @@ public class Microphone: MediaStreamAudioSupplier {
      * device and distributing microphone's audio among all [consumers](x-source-tag://MediaStream). This method
      * returns a `Promise` which resolves with no value (if the microphone recording starts successfully) or rejects
      * with an `Error` (if there is no permission to access the microphone or if the microphone was unplugged). If the
-     * microphone recording has been already started, this method returns resolved `Promise`.
+     * microphone recording has been already started, this method returns already resolved `Promise`.
      *
      * - Returns: The promise that either resolves with no value or rejects with an `Error`.
      *

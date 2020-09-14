@@ -127,7 +127,7 @@ public class Camera: MediaStreamVideoSupplier {
      * and distributing camera's video among all [consumers](x-source-tag://MediaStream). This method returns a
      * `Promise` which resolves with no value (if the camera capturing starts successfully) or rejects with an `Error`
      * (if there is no permission to access the camera or if the camera was unplugged). If the camera capturing has
-     * been already started, this method returns resolved `Promise`.
+     * been already started, this method returns already resolved `Promise`.
      *
      * - Returns: The promise that either resolves with no value or rejects with an `Error`.
      *
