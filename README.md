@@ -86,7 +86,7 @@ your application, just add the following lines to `target` section in `Podfile`:
 ```config
 use_frameworks!
 
-pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '2.23.0'
+pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '2.24.0'
 
 post_install do |installer|
     installer.pods_project.targets.each do |target|
