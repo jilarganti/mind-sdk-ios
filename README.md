@@ -29,12 +29,13 @@ in SFU or MCU mode. The SFU mode assumes that primary and secondary media stream
 (according to the desired layout) and received as a single media stream.
 
 Mind iOS SDK allows iOS-applications to participate in conferences on behalf of participants only. Any conference
-(which iOS-application has joined) is represented with an object of [Conference](Reference/Conference.md) class,
-whereas a participant can be represented as an object of either [Participant](Reference/Participant.md) or
-[Me](Reference/Me.md) class. The latter is used for representing participant on behalf of whom iOS-application is
-participating in the conference (aka the local participant), the former — for all other participants (aka the remote
-participants). Messages are represented with standard [String](https://developer.apple.com/documentation/swift/string)
-objects, whereas media streams are represented with instances of [MediaStream](Reference/MediaStream.md) class.
+(which iOS-application has joined) is represented with an object of [Conference](../2.24.0/Reference/Conference.md)
+class, whereas a participant can be represented as an object of either [Participant](../2.24.0/Reference/Participant.md)
+or [Me](../2.24.0/Reference/Me.md) class. The latter is used for representing participant on behalf of whom
+iOS-application is participating in the conference (aka the local participant), the former — for all other participants
+(aka the remote participants). Messages are represented with standard
+[String](https://developer.apple.com/documentation/swift/string) objects, whereas media streams are represented with
+instances of [MediaStream](../2.24.0/Reference/MediaStream.md) class.
 
 # Supported Devices
 
@@ -73,8 +74,8 @@ class ConferenceViewController: UIViewController {
 }
 ```
 
-The summary above is missing two mandatory identifiers: `<CONFERENCE_URI>` and `<PARTICIPANT_TOKEN>`. The former has
-to be replaced with an URI of an existent conference, the later with a token of an existent participant. Both of them
+The summary above is missing two mandatory identifiers: `<CONFERENCE_URI>` and `<PARTICIPANT_TOKEN>`. The former has to
+be replaced with an URI of an existent conference, the later with a token of an existent participant. Both of them
 should be created on behalf of server part of your application using application token.
 
 # Getting the SDK
@@ -105,17 +106,17 @@ disable Bitcode in `Build Settings` of your project, or rebuild the library with
 
 This is an index of all components (classes, protocols and enumerations) of Mind iOS SDK.
 
-  * [Camera](Reference/Camera.md)
-  * [Conference](Reference/Conference.md)
-  * [ConferenceLayout](Reference/ConferenceLayout.md)
-  * [ConferenceListener](Reference/ConferenceListener.md)
-  * [Me](Reference/Me.md)
-  * [MediaStream](Reference/MediaStream.md)
-  * [MediaStreamAudioStatistics](Reference/MediaStreamAudioStatistics.md)
-  * [MediaStreamAudioSupplier](Reference/MediaStreamAudioSupplier.md)
-  * [MediaStreamVideoStatistics](Reference/MediaStreamVideoStatistics.md)
-  * [MediaStreamVideoSupplier](Reference/MediaStreamVideoSupplier.md)
-  * [Microphone](Reference/Microphone.md)
-  * [MindSDK](Reference/MindSDK.md)
-  * [Participant](Reference/Participant.md)
-  * [ParticipantRole](Reference/ParticipantRole.md)
+  * [Camera](../2.24.0/Reference/Camera.md)
+  * [Conference](../2.24.0/Reference/Conference.md)
+  * [ConferenceLayout](../2.24.0/Reference/ConferenceLayout.md)
+  * [ConferenceListener](../2.24.0/Reference/ConferenceListener.md)
+  * [Me](../2.24.0/Reference/Me.md)
+  * [MediaStream](../2.24.0/Reference/MediaStream.md)
+  * [MediaStreamAudioStatistics](../2.24.0/Reference/MediaStreamAudioStatistics.md)
+  * [MediaStreamAudioSupplier](../2.24.0/Reference/MediaStreamAudioSupplier.md)
+  * [MediaStreamVideoStatistics](../2.24.0/Reference/MediaStreamVideoStatistics.md)
+  * [MediaStreamVideoSupplier](../2.24.0/Reference/MediaStreamVideoSupplier.md)
+  * [Microphone](../2.24.0/Reference/Microphone.md)
+  * [MindSDK](../2.24.0/Reference/MindSDK.md)
+  * [Participant](../2.24.0/Reference/Participant.md)
+  * [ParticipantRole](../2.24.0/Reference/ParticipantRole.md)

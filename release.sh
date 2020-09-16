@@ -11,7 +11,7 @@ VERSION=($(sed -n 's|.*spec.version.*"\([^"]*\)".*|\1|p' MindSDK.podspec | tr . 
 
 VERSION[2]="$(sed 's|-SNAPSHOT||' <<< ${VERSION[2]})"
 sed -i '' "s|-SNAPSHOT||" MindSDK.podspec Sources/Info.plist
-sed -i '' "s|:tag => '[0-9]*\.[0-9]*\.[0-9]*'|:tag => '${VERSION[0]}.${VERSION[1]}.${VERSION[2]}'|" README.md
+sed -Ei '' "s|(:tag => '\|\.\./)[0-9]*\.[0-9]*\.[0-9]*|\1${VERSION[0]}.${VERSION[1]}.${VERSION[2]}|" README.md
 git commit -a -m "Prepare release ${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
 git tag "${VERSION[0]}.${VERSION[1]}.${VERSION[2]}"
 git tag -f latest
