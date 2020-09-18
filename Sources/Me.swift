@@ -342,21 +342,21 @@ public class Me: Participant {
         if (self.name != name) {
             self.name = name
             if (fire) {
-                context.fireOnParticipantNameChanged(self)
+                context.fireOnMeNameChanged(self)
             }
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
             if (fire) {
-                context.fireOnParticipantRoleChanged(self)
+                context.fireOnMeRoleChanged(self)
             }
         }
         let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
             if (fire) {
-                context.fireOnParticipantLayoutChanged(self)
+                context.fireOnMeLayoutChanged(self)
             }
         }
     }
