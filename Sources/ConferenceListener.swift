@@ -13,12 +13,7 @@ import Foundation
  *
  * - Tag: ConferenceListener
  */
-open class ConferenceListener {
-
-    public init() {}
-
-    @available(*, deprecated, message: "Use onConferenceNameChanged(_ conference: Conference) instead")
-    open func onConferenceNameChanged(_ name: String) {}
+public protocol ConferenceListener {
 
     /**
      * This method is called when the name of the conference is changed by either the server part of your application
@@ -28,13 +23,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onConferenceNameChanged
      */
-    open func onConferenceNameChanged(_ conference: Conference) {
-        print("Conference listener `onConferenceNameChanged` not overridden")
-        onConferenceNameChanged(conference.getName())
-    }
-
-    @available(*, deprecated, message: "Use onConferenceRecordingStarted(_ conference: Conference) instead")
-    open func onConferenceRecordingStarted() {}
+    func onConferenceNameChanged(_ conference: Conference)
 
     /**
      * This method is called when the recording of the conference is started/resumed by either the server part of your
@@ -45,13 +34,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onConferenceRecordingStarted
      */
-    open func onConferenceRecordingStarted(_ conference: Conference) {
-        print("Conference listener `onConferenceRecordingStarted` method not overridden")
-        onConferenceRecordingStarted()
-    }
-
-    @available(*, deprecated, message: "Use onConferenceRecordingStopped(_ conference: Conference) instead")
-    open func onConferenceRecordingStopped() {}
+    func onConferenceRecordingStarted(_ conference: Conference)
 
     /**
      * This method is called when the recording of the conference is paused/stopped by either the server part of your
@@ -62,16 +45,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onConferenceRecordingStopped
      */
-    open func onConferenceRecordingStopped(_ conference: Conference) {
-        print("Conference listener `onConferenceRecordingStopped` method not overridden")
-        onConferenceRecordingStopped()
-    }
-
-    @available(*, deprecated, message: "Use onMeReceivedMessageFromApplication or onMeReceivedMessageFromParticipant instead")
-    open func onConferenceMessageReceived(_ message: Message) {}
-
-    @available(*, deprecated, message: "Use onConferenceEnded(_ conference: Conference) instead")
-    open func onConferenceEnded() {}
+    func onConferenceRecordingStopped(_ conference: Conference)
 
     /**
      * This method is called when the conference is ended by the server part of your application.
@@ -80,10 +54,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onConferenceEnded
      */
-    open func onConferenceEnded(_ conference: Conference) {
-        print("Conference listener `onConferenceEnded` method not overridden")
-        onConferenceEnded()
-    }
+    func onConferenceEnded(_ conference: Conference)
 
     /**
      * This method is called when a remote participant joins the conference.
@@ -92,9 +63,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantJoined
      */
-    open func onParticipantJoined(_ participant: Participant) {
-        print("Conference listener `onParticipantJoined` method not overridden")
-    }
+    func onParticipantJoined(_ participant: Participant)
 
     /**
      * This method is called when a remote participant leaves the conference because of his own will or because the
@@ -104,15 +73,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantExited
      */
-    open func onParticipantExited(_ participant: Participant) {
-        print("Conference listener `onParticipantExited` method not overridden")
-    }
-
-    @available(*, deprecated, message: "Use onMeExpelled instead")
-    open func onParticipantExpelled(_ participant: Participant) {}
-
-    @available(*, deprecated, message: "Use onParticipantNameChanged(_ participant: Participant) instead")
-    open func onParticipantNameChanged(_ participant: Participant, _ name: String) {}
+    func onParticipantExited(_ participant: Participant)
 
     /**
      * This method is called when the name of a remote participant is changed by the server part of your application or
@@ -123,13 +84,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantNameChanged
      */
-    open func onParticipantNameChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantNameChanged` method not overridden")
-        onParticipantNameChanged(participant, participant.getName())
-    }
-
-    @available(*, deprecated, message: "Use onParticipantRoleChanged(_ participant: Participant) instead")
-    open func onParticipantRoleChanged(_ participant: Participant, _ participantRole: ParticipantRole) {}
+    func onParticipantNameChanged(_ participant: Participant)
 
     /**
      * This method is called when the role of a remote participant is changed by either the server part of your
@@ -140,13 +95,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantRoleChanged
      */
-    open func onParticipantRoleChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantRoleChanged` method not overridden")
-        onParticipantRoleChanged(participant, participant.getRole())
-    }
-
-    @available(*, deprecated, message: "Use onParticipantLayoutChanged(_ participant: Participant) instead")
-    open func onParticipantLayoutChanged(_ participant: Participant, _ layout: ConferenceLayout) {}
+    func onParticipantRoleChanged(_ participant: Participant)
 
     /**
      * This method is called when the layout of a remote participant is changed by the server part of your application
@@ -157,13 +106,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantLayoutChanged
      */
-    open func onParticipantLayoutChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantLayoutChanged` method not overridden")
-        onParticipantLayoutChanged(participant, participant.getLayout())
-    }
-
-    @available(*, deprecated, message: "Use onParticipantMediaChanged(_ participant: Participant) instead")
-    open func onParticipantMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {}
+    func onParticipantLayoutChanged(_ participant: Participant)
 
     /**
      * This method is called when a remote participant starts or stops streaming his primary audio or/and video.
@@ -172,13 +115,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantMediaChanged
      */
-    open func onParticipantMediaChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantMediaChanged` method not overridden")
-        onParticipantMediaChanged(participant, participant.isStreamingVideo(), participant.isStreamingAudio())
-    }
-
-    @available(*, deprecated, message: "Use onParticipantSecondaryMediaChanged(_ participant: Participant) instead")
-    open func onParticipantSecondaryMediaChanged(_ participant: Participant, _ video: Bool, _ audio: Bool) {}
+    func onParticipantMediaChanged(_ participant: Participant)
 
     /**
      * This method is called when a remote participant starts or stops streaming his secondary audio or/and video.
@@ -188,10 +125,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onParticipantSecondaryMediaChanged
      */
-    open func onParticipantSecondaryMediaChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantSecondaryMediaChanged` method not overridden")
-        onParticipantSecondaryMediaChanged(participant, participant.isStreamingSecondaryVideo(), participant.isStreamingSecondaryAudio())
-    }
+    func onParticipantSecondaryMediaChanged(_ participant: Participant)
 
     /**
      * This method is called when the local participant is expelled from the conference by the server part of your
@@ -201,10 +135,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeExpelled
      */
-    open func onMeExpelled(_ me: Me) {
-        print("Conference listener `onMeExpelled` method not overridden")
-        onParticipantExpelled(me)
-    }
+    func onMeExpelled(_ me: Me)
 
     /**
      * This method is called when the name of the local participant is changed by either the server part of your
@@ -215,10 +146,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeNameChanged
      */
-    open func onMeNameChanged(_ me: Me) {
-        print("Conference listener `onMeNameChanged` method not overridden")
-        onParticipantNameChanged(me, me.getName())
-    }
+    func onMeNameChanged(_ me: Me)
 
     /**
      * This method is called when the role of the local participant is changed by either the server part of your
@@ -229,10 +157,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeRoleChanged
      */
-    open func onMeRoleChanged(_ me: Me) {
-        print("Conference listener `onMeRoleChanged` method not overridden")
-        onParticipantRoleChanged(me, me.getRole())
-    }
+    func onMeRoleChanged(_ me: Me)
 
     /**
      * This method is called when the layout of the local participant is changed by either the server part of your
@@ -243,10 +168,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeLayoutChanged
      */
-    open func onMeLayoutChanged(_ me: Me) {
-        print("Conference listener `onMeLayoutChanged` method not overridden")
-        onParticipantLayoutChanged(me, me.getLayout())
-    }
+    func onMeLayoutChanged(_ me: Me)
 
     /**
      * This method is called when the local participant receives a message from the server part of your application.
@@ -256,10 +178,7 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeReceivedMessageFromApplication
      */
-    open func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
-        print("Conference listener `onMeReceivedMessageFromApplication` method not overridden")
-        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), me.context.getApplicationId(), Int64(Date().timeIntervalSince1970 * 1000), message, false))
-    }
+    func onMeReceivedMessageFromApplication(_ me: Me, _ message: String)
 
     /**
      * This method is called when the local participant receives a message from a remote participant.
@@ -270,9 +189,78 @@ open class ConferenceListener {
      *
      * - Tag: ConferenceListener.onMeReceivedMessageFromParticipant
      */
-    open func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
+    func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant)
+
+}
+
+public extension ConferenceListener {
+
+    func onConferenceNameChanged(_ conference: Conference) {
+        print("Conference listener `onConferenceNameChanged` not overridden")
+    }
+
+    func onConferenceRecordingStarted(_ conference: Conference) {
+        print("Conference listener `onConferenceRecordingStarted` method not overridden")
+    }
+
+    func onConferenceRecordingStopped(_ conference: Conference) {
+        print("Conference listener `onConferenceRecordingStopped` method not overridden")
+    }
+
+    func onConferenceEnded(_ conference: Conference) {
+        print("Conference listener `onConferenceEnded` method not overridden")
+    }
+
+    func onParticipantJoined(_ participant: Participant) {
+        print("Conference listener `onParticipantJoined` method not overridden")
+    }
+
+    func onParticipantExited(_ participant: Participant) {
+        print("Conference listener `onParticipantExited` method not overridden")
+    }
+
+    func onParticipantNameChanged(_ participant: Participant) {
+        print("Conference listener `onParticipantNameChanged` method not overridden")
+    }
+
+    func onParticipantRoleChanged(_ participant: Participant) {
+        print("Conference listener `onParticipantRoleChanged` method not overridden")
+    }
+
+    func onParticipantLayoutChanged(_ participant: Participant) {
+        print("Conference listener `onParticipantLayoutChanged` method not overridden")
+    }
+
+    func onParticipantMediaChanged(_ participant: Participant) {
+        print("Conference listener `onParticipantMediaChanged` method not overridden")
+    }
+
+    func onParticipantSecondaryMediaChanged(_ participant: Participant) {
+        print("Conference listener `onParticipantSecondaryMediaChanged` method not overridden")
+    }
+
+    func onMeExpelled(_ me: Me) {
+        print("Conference listener `onMeExpelled` method not overridden")
+    }
+
+    func onMeNameChanged(_ me: Me) {
+        print("Conference listener `onMeNameChanged` method not overridden")
+    }
+
+    func onMeRoleChanged(_ me: Me) {
+        print("Conference listener `onMeRoleChanged` method not overridden")
+    }
+
+    func onMeLayoutChanged(_ me: Me) {
+        print("Conference listener `onMeLayoutChanged` method not overridden")
+    }
+
+    func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
+        print("Conference listener `onMeReceivedMessageFromApplication` method not overridden")
+    }
+
+    func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
         print("Conference listener `onMeReceivedMessageFromParticipant` method not overridden")
-        onConferenceMessageReceived(Message(UUID().uuidString, me.getId(), participant.getId(), Int64(Date().timeIntervalSince1970 * 1000), message, false))
     }
 
 }

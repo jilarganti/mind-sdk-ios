@@ -31,7 +31,6 @@ public class MindSDK {
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var microphone: Microphone!
     private static var camera: Camera!
-    private static var mediaDeviceRegistry: MediaDeviceRegistry!
 
     private init() {}
 
@@ -40,8 +39,6 @@ public class MindSDK {
      * the MindSDK class.
      */
     public static func initialize() {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         if (peerConnectionFactory == nil) {
             RTCInitFieldTrialDictionary([:])
             RTCInitializeSSL()
@@ -49,22 +46,11 @@ public class MindSDK {
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
         }
         if (microphone == nil) {
-            microphone = Microphone(peerConnectionFactory, false)
+            microphone = Microphone(peerConnectionFactory)
         }
         if (camera == nil) {
             camera = Camera(peerConnectionFactory)
         }
-        if (mediaDeviceRegistry == nil) {
-            mediaDeviceRegistry = MediaDeviceRegistry(frontCamera: Camera(peerConnectionFactory, .front),
-                                                      backCamera: Camera(peerConnectionFactory, .back),
-                                                      microphone: Microphone(peerConnectionFactory, true))
-
-        }
-    }
-
-    @available(*, deprecated, message: "Use initialize() instead.")
-    public static func prepare() {
-        initialize()
     }
 
     /**
@@ -75,8 +61,6 @@ public class MindSDK {
      * - Tag: MindSDK.getMicrophone
      */
     public static func getMicrophone() -> Microphone {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return microphone
     }
 
@@ -88,14 +72,7 @@ public class MindSDK {
      * - Tag: MindSDK.getCamera
      */
     public static func getCamera() -> Camera {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return camera
-    }
-
-    @available(*, deprecated, message: "Use MindSDK.createMediaStream which takes suppliers instead")
-    public static func createMediaStream(microphone: Microphone!, camera: Camera!) -> MediaStream {
-        return createMediaStream(microphone, camera)
     }
 
     /**
@@ -136,8 +113,12 @@ public class MindSDK {
      *
      * - Tag: MindSDK.join
      */
-    public static func join(_ uri: String, _ token: String, _ listener: ConferenceListener) -> Promise<Conference> {
-        let conference = Conference(uri: uri, listener: listener)
+    public static func join(_ uri: String, _ token: String, _ listener: ConferenceListener!) -> Promise<Conference> {
+        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
+            preconditionFailure("Conference URI is malformed")
+        }
+        class DefaultConferenceListener: ConferenceListener {}
+        let conference = Conference(uri, listener ?? DefaultConferenceListener())
         return conference.join(token: token).then({ me in
             return conference
         })
@@ -156,29 +137,7 @@ public class MindSDK {
         conference.exit()
     }
 
-    @available(*, deprecated, message: "Use getCamera and getMicrophone directly instead")
-    public static func getMediaDeviceRegistry() -> MediaDeviceRegistry {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        return mediaDeviceRegistry
-    }
-
-    @available(*, deprecated, message: "There is no need to call this method anymore.")
-    public static func release() {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
-        if (MindSDK.peerConnectionFactory != nil) {
-            mediaDeviceRegistry = nil
-            camera = nil
-            microphone = nil
-            RTCCleanupSSL()
-            peerConnectionFactory = nil
-        }
-    }
-
     static func createPeerConnection() -> RTCPeerConnection {
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         let configuration = RTCConfiguration()
         configuration.sdpSemantics = RTCSdpSemantics.unifiedPlan
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)

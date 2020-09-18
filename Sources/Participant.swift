@@ -35,12 +35,9 @@ import Promises
 public class Participant {
 
     class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Participant {
-        return Participant(context, dto["id"] as! String,
-                           dto["name"] as! String,
-                           ParticipantRole.fromString(dto["role"] as! String),
-                           ConferenceLayout.fromString(dto["layout"] as! String),
-                           ParticipantMedia.fromDTO(dto["media"] as! [ String: Any]),
-                           ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [ String: Any]))
+        let media = dto["media"] as! [ String: Any]
+        let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
+        return Participant(context, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
     // Thread-Safety: immutable references to thread-safe objects
@@ -55,22 +52,16 @@ public class Participant {
     var name: String
     var role: ParticipantRole
     var layout: ConferenceLayout
-    private var media: ParticipantMedia
-    private var secondaryMedia: ParticipantMedia
 
-    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.context = context
         self.id = id
         self.name = name
         self.role = role
         self.layout = layout
-        self.media = media
-        self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media")
-        self.subscription.setConstraints(media.isAudio(), media.isVideo())
+        self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media", audio, video)
         self.mediaStream = MediaStream(subscription, subscription)
-        self.secondaryMedia = secondaryMedia
-        self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia")
-        self.secondarySubscription.setConstraints(secondaryMedia.isAudio(), secondaryMedia.isVideo())
+        self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia", secondaryAudio, secondaryVideo)
         self.secondaryMediaStream = MediaStream(secondarySubscription, secondarySubscription)
     }
 
@@ -183,11 +174,6 @@ public class Participant {
         })
     }
 
-    @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
-    public func getMedia() -> ParticipantMedia {
-        return media
-    }
-
     /**
      * Checks whether the remote participant is streaming primary audio (i.e. audio taken from his microphone). If both
      * this method and [isStreamingVideo](x-source-tag://Participant.isStreamingVideo) return `false` then the
@@ -198,7 +184,7 @@ public class Participant {
      * - Tag: Participant.isStreamingAudio
      */
     public func isStreamingAudio() -> Bool {
-        return media.isAudio()
+        return subscription.isReceivingAudio()
     }
 
     /**
@@ -211,7 +197,7 @@ public class Participant {
      * - Tag: Participant.isStreamingVideo
      */
     public func isStreamingVideo() -> Bool {
-        return media.isVideo()
+        return subscription.isReceivingVideo()
     }
 
     /**
@@ -229,17 +215,6 @@ public class Participant {
         return mediaStream
     }
 
-    @available(*, deprecated, message: "Use Me.getMediaStream() instead.")
-    public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
-        return mediaStream
-    }
-
-    @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
-    public func getSecondaryMedia() -> ParticipantMedia {
-        return secondaryMedia
-    }
-
     /**
      * Checks whether the remote participant is streaming secondary audio (i.e. an arbitrary content with audio). If
      * both this method and [isStreamingSecondaryVideo](x-source-tag://Participant.isStreamingSecondaryVideo) return
@@ -250,7 +225,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryAudio
      */
     public func isStreamingSecondaryAudio() -> Bool {
-        return secondaryMedia.isAudio()
+        return secondarySubscription.isReceivingAudio()
     }
 
     /**
@@ -263,7 +238,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryVideo
      */
     public func isStreamingSecondaryVideo() -> Bool {
-        return secondaryMedia.isVideo()
+        return secondarySubscription.isReceivingVideo()
     }
 
     /**
@@ -278,12 +253,6 @@ public class Participant {
      * - Tag: Participant.getSecondaryMediaStream
      */
     public func getSecondaryMediaStream() -> MediaStream {
-        return secondaryMediaStream
-    }
-
-    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() instead.")
-    public func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
-        secondaryMediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
         return secondaryMediaStream
     }
 
@@ -309,18 +278,18 @@ public class Participant {
                 context.fireOnParticipantLayoutChanged(self)
             }
         }
-        let media = ParticipantMedia.fromDTO(dto["media"] as! [String: Any])
-        if (self.media != media) {
-            self.media = media
-            self.subscription.setConstraints(media.isAudio(), media.isVideo())
+        let media = dto["media"] as! [String: Any]
+        if (subscription.isReceivingAudio() != (media["audio"] as! Bool) || subscription.isReceivingVideo() != (media["video"] as! Bool)) {
+            subscription.setReceivingAudio(media["audio"] as! Bool)
+            subscription.setReceivingVideo(media["video"] as! Bool)
             if (fire) {
                 context.fireOnParticipantMediaChanged(self)
             }
         }
-        let secondaryMedia: ParticipantMedia = ParticipantMedia.fromDTO(dto["secondaryMedia"] as! [String: Any])
-        if (self.secondaryMedia != secondaryMedia) {
-            self.secondaryMedia = secondaryMedia
-            self.secondarySubscription.setConstraints(secondaryMedia.isAudio(), secondaryMedia.isVideo())
+        let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
+        if (secondarySubscription.isReceivingAudio() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isReceivingVideo() != (secondaryMedia["video"] as! Bool)) {
+            secondarySubscription.setReceivingAudio(secondaryMedia["audio"] as! Bool)
+            secondarySubscription.setReceivingVideo(secondaryMedia["video"] as! Bool)
             if (fire) {
                 context.fireOnParticipantSecondaryMediaChanged(self)
             }

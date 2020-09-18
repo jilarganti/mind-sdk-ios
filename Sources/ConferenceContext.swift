@@ -240,11 +240,11 @@ class ConferenceContext {
     }
 
     func fireOnMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
-        listener.onMeReceivedMessageFromApplication(me, message);
+        listener.onMeReceivedMessageFromApplication(me, message)
     }
 
     func fireOnMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
-        listener.onMeReceivedMessageFromParticipant(me, message, participant);
+        listener.onMeReceivedMessageFromParticipant(me, message, participant)
     }
 
     private func createURLRequest(url: String) -> URLRequest {

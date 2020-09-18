@@ -32,11 +32,8 @@ public class Microphone: MediaStreamAudioSupplier {
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
 
-    private let autoAcquiring: Bool
-
-    init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ autoAcquiring: Bool) {
+    init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
-        self.autoAcquiring = autoAcquiring
     }
 
     /**
@@ -79,9 +76,6 @@ public class Microphone: MediaStreamAudioSupplier {
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
-        if (autoAcquiring && consumers.count == 0) {
-            acquire()
-        }
         if (consumers.insert(consumer).inserted) {
             consumer.onAudioTrack(audioTrack)
         }
@@ -90,9 +84,6 @@ public class Microphone: MediaStreamAudioSupplier {
     public func removeAudioConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
             consumer.onAudioTrack(nil)
-        }
-        if (autoAcquiring && consumers.count == 0) {
-            release()
         }
     }
 

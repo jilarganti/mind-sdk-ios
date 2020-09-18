@@ -41,17 +41,9 @@ public class Camera: MediaStreamVideoSupplier {
     private var width: Int32 = 640
     private var height: Int32 = 480
     private var fps: Int = 30
-    private let autoAcquiring: Bool
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
-        self.autoAcquiring = false
-    }
-
-    init(_ peerConnectionFactory: RTCPeerConnectionFactory, _ facing: AVCaptureDevice.Position) {
-        self.peerConnectionFactory = peerConnectionFactory
-        self.facing = facing
-        self.autoAcquiring = true
     }
 
     /**
@@ -167,9 +159,6 @@ public class Camera: MediaStreamVideoSupplier {
     }
 
     public func addVideoConsumer(_ consumer: MediaStream) {
-        if (autoAcquiring && consumers.count == 0) {
-            acquire()
-        }
         if (consumers.insert(consumer).inserted) {
             consumer.onVideoTrack(videoTrack)
         }
@@ -178,9 +167,6 @@ public class Camera: MediaStreamVideoSupplier {
     public func removeVideoConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
             consumer.onVideoTrack(nil)
-        }
-        if (autoAcquiring && consumers.count == 0) {
-            release()
         }
     }
 

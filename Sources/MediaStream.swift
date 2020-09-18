@@ -56,11 +56,6 @@ import WebRTC
  */
 public class MediaStream: Hashable {
 
-    @available(*, deprecated, message: "Use MindSDK.createMediaStream instead")
-    public static func of(microphone: Microphone!, camera: Camera!) -> MediaStream {
-        return MindSDK.createMediaStream(microphone, camera)
-    }
-
     private var audioConsumers = [AnyHashable: Double]()
     private var videoConsumers = Set<AnyHashable>()
 
@@ -73,11 +68,6 @@ public class MediaStream: Hashable {
     private var audioTrack: RTCAudioTrack!
     private var videoTrack: RTCVideoTrack!
 
-    private var audioMuted: Bool
-    private var videoMuted: Bool
-
-    private var mode: MediaStreamMode!
-
     init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
@@ -85,9 +75,6 @@ public class MediaStream: Hashable {
         self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, [])
         self.audioTrack = nil
         self.videoTrack = nil
-        self.audioMuted = false
-        self.videoMuted = false
-        self.mode = MediaStreamMode.AUDIO_AND_VIDEO
     }
 
     /**
@@ -116,70 +103,10 @@ public class MediaStream: Hashable {
         return videoStatistics
     }
 
-    @available(*, deprecated)
-    public func getMode() -> MediaStreamMode {
-        return mode
-    }
-
-    @available(*, deprecated, message: "Now SDK enables and disalbes tracks in all remote streams on its own automatically. To enable disable tracks in local streams you should use `acquire` and `release` methods of corresponding supplier")
-    public func setMode(_ mode: MediaStreamMode) {
-        if (self.mode != mode) {
-            self.mode = mode
-            if (audioConsumers.count > 0) {
-                if (audioSupplier != nil) {
-                    if (mode.isStreamingAudio()) {
-                        audioSupplier.addAudioConsumer(self)
-                    } else {
-                        audioSupplier.removeAudioConsumer(self)
-                    }
-                }
-            }
-            if (videoConsumers.count > 0) {
-                if (videoSupplier != nil) {
-                    if (mode.isStreamingVideo()) {
-                        videoSupplier.addVideoConsumer(self)
-                    } else {
-                        videoSupplier.removeVideoConsumer(self)
-                    }
-                }
-            }
-        }
-    }
-
-    @available(*, deprecated, message: "The corresponding MediaStreamAudioSupplier should control audio of the media stream instead.")
-    public func isAudioMuted() -> Bool {
-        return audioMuted
-    }
-
-    @available(*, deprecated, message: "Use `release and `acquire` methods of corresponding MediaStreamAudioSupplier instead.")
-    public func setAudioMuted(_ audioMuted: Bool) {
-        self.audioMuted = audioMuted
-        if (audioTrack != nil) {
-            audioTrack.isEnabled = !audioMuted
-        }
-    }
-
-    @available(*, deprecated, message: "The corresponding MediaStreamVideoSupplier should control video of the media stream instead.")
-    public func isVideoMuted() -> Bool {
-        return videoMuted
-    }
-
-    @available(*, deprecated, message: "Use `release and `acquire` methods of corresponding MediaStreamVideoSupplier instead.")
-    public func setVideoMuted(_ videoMuted: Bool) {
-        self.videoMuted = videoMuted
-        if (videoTrack != nil) {
-            videoTrack.isEnabled = !videoMuted
-        }
-    }
-
-    @available(*, deprecated, message: "There is no need to close MediaStream explicitly anymore because now it is closed automatically when the last consumer stops consuming the MediaStream.")
-    public func close() {}
-
     func onAudioTrack(_ audioTrack: RTCAudioTrack!) {
         if (self.audioTrack !== audioTrack) {
             self.audioTrack = audioTrack
             if (audioTrack != nil) {
-                audioTrack.isEnabled = !audioMuted
                 applyVolume()
             }
             for consumer in audioConsumers.keys {
@@ -194,9 +121,6 @@ public class MediaStream: Hashable {
     func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
         if (self.videoTrack !== videoTrack) {
             self.videoTrack = videoTrack
-            if (videoTrack != nil) {
-                videoTrack.isEnabled = !videoMuted
-            }
             for consumer in videoConsumers {
                 (consumer as! MediaStreamVideoConsumer).onVideoTrack(videoTrack)
                 if (videoTrack == nil && consumer is WebRtcPublication) {
@@ -220,7 +144,7 @@ public class MediaStream: Hashable {
 
     func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
         if (audioConsumers.updateValue(volume, forKey: consumer as! AnyHashable) == nil) {
-            if (audioConsumers.count == 1 && audioSupplier != nil && mode.isStreamingAudio()) {
+            if (audioConsumers.count == 1 && audioSupplier != nil) {
                 audioSupplier.addAudioConsumer(self)
             } else {
                 consumer.onAudioTrack(audioTrack)
@@ -245,7 +169,7 @@ public class MediaStream: Hashable {
 
     func addVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
         if (videoConsumers.insert(consumer as! AnyHashable).inserted) {
-            if (videoConsumers.count == 1 && videoSupplier != nil && mode.isStreamingVideo()) {
+            if (videoConsumers.count == 1 && videoSupplier != nil) {
                 videoSupplier.addVideoConsumer(self)
             } else {
                 consumer.onVideoTrack(videoTrack)

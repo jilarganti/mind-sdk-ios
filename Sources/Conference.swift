@@ -48,29 +48,22 @@ public class Conference {
     private var name: String!
     private var me: Me!
     private var participants: [Participant]
-    private var messages: [Message]
-    private var index: [String: Any]
+    private var index: [String: Participant]
     private var recordingURL: String!
     private var recordingStarted: Bool = false
 
-    @available(*, deprecated, message: "Use MindSDK.join instead")
-    public init(uri: String, listener: ConferenceListener?) {
-        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
-            preconditionFailure("Conference URI is malformed")
-        }
+    init(_ uri: String, _ listener: ConferenceListener) {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.name = nil
         self.participants = [Participant]()
-        self.messages = [Message]()
-        self.index = [String: Any]()
+        self.index = [String: Participant]()
         self.notifications = [String]()
-        self.context = ConferenceContext(self.uri, listener ?? ConferenceListener())
-        self.subscription = WebRtcSubscription(context, "/media")
+        self.context = ConferenceContext(self.uri, listener)
+        self.subscription = WebRtcSubscription(context, "/media", true, true)
         self.mediaStream = MediaStream(subscription, subscription)
     }
 
-    @available(*, deprecated, message: "Use MindSDK.join instead")
-    @discardableResult public func join(token: String) -> Promise<Me> {
+    @discardableResult func join(token: String) -> Promise<Me> {
         let result = Promise<Me>.pending()
         recordingURL = self.uri + "/recording?access_token=" + token
         context.prepare(token)
@@ -138,9 +131,7 @@ public class Conference {
         return result
     }
 
-    @available(*, deprecated, message: "Use MindSDK.exit instead")
-    @discardableResult public func exit() -> Promise<Void> {
-        let result = Promise<Void>.pending()
+    func exit() {
         if (recoveryWorkItem != nil) {
             recoveryWorkItem.cancel()
             recoveryWorkItem = nil
@@ -158,8 +149,6 @@ public class Conference {
             ws = nil
         }
         context.destroy()
-        result.fulfill(())
-        return result
     }
 
     /**
@@ -236,7 +225,7 @@ public class Conference {
      * - Tag: Conference.getParticipantById
      */
     public func getParticipantById(_ participantId: String) -> Participant? {
-        return index["/participants/" + participantId] as? Participant
+        return index["/participants/" + participantId]
     }
 
     /**
@@ -311,12 +300,6 @@ public class Conference {
         return mediaStream
     }
 
-    @available(*, deprecated, message: "Use Conference.getMediaStream() instead.")
-    public func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        mediaStream.setMode(MediaStreamMode.of(mode.isAudio(), mode.isVideo()))
-        return mediaStream
-    }
-
     private func updateEntireModel(_ dto: [String: Any], _ fire: Bool) {
         updateModelItem("/", dto, fire)
         let participantDTOs = dto["participants"] as! [[String: Any]]
@@ -345,12 +328,6 @@ public class Conference {
                 }
             }
         }
-        // Add new messages
-        let messageDTOs = dto["messages"] as! [[String: Any]]
-        for i in 0..<messageDTOs.count {
-            let messageDTO = messageDTOs[i]
-            createModelItem("/messages/" + (messageDTO["id"] as! String), messageDTO, fire)
-        }
     }
 
     private func createModelItem(_ location: String, _ dto: [String: Any], _ fire: Bool) {
@@ -364,16 +341,12 @@ public class Conference {
                 }
             }
         } else if (location.starts(with: "/messages/")) {
-            let message = Message.fromDTO(dto)
-            if (message.isPersistent()) {
-                messages.append(message)
-                index[location] = message // FIXME: Do we really need to index messages, since they are never deleted?
-            }
+            let sentBy = dto["sentBy"] as! String
             if (fire) {
-                if (message.getSentBy() == context.getApplicationId()) {
-                    context.fireOnMeReceivedMessageFromApplication(me, message.getText())
+                if (sentBy == context.getApplicationId()) {
+                    context.fireOnMeReceivedMessageFromApplication(me, dto["text"] as! String)
                 } else {
-                    context.fireOnMeReceivedMessageFromParticipant(me, message.getText(), getParticipantById(message.getSentBy())!)
+                    context.fireOnMeReceivedMessageFromParticipant(me, dto["text"] as! String, getParticipantById(sentBy)!)
                 }
             }
         }
@@ -385,7 +358,7 @@ public class Conference {
         } else if (location.starts(with: "/participants/")) {
             if (dto["online"] as! Bool) {
                 if (index[location] != nil) {
-                    let participant = index[location] as! Participant
+                    let participant = index[location]!
                     participant.update(dto, fire)
                 } else {
                     createModelItem(location, dto, fire)
@@ -404,7 +377,7 @@ public class Conference {
             context.fireOnMeExpelled(me)
             MindSDK.exit(self)
         } else if (location.starts(with: "/participants/") && index[location] != nil) {
-            let participant = index[location] as! Participant
+            let participant = index[location]!
             if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
                 self.participants.remove(at: participantIndex)
                 index.removeValue(forKey: location)

@@ -40,12 +40,7 @@ import Promises
 public class Me: Participant {
 
     override class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Me {
-        return Me(context, dto["id"] as! String,
-                  dto["name"] as! String,
-                  ParticipantRole.fromString(dto["role"] as! String),
-                  ConferenceLayout.fromString(dto["layout"] as! String),
-                  ParticipantMedia(false, false),
-                  ParticipantMedia(false, false))
+        return Me(context, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
 
     }
 
@@ -53,10 +48,10 @@ public class Me: Participant {
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 
-    private override init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ media: ParticipantMedia, _ secondaryMedia: ParticipantMedia) {
+    private init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout) {
         self.publication = WebRtcPublication(context, "/participants/" + id + "/media")
         self.secondaryPublication = WebRtcPublication(context, "/participants/" + id + "/secondaryMedia")
-        super.init(context, id, name, role, layout, media, secondaryMedia)
+        super.init(context, id, name, role, layout, false, false, false, false)
     }
 
     /**
@@ -157,11 +152,6 @@ public class Me: Participant {
         return super.setLayout(layout)
     }
 
-    @available(*, deprecated, message: "Use isStreamingVideo and isStreamingAudio methods instead")
-    public override func getMedia() -> ParticipantMedia {
-        return ParticipantMedia(publication.hasAudioTrack(), publication.hasVideoTrack())
-    }
-
     /**
      * Checks whether the local participant is streaming primary audio (i.e. audio taken from his microphone). If both
      * this method and [isStreamingVideo](x-source-tag://Me.isStreamingVideo) return `false` then the participant is
@@ -202,11 +192,6 @@ public class Me: Participant {
         return publication.getMediaStream()
     }
 
-    @available(*, deprecated, message: "Use Me.getMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
-    public override func getMediaStream(_ mode: StreamingMode) -> MediaStream {
-        return publication.getMediaStream()
-    }
-
     /**
      * Sets [media stream](x-source-tag://MediaStream) for streaming on behalf of the local participant as the primary
      * media stream. The primary media stream is intended for streaming video and audio taken from a camera and a
@@ -220,11 +205,6 @@ public class Me: Participant {
      */
     public func setMediaStream(_ stream: MediaStream!) {
         publication.setMediaStream(stream)
-    }
-
-    @available(*, deprecated, message: "Use isStreamingSecondaryVideo and isStreamingSecondaryAudio methods instead")
-    public override func getSecondaryMedia() -> ParticipantMedia {
-        return ParticipantMedia(secondaryPublication.hasAudioTrack(), secondaryPublication.hasVideoTrack())
     }
 
     /**
@@ -264,11 +244,6 @@ public class Me: Participant {
      * - Tag: Me.getSecondaryMediaStream
      */
     public override func getSecondaryMediaStream() -> MediaStream {
-        return secondaryPublication.getMediaStream()
-    }
-
-    @available(*, deprecated, message: "Use Me.getSecondaryMediaStream() and MediaStream.setMode(MediaStreamMode) instead.")
-    public override func getSecondaryMediaStream(_ mode: StreamingMode) -> MediaStream {
         return secondaryPublication.getMediaStream()
     }
 
