@@ -8,8 +8,8 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private let publishURI: String
     private let unpublishURI: String
 
-    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
-    private let context: ConferenceContext
+    // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
+    private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection!
@@ -34,10 +34,10 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private var videoTotalFreezesDuration: Int64
     private var transports: [String]
 
-    init(_ context: ConferenceContext, _ mediaURI: String) {
+    init(_ session: ConferenceSession, _ mediaURI: String) {
         self.publishURI = mediaURI + "/publish"
         self.unpublishURI = mediaURI + "/unpublish"
-        self.context = context
+        self.session = session
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
         self.audioTotalSilenceDuration = 0
@@ -128,23 +128,23 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             if (self.recoveryStartTimestamp == nil) {
                 self.recoveryStartTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
             }
-            self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.acquire() }, self.recoveryDelay * 1000)
+            self.recoveryWorkItem = self.session.scheduleOnMainThread({ self.acquire() }, self.recoveryDelay * 1000)
             self.recoveryDelay = min(self.recoveryDelay + 1, 10)
         }
         if (pc == nil) {
             pc = MindSDK.createPeerConnection()
             let PC = pc
             pc.onIceGatheringStateChange = { iceGatheringState in
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
                             let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
-                            self.context.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                            self.session.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
                                         let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
                                         self.pc.setRemoteDescription(description, completionHandler: { error in
-                                            self.context.executeOnMainThread {
+                                            self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
@@ -164,7 +164,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 }
             }
             pc.onConnectionStateChange = { connectionState in
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         switch (connectionState) {
                             case .connected:
@@ -188,18 +188,18 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 }
             }
             pc.onRenegotiationNeeded = {
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
                             DispatchQueue.global(qos: .background).async {
                                 if (self.pc === PC) {
                                     if let error = error {
-                                        self.context.executeOnMainThread {
+                                        self.session.executeOnMainThread {
                                             recover(error)
                                         }
                                     } else {
                                         self.pc.setLocalDescription(description!, completionHandler: { error in
-                                            self.context.executeOnMainThread {
+                                            self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
@@ -225,7 +225,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             if (statisticsUpdatingWorkItem == nil) {
                 oldStatistics = nil
                 updateStatistics()
-                statisticsUpdatingWorkItem = context.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
+                statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
         audioTransceiver.sender.track = audioTrack
@@ -237,7 +237,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private func release() {
         abort()
         if (!destroyed) {
-            context.newHttpPost(unpublishURI, [:], { httpPost in self.httpPost = httpPost })
+            session.newHttpPost(unpublishURI, [:], { httpPost in self.httpPost = httpPost })
         }
         if (statisticsUpdatingWorkItem != nil) {
             statisticsUpdatingWorkItem.cancel()

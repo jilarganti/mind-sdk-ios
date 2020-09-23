@@ -34,14 +34,16 @@ import Promises
  */
 public class Participant {
 
-    class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Participant {
+    class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Participant {
         let media = dto["media"] as! [ String: Any]
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        return Participant(context, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
+        return Participant(session, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
+    // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
+    let session: ConferenceSession
+
     // Thread-Safety: immutable references to thread-safe objects
-    let context: ConferenceContext
     private let subscription: WebRtcSubscription
     private let mediaStream: MediaStream
     private let secondarySubscription: WebRtcSubscription
@@ -53,15 +55,15 @@ public class Participant {
     var role: ParticipantRole
     var layout: ConferenceLayout
 
-    init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
-        self.context = context
+    init(_ session: ConferenceSession, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
+        self.session = session
         self.id = id
         self.name = name
         self.role = role
         self.layout = layout
-        self.subscription = WebRtcSubscription(context, "/participants/" + id + "/media", audio, video)
+        self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media", audio, video)
         self.mediaStream = MediaStream(subscription, subscription)
-        self.secondarySubscription = WebRtcSubscription(context, "/participants/" + id + "/secondaryMedia", secondaryAudio, secondaryVideo)
+        self.secondarySubscription = WebRtcSubscription(session, "/participants/" + id + "/secondaryMedia", secondaryAudio, secondaryVideo)
         self.secondaryMediaStream = MediaStream(secondarySubscription, secondarySubscription)
     }
 
@@ -103,7 +105,7 @@ public class Participant {
      */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
-        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.name = name
         })
     }
@@ -135,7 +137,7 @@ public class Participant {
      */
     @discardableResult public func setRole(_ role: ParticipantRole) -> Promise<Void> {
         let requestDTO = [ "role":  role.rawValue ]
-        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.role = role
         })
     }
@@ -169,7 +171,7 @@ public class Participant {
      */
     @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
         let requestDTO = [ "layout":  layout.rawValue ]
-        return context.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.layout = layout
         })
     }
@@ -260,29 +262,29 @@ public class Participant {
         let name = dto["name"] as! String
         if (self.name != name) {
             self.name = name
-            context.fireOnParticipantNameChanged(self)
+            session.fireOnParticipantNameChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
-            context.fireOnParticipantRoleChanged(self)
+            session.fireOnParticipantRoleChanged(self)
         }
         let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
-            context.fireOnParticipantLayoutChanged(self)
+            session.fireOnParticipantLayoutChanged(self)
         }
         let media = dto["media"] as! [String: Any]
         if (subscription.isReceivingAudio() != (media["audio"] as! Bool) || subscription.isReceivingVideo() != (media["video"] as! Bool)) {
             subscription.setReceivingAudio(media["audio"] as! Bool)
             subscription.setReceivingVideo(media["video"] as! Bool)
-            context.fireOnParticipantMediaChanged(self)
+            session.fireOnParticipantMediaChanged(self)
         }
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
         if (secondarySubscription.isReceivingAudio() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isReceivingVideo() != (secondaryMedia["video"] as! Bool)) {
             secondarySubscription.setReceivingAudio(secondaryMedia["audio"] as! Bool)
             secondarySubscription.setReceivingVideo(secondaryMedia["video"] as! Bool)
-            context.fireOnParticipantSecondaryMediaChanged(self)
+            session.fireOnParticipantSecondaryMediaChanged(self)
         }
     }
 

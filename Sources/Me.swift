@@ -39,8 +39,8 @@ import Promises
  */
 public class Me: Participant {
 
-    override class func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Me {
-        return Me(context, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
+    override class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Me {
+        return Me(session, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
 
     }
 
@@ -48,10 +48,10 @@ public class Me: Participant {
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 
-    private init(_ context: ConferenceContext, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout) {
-        self.publication = WebRtcPublication(context, "/participants/" + id + "/media")
-        self.secondaryPublication = WebRtcPublication(context, "/participants/" + id + "/secondaryMedia")
-        super.init(context, id, name, role, layout, false, false, false, false)
+    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout) {
+        self.publication = WebRtcPublication(session, "/participants/" + id + "/media")
+        self.secondaryPublication = WebRtcPublication(session, "/participants/" + id + "/secondaryMedia")
+        super.init(session, id, name, role, layout, false, false, false, false)
     }
 
     /**
@@ -274,8 +274,8 @@ public class Me: Participant {
      * - Tag: Me.sendMessageToApplication
      */
     @discardableResult public func sendMessageToApplication(_ message: String) -> Promise<Void> {
-        let requestDTO: [String: Any] = [ "sendTo":  context.getApplicationId(), "text":  message, "persistent":  false ]
-        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        let requestDTO: [String: Any] = [ "sendTo":  session.getApplicationId(), "text":  message, "persistent":  false ]
+        return session.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -292,7 +292,7 @@ public class Me: Participant {
      */
     @discardableResult public func sendMessageTo(_ message: String, _ participant: Participant) -> Promise<Void> {
         let requestDTO: [String: Any] = [ "sendTo":  participant.getId(), "text":  message, "persistent":  false ]
-        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        return session.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     /**
@@ -308,25 +308,25 @@ public class Me: Participant {
      * - Tag: Me.sendMessageToAll
      */
     @discardableResult public func sendMessageToAll(_ message: String) -> Promise<Void> {
-        let requestDTO: [String: Any] = [ "sendTo":  context.getConferenceId(), "text":  message, "persistent":  false ]
-        return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
+        let requestDTO: [String: Any] = [ "sendTo":  session.getConferenceId(), "text":  message, "persistent":  false ]
+        return session.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
     override func update(_ dto: [String : Any]) {
         let name = dto["name"] as! String
         if (self.name != name) {
             self.name = name
-            context.fireOnMeNameChanged(self)
+            session.fireOnMeNameChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
-            context.fireOnMeRoleChanged(self)
+            session.fireOnMeRoleChanged(self)
         }
         let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
-            context.fireOnMeLayoutChanged(self)
+            session.fireOnMeLayoutChanged(self)
         }
     }
 

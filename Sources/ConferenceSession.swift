@@ -3,10 +3,10 @@ import Starscream
 import Promises
 
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
-class ConferenceContext {
+class ConferenceSession {
 
     // Thread-Safety: immutable references to thread-safe objects
-    private let currentContext = DispatchSpecificKey<ConferenceContext>()
+    private let currentContext = DispatchSpecificKey<ConferenceSession>()
     private let conferenceURI: String
     private var token: String
     private let listener: ConferenceListener
@@ -48,7 +48,7 @@ class ConferenceContext {
         var joined = false
         let recover: ((Error) -> Void) = { error in
             if (joined) {
-                print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
+                print("Conference session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.notifications.removeAll()
                 self.recoveryWorkItem = self.scheduleOnMainThread({ self.ws.open() }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
@@ -58,7 +58,7 @@ class ConferenceContext {
         }
         ws = ConferenceWebSocket(self)
         ws.onOpened = {
-            print("Participant session opened")
+            print("Conference session opened")
             self.newHttpGet("/?detailed=true").then({ responseDTO in
                 if self.conference == nil {
                     self.conference = Conference.fromDTO(self, responseDTO)
@@ -82,10 +82,10 @@ class ConferenceContext {
             }
         }
         ws.onStagnated = {
-            print("Participant session stagnated")
+            print("Conference session stagnated")
         }
         ws.onRecovered = {
-            print("Participant session recovered")
+            print("Conference session recovered")
         }
         ws.onClosed = { code in
             switch (code) {

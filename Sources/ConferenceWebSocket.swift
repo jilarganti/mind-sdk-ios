@@ -4,16 +4,16 @@ import Starscream
 // Thread-Safety: any public method and callbacks can be called on the main thread only
 class ConferenceWebSocket {
 
-    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
-    private let context: ConferenceContext
+    // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
+    private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
     private var ws: WebSocket!
     private var pingWorkItem: DispatchWorkItem!
     private var stagnated: Bool
 
-    init(_ context: ConferenceContext) {
-        self.context = context
+    init(_ session: ConferenceSession) {
+        self.session = session
         self.stagnated = false
     }
 
@@ -29,9 +29,9 @@ class ConferenceWebSocket {
 
     func open() {
         self.close(false)
-        let ws = self.context.newWebSocket()
+        let ws = self.session.newWebSocket()
         ws.onConnect = {
-            self.context.executeOnMainThread {
+            self.session.executeOnMainThread {
                 if (self.ws === ws) {
                     ws.onText!("pong")
                     self.onOpened()
@@ -39,7 +39,7 @@ class ConferenceWebSocket {
             }
         }
         ws.onText = { text in
-            self.context.executeOnMainThread {
+            self.session.executeOnMainThread {
                 if (self.ws === ws) {
                     if (self.stagnated) {
                         self.stagnated = false
@@ -48,9 +48,9 @@ class ConferenceWebSocket {
                     if self.pingWorkItem != nil {
                         self.pingWorkItem.cancel()
                     }
-                    self.pingWorkItem = self.context.scheduleOnMainThread({
+                    self.pingWorkItem = self.session.scheduleOnMainThread({
                         ws.write(string: "ping")
-                        self.pingWorkItem = self.context.scheduleOnMainThread({
+                        self.pingWorkItem = self.session.scheduleOnMainThread({
                             self.stagnated = true
                             self.onStagnated()
                         }, 5000)
@@ -62,7 +62,7 @@ class ConferenceWebSocket {
             }
         }
         ws.onDisconnect = { error in
-            self.context.executeOnMainThread({
+            self.session.executeOnMainThread({
                 if (self.ws === ws) {
                     self.close(false)
                     self.onClosed((error as? WSError)?.code ?? 1006)

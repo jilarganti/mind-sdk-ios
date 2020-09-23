@@ -10,8 +10,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     // Thread-Safety: immutable references to thread-safe objects
     private let subscribeURI: String
 
-    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
-    private let context: ConferenceContext
+    // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
+    private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
     private var receivingAudio: Bool
@@ -37,9 +37,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var videoTotalFreezesDuration: Int64
     private var transports: [String]
 
-    init(_ context: ConferenceContext, _ mediaURI: String, _ receivingAudio: Bool, _ receivingVideo: Bool) {
+    init(_ session: ConferenceSession, _ mediaURI: String, _ receivingAudio: Bool, _ receivingVideo: Bool) {
         self.subscribeURI = mediaURI + "/subscribe"
-        self.context = context
+        self.session = session
         self.receivingAudio = receivingAudio
         self.receivingVideo = receivingVideo
         self.audioTotalDuration = 0
@@ -156,23 +156,23 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (self.recoveryStartTimestamp == nil) {
                 self.recoveryStartTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
             }
-            self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.acquire() }, self.recoveryDelay * 1000)
+            self.recoveryWorkItem = self.session.scheduleOnMainThread({ self.acquire() }, self.recoveryDelay * 1000)
             self.recoveryDelay = min(self.recoveryDelay + 1, 10)
         }
         if (pc == nil) {
             pc = MindSDK.createPeerConnection()
             let PC = pc
             pc.onIceGatheringStateChange = { iceGatheringState in
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
                             let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
-                            self.context.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                            self.session.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
                                         let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
                                         self.pc.setRemoteDescription(description, completionHandler: { error in
-                                            self.context.executeOnMainThread {
+                                            self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
@@ -192,7 +192,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 }
             }
             pc.onConnectionStateChange = { connectionState in
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         switch (connectionState) {
                             case .connected:
@@ -216,18 +216,18 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 }
             }
             pc.onRenegotiationNeeded = {
-                self.context.executeOnMainThread {
+                self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
                             DispatchQueue.global(qos: .background).async {
                                 if (self.pc === PC) {
                                     if let error = error {
-                                        self.context.executeOnMainThread {
+                                        self.session.executeOnMainThread {
                                             recover(error)
                                         }
                                     } else {
                                         self.pc.setLocalDescription(description!, completionHandler: { error in
-                                            self.context.executeOnMainThread {
+                                            self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
@@ -253,7 +253,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (statisticsUpdatingWorkItem == nil) {
                 oldStatistics = nil
                 updateStatistics()
-                statisticsUpdatingWorkItem = context.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
+                statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
         if (audioConsumers.count > 0 && receivingAudio) {

@@ -32,22 +32,22 @@ import Promises
  */
 public class Conference: Hashable {
 
-    static func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Conference {
+    static func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Conference {
         let participantDTOs = dto["participants"] as! [[String: Any]]
-        let me = Me.fromDTO(context, participantDTOs[0])
+        let me = Me.fromDTO(session, participantDTOs[0])
         var participants = [Participant]()
         for i in 1..<participantDTOs.count {
             let participantDTO = participantDTOs[i]
             if (participantDTO["online"] as! Bool) {
-                let participant = Participant.fromDTO(context, participantDTO)
+                let participant = Participant.fromDTO(session, participantDTO)
                 participants.append(participant)
             }
         }
-        return Conference(context, dto["id"] as! String, dto["name"] as! String, (dto["recording"] as! [String: Any])["started"] as! Bool, me, participants)
+        return Conference(session, dto["id"] as! String, dto["name"] as! String, (dto["recording"] as! [String: Any])["started"] as! Bool, me, participants)
     }
 
-    // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
-    private let context: ConferenceContext
+    // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
+    private let session: ConferenceSession
 
     // Thread-Safety: accessed only on the main thread
     private var id: String
@@ -59,14 +59,14 @@ public class Conference: Hashable {
     private let mediaStream: MediaStream
     private var index: [String: Participant]
 
-    init(_ context: ConferenceContext, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
-        self.context = context
+    init(_ session: ConferenceSession, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
+        self.session = session
         self.id = id
         self.name = name
         self.recordingStarted = recordingStarted
         self.me = me
         self.participants = participants
-        self.subscription = WebRtcSubscription(context, "/media", true, true)
+        self.subscription = WebRtcSubscription(session, "/media", true, true)
         self.mediaStream = MediaStream(self.subscription, self.subscription)
         self.index = [String: Participant]()
         self.index[me.getId()] = me
@@ -113,7 +113,7 @@ public class Conference: Hashable {
      */
     @discardableResult public func setName(_ name: String) -> Promise<Void> {
         let requestDTO = [ "name":  name ]
-        return context.newHttpPatch("/", requestDTO).then({ responseDTO in
+        return session.newHttpPatch("/", requestDTO).then({ responseDTO in
             self.name = name
         })
     }
@@ -175,7 +175,7 @@ public class Conference: Hashable {
      */
     @discardableResult public func startRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
-        return context.newHttpPost("/recording/start", requestDTO).then({ responseDTO in
+        return session.newHttpPost("/recording/start", requestDTO).then({ responseDTO in
             self.recordingStarted = true
         })
     }
@@ -192,7 +192,7 @@ public class Conference: Hashable {
      */
     @discardableResult public func stopRecording() -> Promise<Void> {
         let requestDTO: [String: Any] = [:]
-        return context.newHttpPost("/recording/stop", requestDTO).then({ responseDTO in
+        return session.newHttpPost("/recording/stop", requestDTO).then({ responseDTO in
             self.recordingStarted = false
         })
     }
@@ -207,7 +207,7 @@ public class Conference: Hashable {
      * - Tag: Conference.getRecordingURL
      */
     public func getRecordingURL() -> String {
-        return context.getRecordingURL()
+        return session.getRecordingURL()
     }
 
     /**
@@ -228,7 +228,7 @@ public class Conference: Hashable {
         if (index[participant.getId()] == nil) {
             participants.append(participant)
             index[participant.getId()] = participant
-            context.fireOnParticipantJoined(participant)
+            session.fireOnParticipantJoined(participant)
         }
     }
 
@@ -236,22 +236,22 @@ public class Conference: Hashable {
         if (index[participant.getId()] != nil) {
             index.removeValue(forKey: participant.getId())
             participants.remove(at: participants.firstIndex(where: {$0 === participant})!)
-            context.fireOnParticipantExited(participant)
+            session.fireOnParticipantExited(participant)
         }
     }
 
     func update(_ dto: [String: Any]) {
         if (name != (dto["name"] as! String)) {
             name = dto["name"] as! String
-            context.fireOnConferenceNameChanged(self)
+            session.fireOnConferenceNameChanged(self)
         }
         let recording = dto["recording"] as! [String: Any]
         if (recordingStarted != recording["started"] as! Bool) {
             recordingStarted = recording["started"] as! Bool
             if (recordingStarted) {
-                context.fireOnConferenceRecordingStarted(self)
+                session.fireOnConferenceRecordingStarted(self)
             } else {
-                context.fireOnConferenceRecordingStopped(self)
+                session.fireOnConferenceRecordingStopped(self)
             }
         }
     }
