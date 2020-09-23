@@ -7,7 +7,7 @@ class ConferenceSession {
 
     // Thread-Safety: immutable references to thread-safe objects
     private let currentContext = DispatchSpecificKey<ConferenceSession>()
-    private let conferenceURI: String
+    private let uri: String
     private var token: String
     private let listener: ConferenceListener
 
@@ -22,8 +22,8 @@ class ConferenceSession {
 
     private var notifications: [String]
 
-    init(_ conferenceURI: String, _ token: String, _ listener: ConferenceListener) {
-        self.conferenceURI = conferenceURI.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+    init(_ uri: String, _ token: String, _ listener: ConferenceListener) {
+        self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.token = token
         self.listener = listener
         self.destroyed = true
@@ -31,15 +31,15 @@ class ConferenceSession {
     }
 
     func getApplicationId() -> String {
-        return conferenceURI.components(separatedBy: "/")[3]
+        return uri.components(separatedBy: "/")[3]
     }
 
     func getConferenceId() -> String {
-        return conferenceURI.components(separatedBy: "/")[4]
+        return uri.components(separatedBy: "/")[4]
     }
 
     func getRecordingURL() -> String {
-        return conferenceURI + "/recording?access_token=" + token
+        return uri + "/recording?access_token=" + token
     }
 
     func open() -> Promise<Conference> {
@@ -163,7 +163,7 @@ class ConferenceSession {
 
     @discardableResult func newHttpGet(_ relativeURI: String, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: conferenceURI + relativeURI)
+        var request = createURLRequest(url: uri + relativeURI)
         request.httpMethod = "GET"
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
@@ -181,7 +181,7 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.uri + relativeURI) :  \(response.statusCode)"]))
                     }
                 }
             } catch {
@@ -195,7 +195,7 @@ class ConferenceSession {
 
     @discardableResult func newHttpPost(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: conferenceURI + relativeURI)
+        var request = createURLRequest(url: uri + relativeURI)
         request.httpMethod = "POST"
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
@@ -214,7 +214,7 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.uri + relativeURI) :  \(response.statusCode)"]))
                     }
                 }
             } catch {
@@ -228,7 +228,7 @@ class ConferenceSession {
 
     @discardableResult func newHttpPatch(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: conferenceURI + relativeURI)
+        var request = createURLRequest(url: uri + relativeURI)
         request.httpMethod = "PATCH"
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
@@ -247,7 +247,7 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't PATCH to \(self.conferenceURI + relativeURI) :  \(response.statusCode)"]))
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't PATCH to \(self.uri + relativeURI) :  \(response.statusCode)"]))
                     }
                 }
             } catch {
@@ -260,7 +260,7 @@ class ConferenceSession {
     }
 
     func newWebSocket() -> WebSocket {
-        var request = createURLRequest(url: conferenceURI)
+        var request = createURLRequest(url: uri)
         request.timeoutInterval = 10
         return WebSocket(request: request)
     }
