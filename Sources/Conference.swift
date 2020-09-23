@@ -59,7 +59,7 @@ public class Conference: Hashable {
     private let mediaStream: MediaStream
     private var index: [String: Participant]
 
-    init(_ session: ConferenceSession, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
+    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
         self.session = session
         self.id = id
         self.name = name
