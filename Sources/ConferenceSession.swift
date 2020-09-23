@@ -114,6 +114,7 @@ class ConferenceSession {
         }
         if (conference != nil) {
             conference.destroy()
+            conference = nil
         }
         if (ws != nil) {
             ws.close()
