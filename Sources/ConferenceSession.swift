@@ -42,7 +42,7 @@ class ConferenceSession {
         return conferenceURI + "/recording?access_token=" + token
     }
 
-    func prepare() -> Promise<Conference> {
+    func open() -> Promise<Conference> {
         destroyed = false
         let result = Promise<Conference>.pending()
         var joined = false
@@ -107,7 +107,7 @@ class ConferenceSession {
         return result
     }
 
-    func destroy() {
+    func close() {
         if (recoveryWorkItem != nil) {
             recoveryWorkItem.cancel()
             recoveryWorkItem = nil

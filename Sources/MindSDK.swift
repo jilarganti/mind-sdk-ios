@@ -121,7 +121,7 @@ public class MindSDK {
         }
         class DefaultConferenceListener: ConferenceListener {}
         let session = ConferenceSession(uri, token, listener ?? DefaultConferenceListener())
-        return session.prepare().then({ conference in
+        return session.open().then({ conference in
             sessions[conference] = session
         })
     }
@@ -137,7 +137,7 @@ public class MindSDK {
      */
     public static func exit(_ conference: Conference) {
         if let session = sessions.removeValue(forKey: conference) {
-            session.destroy()
+            session.close()
         }
     }
 
