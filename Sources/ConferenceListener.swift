@@ -196,71 +196,71 @@ public protocol ConferenceListener {
 public extension ConferenceListener {
 
     func onConferenceNameChanged(_ conference: Conference) {
-        print("Conference listener `onConferenceNameChanged` not overridden")
+        print("Conference \(conference.getId()) name changed: " + conference.getName())
     }
 
     func onConferenceRecordingStarted(_ conference: Conference) {
-        print("Conference listener `onConferenceRecordingStarted` method not overridden")
+        print("Conference \(conference.getId()) recording started")
     }
 
     func onConferenceRecordingStopped(_ conference: Conference) {
-        print("Conference listener `onConferenceRecordingStopped` method not overridden")
+        print("Conference \(conference.getId()) recording stopped")
     }
 
     func onConferenceEnded(_ conference: Conference) {
-        print("Conference listener `onConferenceEnded` method not overridden")
+        print("Conference \(conference.getId()) ended")
     }
 
     func onParticipantJoined(_ participant: Participant) {
-        print("Conference listener `onParticipantJoined` method not overridden")
+        print("Participant \(participant.getId()) joined")
     }
 
     func onParticipantExited(_ participant: Participant) {
-        print("Conference listener `onParticipantExited` method not overridden")
+        print("Participant \(participant.getId()) exited")
     }
 
     func onParticipantNameChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantNameChanged` method not overridden")
+        print("Participant \(participant.getId()) name changed: \(participant.getName())")
     }
 
     func onParticipantRoleChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantRoleChanged` method not overridden")
+        print("Participant \(participant.getId()) role changed: \(participant.getRole())")
     }
 
     func onParticipantLayoutChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantLayoutChanged` method not overridden")
+        print("Participant \(participant.getId()) layout changed: \(participant.getLayout())")
     }
 
     func onParticipantMediaChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantMediaChanged` method not overridden")
+        print("Participant \(participant.getId()) media changed: \(participant.isStreamingAudio()), \(participant.isStreamingVideo())")
     }
 
     func onParticipantSecondaryMediaChanged(_ participant: Participant) {
-        print("Conference listener `onParticipantSecondaryMediaChanged` method not overridden")
+        print("Participant \(participant.getId()) secondary media changed: \(participant.isStreamingSecondaryAudio()), \(participant.isStreamingSecondaryVideo())")
     }
 
     func onMeExpelled(_ me: Me) {
-        print("Conference listener `onMeExpelled` method not overridden")
+        print("Me \(me.getId()) expelled")
     }
 
     func onMeNameChanged(_ me: Me) {
-        print("Conference listener `onMeNameChanged` method not overridden")
+        print("Me \(me.getId()) name changed: \(me.getName())")
     }
 
     func onMeRoleChanged(_ me: Me) {
-        print("Conference listener `onMeRoleChanged` method not overridden")
+        print("Me \(me.getId()) role changed: \(me.getRole())")
     }
 
     func onMeLayoutChanged(_ me: Me) {
-        print("Conference listener `onMeLayoutChanged` method not overridden")
+        print("Me \(me.getId()) layout changed: \(me.getLayout())")
     }
 
     func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
-        print("Conference listener `onMeReceivedMessageFromApplication` method not overridden")
+        print("Me \(me.getId()) received message from the application: \(message)")
     }
 
     func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
-        print("Conference listener `onMeReceivedMessageFromParticipant` method not overridden")
+        print("Me \(me.getId()) received message from participant \(participant.getId()): \(message)")
     }
 
 }
