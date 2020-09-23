@@ -30,125 +30,49 @@ import Promises
  *
  *  - Tag: Conference
  */
-public class Conference {
+public class Conference: Hashable {
 
-    // Thread-Safety: immutable references to thread-safe objects
-    private let uri: String
-    private let subscription: WebRtcSubscription
-    private let mediaStream: MediaStream
+    static func fromDTO(_ context: ConferenceContext, _ dto: [String: Any]) -> Conference {
+        let participantDTOs = dto["participants"] as! [[String: Any]]
+        let me = Me.fromDTO(context, participantDTOs[0])
+        var participants = [Participant]()
+        for i in 1..<participantDTOs.count {
+            let participantDTO = participantDTOs[i]
+            if (participantDTO["online"] as! Bool) {
+                let participant = Participant.fromDTO(context, participantDTO)
+                participants.append(participant)
+            }
+        }
+        return Conference(context, dto["id"] as! String, dto["name"] as! String, (dto["recording"] as! [String: Any])["started"] as! Bool, me, participants)
+    }
 
     // Thread-Safety: all methods of `context` except `executeOnMainThread` are accessed on the main thread only
     private let context: ConferenceContext
 
     // Thread-Safety: accessed only on the main thread
-    private var ws: ConferenceWebSocket!
-    private var recoveryDelay: Int = 0
-    private var recoveryWorkItem: DispatchWorkItem!
-    private var notifications: [String]
-    private var name: String!
-    private var me: Me!
+    private var id: String
+    private var name: String
+    private var recordingStarted: Bool
+    private var me: Me
     private var participants: [Participant]
+    private let subscription: WebRtcSubscription
+    private let mediaStream: MediaStream
     private var index: [String: Participant]
-    private var recordingURL: String!
-    private var recordingStarted: Bool = false
 
-    init(_ uri: String, _ listener: ConferenceListener) {
-        self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
-        self.name = nil
-        self.participants = [Participant]()
-        self.index = [String: Participant]()
-        self.notifications = [String]()
-        self.context = ConferenceContext(self.uri, listener)
+    init(_ context: ConferenceContext, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
+        self.context = context
+        self.id = id
+        self.name = name
+        self.recordingStarted = recordingStarted
+        self.me = me
+        self.participants = participants
         self.subscription = WebRtcSubscription(context, "/media", true, true)
-        self.mediaStream = MediaStream(subscription, subscription)
-    }
-
-    @discardableResult func join(token: String) -> Promise<Me> {
-        let result = Promise<Me>.pending()
-        recordingURL = self.uri + "/recording?access_token=" + token
-        context.prepare(token)
-        var joined = false
-        let recover: ((Error) -> Void) = { error in
-            if (joined) {
-                print("Participant session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
-                self.notifications.removeAll()
-                self.recoveryWorkItem = self.context.scheduleOnMainThread({ self.ws.open() }, self.recoveryDelay * 1000)
-                self.recoveryDelay = min(self.recoveryDelay + 1, 10)
-            } else {
-                result.reject(error)
-            }
-        }
-        ws = ConferenceWebSocket(context)
-        ws.onOpened = {
-            print("Participant session opened")
-            self.context.newHttpGet("/?detailed=true").then({ responseDTO in
-                if self.me == nil {
-                    self.me = Me.fromDTO(self.context, (responseDTO["participants"] as! [Any])[0] as! [String: Any])
-                    self.index["/participants/" + self.me.getId()] = self.me
-                    self.updateEntireModel(responseDTO, false)
-                } else {
-                    self.updateEntireModel(responseDTO, true)
-                }
-                self.recoveryDelay = 0
-                if (!joined) {
-                    joined = true
-                    result.fulfill(self.me)
-                    self.processNotifications()
-                }
-            }).catch({ error in
-                recover(error)
-            })
-        }
-        ws.onMessageReceived = { notification in
-            self.notifications.append(notification)
-            if (joined) {
-                self.processNotifications()
-            }
-        }
-        ws.onStagnated = {
-            print("Participant session stagnated")
-        }
-        ws.onRecovered = {
-            print("Participant session recovered")
-        }
-        ws.onClosed = { code in
-            switch (code) {
-                case 4000:
-                    self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
-                    if (joined) {
-                        self.processNotifications()
-                    }
-                case 4001:
-                    self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
-                    if (joined) {
-                        self.processNotifications()
-                    }
-                default:
-                    recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
-            }
-        }
-        ws.open()
-        return result
-    }
-
-    func exit() {
-        if (recoveryWorkItem != nil) {
-            recoveryWorkItem.cancel()
-            recoveryWorkItem = nil
-        }
-        if (me != nil) {
-            me.destroy()
-            me = nil
-        }
+        self.mediaStream = MediaStream(self.subscription, self.subscription)
+        self.index = [String: Participant]()
+        self.index[me.getId()] = me
         for participant in participants {
-            participant.destroy()
+            self.index[participant.getId()] = participant
         }
-        subscription.destroy()
-        if (ws != nil) {
-            ws.close()
-            ws = nil
-        }
-        context.destroy()
     }
 
     /**
@@ -159,7 +83,7 @@ public class Conference {
      * - Tag: Conference.getId
      */
     public func getId() -> String {
-        return context.getConferenceId()
+        return id
     }
 
     /**
@@ -225,7 +149,7 @@ public class Conference {
      * - Tag: Conference.getParticipantById
      */
     public func getParticipantById(_ participantId: String) -> Participant? {
-        return index["/participants/" + participantId]
+        return index[participantId]
     }
 
     /**
@@ -283,7 +207,7 @@ public class Conference {
      * - Tag: Conference.getRecordingURL
      */
     public func getRecordingURL() -> String {
-        return recordingURL
+        return context.getRecordingURL()
     }
 
     /**
@@ -300,134 +224,52 @@ public class Conference {
         return mediaStream
     }
 
-    private func updateEntireModel(_ dto: [String: Any], _ fire: Bool) {
-        updateModelItem("/", dto, fire)
-        let participantDTOs = dto["participants"] as! [[String: Any]]
-        // Build a set of IDs of online participants
-        var onlineParticipantIDs = Set<String>()
-        for i in 0..<participantDTOs.count {
-            let participantDTO = participantDTOs[i]
-            if (participantDTO["online"] as! Bool) {
-                onlineParticipantIDs.insert(participantDTO["id"] as! String)
-            }
-        }
-        // Remove missing and offline participants
-        for i in (0..<self.participants.count).reversed() {
-            if(!onlineParticipantIDs.contains(self.participants[i].getId())) {
-                deleteModelItem("/participants/" + self.participants[i].getId(), fire)
-            }
-        }
-        // Update existent participants and add new participants
-        for i in 0..<participantDTOs.count {
-            let participant = participantDTOs[i]
-            if (participant["online"] as! Bool) {
-                if (index["/participants/" + (participant["id"] as! String)] != nil) {
-                    updateModelItem("/participants/" + (participant["id"] as! String), participant, fire)
-                } else {
-                    createModelItem("/participants/" + (participant["id"] as! String), participant, fire)
-                }
-            }
+    func addParticipant(_ participant: Participant) {
+        if (index[participant.getId()] == nil) {
+            participants.append(participant)
+            index[participant.getId()] = participant
+            context.fireOnParticipantJoined(participant)
         }
     }
 
-    private func createModelItem(_ location: String, _ dto: [String: Any], _ fire: Bool) {
-        if (location.starts(with: "/participants/")) {
-            if (dto["online"] as! Bool) {
-                let participant = Participant.fromDTO(context, dto)
-                participants.append(participant)
-                index[location] = participant
-                if (fire) {
-                    context.fireOnParticipantJoined(participant)
-                }
-            }
-        } else if (location.starts(with: "/messages/")) {
-            let sentBy = dto["sentBy"] as! String
-            if (fire) {
-                if (sentBy == context.getApplicationId()) {
-                    context.fireOnMeReceivedMessageFromApplication(me, dto["text"] as! String)
-                } else {
-                    context.fireOnMeReceivedMessageFromParticipant(me, dto["text"] as! String, getParticipantById(sentBy)!)
-                }
-            }
+    func removeParticipant(_ participant: Participant) {
+        if (index[participant.getId()] != nil) {
+            index.removeValue(forKey: participant.getId())
+            participants.remove(at: participants.firstIndex(where: {$0 === participant})!)
+            context.fireOnParticipantExited(participant)
         }
     }
 
-    private func updateModelItem(_ location: String, _ dto: [String: Any], _ fire: Bool) {
-        if (location == "/") {
-            update(dto, fire)
-        } else if (location.starts(with: "/participants/")) {
-            if (dto["online"] as! Bool) {
-                if (index[location] != nil) {
-                    let participant = index[location]!
-                    participant.update(dto, fire)
-                } else {
-                    createModelItem(location, dto, fire)
-                }
-            } else {
-                deleteModelItem(location, fire)
-            }
-        }
-    }
-
-    private func deleteModelItem(_ location: String, _ fire: Bool) {
-        if (location == "/") {
-            context.fireOnConferenceEnded(self)
-            MindSDK.exit(self)
-        } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
-            context.fireOnMeExpelled(me)
-            MindSDK.exit(self)
-        } else if (location.starts(with: "/participants/") && index[location] != nil) {
-            let participant = index[location]!
-            if let participantIndex = self.participants.firstIndex(where: {$0 === participant}) {
-                self.participants.remove(at: participantIndex)
-                index.removeValue(forKey: location)
-                if (fire) {
-                    context.fireOnParticipantExited(participant)
-                }
-            }
-        }
-
-    }
-
-    private func processNotifications() {
-        for notification in notifications {
-            do {
-                let json = try JSONSerialization.jsonObject(with: notification.data(using: .utf8)!, options: []) as! [String: Any]
-                switch (json["type"] as! String) {
-                    case "created":
-                        self.createModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
-                    case "updated":
-                        self.updateModelItem(json["location"] as! String, json["resource"] as! [String: Any], true)
-                    case "deleted":
-                        self.deleteModelItem(json["location"] as! String, true)
-                    default:
-                        break
-                }
-            } catch {
-                print("Can't parse notification `\(notification)`: \(error)")
-            }
-        }
-        notifications.removeAll()
-    }
-
-    private func update(_ dto: [String: Any], _ fire: Bool) {
+    func update(_ dto: [String: Any]) {
         if (name != (dto["name"] as! String)) {
-            name = dto["name"] as? String
-            if (fire) {
-                context.fireOnConferenceNameChanged(self)
-            }
+            name = dto["name"] as! String
+            context.fireOnConferenceNameChanged(self)
         }
         let recording = dto["recording"] as! [String: Any]
         if (recordingStarted != recording["started"] as! Bool) {
             recordingStarted = recording["started"] as! Bool
-            if (fire) {
-                if (recordingStarted) {
-                    context.fireOnConferenceRecordingStarted(self)
-                } else {
-                    context.fireOnConferenceRecordingStopped(self)
-                }
+            if (recordingStarted) {
+                context.fireOnConferenceRecordingStarted(self)
+            } else {
+                context.fireOnConferenceRecordingStopped(self)
             }
         }
+    }
+
+    func destroy() {
+        me.destroy()
+        for participant in participants {
+            participant.destroy()
+        }
+        subscription.destroy()
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+
+    public static func == (lhs: Conference, rhs: Conference) -> Bool {
+        return lhs === rhs
     }
 
 }

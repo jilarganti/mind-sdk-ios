@@ -256,43 +256,33 @@ public class Participant {
         return secondaryMediaStream
     }
 
-    func update(_ dto: [String: Any], _ fire: Bool) {
+    func update(_ dto: [String: Any]) {
         let name = dto["name"] as! String
         if (self.name != name) {
             self.name = name
-            if (fire) {
-                context.fireOnParticipantNameChanged(self)
-            }
+            context.fireOnParticipantNameChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
-            if (fire) {
-                context.fireOnParticipantRoleChanged(self)
-            }
+            context.fireOnParticipantRoleChanged(self)
         }
         let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
-            if (fire) {
-                context.fireOnParticipantLayoutChanged(self)
-            }
+            context.fireOnParticipantLayoutChanged(self)
         }
         let media = dto["media"] as! [String: Any]
         if (subscription.isReceivingAudio() != (media["audio"] as! Bool) || subscription.isReceivingVideo() != (media["video"] as! Bool)) {
             subscription.setReceivingAudio(media["audio"] as! Bool)
             subscription.setReceivingVideo(media["video"] as! Bool)
-            if (fire) {
-                context.fireOnParticipantMediaChanged(self)
-            }
+            context.fireOnParticipantMediaChanged(self)
         }
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
         if (secondarySubscription.isReceivingAudio() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isReceivingVideo() != (secondaryMedia["video"] as! Bool)) {
             secondarySubscription.setReceivingAudio(secondaryMedia["audio"] as! Bool)
             secondarySubscription.setReceivingVideo(secondaryMedia["video"] as! Bool)
-            if (fire) {
-                context.fireOnParticipantSecondaryMediaChanged(self)
-            }
+            context.fireOnParticipantSecondaryMediaChanged(self)
         }
     }
 

@@ -312,27 +312,21 @@ public class Me: Participant {
         return context.newHttpPost("/messages", requestDTO).then({ responseDTO in })
     }
 
-    override func update(_ dto: [String : Any], _ fire: Bool) {
+    override func update(_ dto: [String : Any]) {
         let name = dto["name"] as! String
         if (self.name != name) {
             self.name = name
-            if (fire) {
-                context.fireOnMeNameChanged(self)
-            }
+            context.fireOnMeNameChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
             self.role = role
-            if (fire) {
-                context.fireOnMeRoleChanged(self)
-            }
+            context.fireOnMeRoleChanged(self)
         }
         let layout = ConferenceLayout.fromString(dto["layout"] as! String)
         if (self.layout != layout) {
             self.layout = layout
-            if (fire) {
-                context.fireOnMeLayoutChanged(self)
-            }
+            context.fireOnMeLayoutChanged(self)
         }
     }
 

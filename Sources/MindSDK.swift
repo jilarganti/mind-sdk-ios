@@ -28,6 +28,8 @@ import WebRTC
  */
 public class MindSDK {
 
+    private static var contexts = [Conference: ConferenceContext]()
+
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var microphone: Microphone!
     private static var camera: Camera!
@@ -118,9 +120,9 @@ public class MindSDK {
             preconditionFailure("Conference URI is malformed")
         }
         class DefaultConferenceListener: ConferenceListener {}
-        let conference = Conference(uri, listener ?? DefaultConferenceListener())
-        return conference.join(token: token).then({ me in
-            return conference
+        let context = ConferenceContext(uri, token, listener ?? DefaultConferenceListener())
+        return context.prepare().then({ conference in
+            contexts[conference] = context
         })
     }
 
@@ -134,7 +136,9 @@ public class MindSDK {
      * - Tag: MindSDK.exit
      */
     public static func exit(_ conference: Conference) {
-        conference.exit()
+        if let context = contexts.removeValue(forKey: conference) {
+            context.destroy()
+        }
     }
 
     static func createPeerConnection() -> RTCPeerConnection {
