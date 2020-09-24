@@ -96,8 +96,6 @@ public class MindSDK {
         if (audioSupplier == nil && videoSupplier == nil) {
             preconditionFailure("Can't create MediaStream of `nil` audio supplier and `nil` video supplier")
         }
-        objc_sync_enter(self)
-        defer { objc_sync_exit(self) }
         return MediaStream(audioSupplier, videoSupplier)
     }
 
