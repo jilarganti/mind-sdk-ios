@@ -14,8 +14,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
-    private var receivingAudio: Bool
-    private var receivingVideo: Bool
+    private var audioEnabled: Bool
+    private var videoEnabled: Bool
     private var pc: RTCPeerConnection!
     private var recoveryWorkItem: DispatchWorkItem!
     private var recoveryDelay:Int = 0
@@ -37,11 +37,11 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var videoTotalFreezesDuration: Int64
     private var transports: [String]
 
-    init(_ session: ConferenceSession, _ mediaURI: String, _ receivingAudio: Bool, _ receivingVideo: Bool) {
+    init(_ session: ConferenceSession, _ mediaURI: String, _ audioEnabled: Bool, _ videoEnabled: Bool) {
         self.subscribeURI = mediaURI + "/subscribe"
         self.session = session
-        self.receivingAudio = receivingAudio
-        self.receivingVideo = receivingVideo
+        self.audioEnabled = audioEnabled
+        self.videoEnabled = videoEnabled
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
         self.audioTotalSilenceDuration = 0
@@ -51,14 +51,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         self.transports = []
     }
 
-    func isReceivingAudio() -> Bool {
-        return receivingAudio
+    func isAudioEnabled() -> Bool {
+        return audioEnabled
     }
 
-    func setReceivingAudio(_ receivingAudio: Bool) {
-        if (self.receivingAudio != receivingAudio) {
-            self.receivingAudio = receivingAudio
-            if (audioConsumers.count > 0 && receivingAudio || videoConsumers.count > 0 && receivingVideo) {
+    func setAudioEnabled(_ audioEnabled: Bool) {
+        if (self.audioEnabled != audioEnabled) {
+            self.audioEnabled = audioEnabled
+            if (audioConsumers.count > 0 && audioEnabled || videoConsumers.count > 0 && videoEnabled) {
                 acquire()
             } else {
                 release()
@@ -66,14 +66,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         }
     }
 
-    func isReceivingVideo() -> Bool {
-        return receivingVideo
+    func isVideoEnabled() -> Bool {
+        return videoEnabled
     }
 
-    func setReceivingVideo(_ receivingVideo: Bool) {
-        if (self.receivingVideo != receivingVideo) {
-            self.receivingVideo = receivingVideo
-            if (audioConsumers.count > 0 && receivingAudio || videoConsumers.count > 0 && receivingVideo) {
+    func setVideoEnabled(_ videoEnabled: Bool) {
+        if (self.videoEnabled != videoEnabled) {
+            self.videoEnabled = videoEnabled
+            if (audioConsumers.count > 0 && audioEnabled || videoConsumers.count > 0 && videoEnabled) {
                 acquire()
             } else {
                 release()
@@ -98,7 +98,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (audioConsumers.insert(consumer).inserted) {
-                if (audioConsumers.count == 1 && receivingAudio) {
+                if (audioConsumers.count == 1 && audioEnabled) {
                     acquire()
                 } else {
                     consumer.onAudioTrack(audioTrack)
@@ -111,8 +111,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (audioConsumers.remove(consumer) != nil) {
                 consumer.onAudioTrack(nil)
-                if (audioConsumers.count == 0 && receivingAudio) {
-                    if (videoConsumers.count > 0 && receivingVideo) {
+                if (audioConsumers.count == 0 && audioEnabled) {
+                    if (videoConsumers.count > 0 && videoEnabled) {
                         acquire()
                     } else {
                         release()
@@ -125,7 +125,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             if (videoConsumers.insert(consumer).inserted) {
-                if (videoConsumers.count == 1 && receivingVideo) {
+                if (videoConsumers.count == 1 && videoEnabled) {
                     acquire()
                 } else {
                     consumer.onVideoTrack(videoTrack)
@@ -138,8 +138,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (videoConsumers.remove(consumer) != nil) {
                 consumer.onVideoTrack(nil)
-                if (videoConsumers.count == 0 && receivingVideo) {
-                    if (audioConsumers.count > 0 && receivingAudio) {
+                if (videoConsumers.count == 0 && videoEnabled) {
+                    if (audioConsumers.count > 0 && audioEnabled) {
                         acquire()
                     } else {
                         release()
@@ -199,10 +199,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                 self.recoveryDelay = 0
                                 if (self.recoveryStartTimestamp != nil) {
                                     let dT = Int64(Date().timeIntervalSince1970 * 1000) - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
-                                    if (self.receivingAudio) {
+                                    if (self.audioEnabled) {
                                         self.audioTotalRecoveryDuration += dT
                                     }
-                                    if (self.receivingVideo) {
+                                    if (self.videoEnabled) {
                                         self.videoTotalRecoveryDuration += dT
                                     }
                                     self.recoveryStartTimestamp = nil
@@ -256,14 +256,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
-        if (audioConsumers.count > 0 && receivingAudio) {
+        if (audioConsumers.count > 0 && audioEnabled) {
             audioTransceiver.direction = .recvOnly
             fireAudioTrack(audioTransceiver.receiver.track as? RTCAudioTrack)
         } else {
             audioTransceiver.direction = .inactive
             fireAudioTrack(nil)
         }
-        if (videoConsumers.count > 0 && receivingVideo) {
+        if (videoConsumers.count > 0 && videoEnabled) {
             videoTransceiver.direction = .recvOnly
             fireVideoTrack(videoTransceiver.receiver.track as? RTCVideoTrack)
         } else {
@@ -434,7 +434,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                     let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
                     var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.audioTotalDuration, self.audioTotalRecoveryDuration, self.audioTotalSilenceDuration, self.transports)
                     var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.videoTotalDuration, self.videoTotalRecoveryDuration, self.videoTotalFreezesDuration, self.transports)
-                    if (self.receivingAudio) {
+                    if (self.audioEnabled) {
                         self.audioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.audioTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
@@ -454,7 +454,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                                                      self.audioTotalSilenceDuration,
                                                                      self.transports)
                     }
-                    if (self.receivingVideo) {
+                    if (self.videoEnabled) {
                         self.videoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.videoTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)

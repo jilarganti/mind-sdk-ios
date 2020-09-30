@@ -186,7 +186,7 @@ public class Participant {
      * - Tag: Participant.isStreamingAudio
      */
     public func isStreamingAudio() -> Bool {
-        return subscription.isReceivingAudio()
+        return subscription.isAudioEnabled()
     }
 
     /**
@@ -199,7 +199,7 @@ public class Participant {
      * - Tag: Participant.isStreamingVideo
      */
     public func isStreamingVideo() -> Bool {
-        return subscription.isReceivingVideo()
+        return subscription.isVideoEnabled()
     }
 
     /**
@@ -227,7 +227,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryAudio
      */
     public func isStreamingSecondaryAudio() -> Bool {
-        return secondarySubscription.isReceivingAudio()
+        return secondarySubscription.isAudioEnabled()
     }
 
     /**
@@ -240,7 +240,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryVideo
      */
     public func isStreamingSecondaryVideo() -> Bool {
-        return secondarySubscription.isReceivingVideo()
+        return secondarySubscription.isVideoEnabled()
     }
 
     /**
@@ -275,15 +275,15 @@ public class Participant {
             session.fireOnParticipantLayoutChanged(self)
         }
         let media = dto["media"] as! [String: Any]
-        if (subscription.isReceivingAudio() != (media["audio"] as! Bool) || subscription.isReceivingVideo() != (media["video"] as! Bool)) {
-            subscription.setReceivingAudio(media["audio"] as! Bool)
-            subscription.setReceivingVideo(media["video"] as! Bool)
+        if (subscription.isAudioEnabled() != (media["audio"] as! Bool) || subscription.isVideoEnabled() != (media["video"] as! Bool)) {
+            subscription.setAudioEnabled(media["audio"] as! Bool)
+            subscription.setVideoEnabled(media["video"] as! Bool)
             session.fireOnParticipantMediaChanged(self)
         }
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        if (secondarySubscription.isReceivingAudio() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isReceivingVideo() != (secondaryMedia["video"] as! Bool)) {
-            secondarySubscription.setReceivingAudio(secondaryMedia["audio"] as! Bool)
-            secondarySubscription.setReceivingVideo(secondaryMedia["video"] as! Bool)
+        if (secondarySubscription.isAudioEnabled() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isVideoEnabled() != (secondaryMedia["video"] as! Bool)) {
+            secondarySubscription.setAudioEnabled(secondaryMedia["audio"] as! Bool)
+            secondarySubscription.setVideoEnabled(secondaryMedia["video"] as! Bool)
             session.fireOnParticipantSecondaryMediaChanged(self)
         }
     }
