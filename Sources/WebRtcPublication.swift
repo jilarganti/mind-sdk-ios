@@ -68,11 +68,11 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         }
     }
 
-    func hasAudioTrack() -> Bool {
+    func isSendingAudio() -> Bool {
         return audioTrack != nil
     }
 
-    func hasVideoTrack() -> Bool {
+    func isSendingVideo() -> Bool {
         return videoTrack != nil
     }
 
@@ -99,7 +99,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (!destroyed) {
             if (self.audioTrack !== audioTrack) {
                 self.audioTrack = audioTrack
-                if (self.audioTrack != nil || self.videoTrack != nil) {
+                if (isSendingAudio() || isSendingVideo()) {
                     acquire()
                 } else {
                     release()
@@ -112,7 +112,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (!destroyed) {
             if (self.videoTrack !== videoTrack) {
                 self.videoTrack = videoTrack
-                if (self.videoTrack != nil || self.audioTrack != nil) {
+                if (isSendingVideo() || isSendingAudio()) {
                     acquire()
                 } else {
                     release()
@@ -171,10 +171,10 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                                 self.recoveryDelay = 0
                                 if (self.recoveryStartTimestamp != nil) {
                                     let dT = Int64(Date().timeIntervalSince1970 * 1000) - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
-                                    if (self.audioTrack != nil) {
+                                    if (self.isSendingAudio()) {
                                         self.audioTotalRecoveryDuration += dT
                                     }
-                                    if (self.videoTrack != nil) {
+                                    if (self.isSendingVideo()) {
                                         self.videoTotalRecoveryDuration += dT
                                     }
                                     self.recoveryStartTimestamp = nil
@@ -229,9 +229,9 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             }
         }
         audioTransceiver.sender.track = audioTrack
-        audioTransceiver.direction = audioTrack != nil ? .sendOnly : .inactive
+        audioTransceiver.direction = isSendingAudio() ? .sendOnly : .inactive
         videoTransceiver.sender.track = videoTrack
-        videoTransceiver.direction = videoTrack != nil ? .sendOnly : .inactive
+        videoTransceiver.direction = isSendingVideo() ? .sendOnly : .inactive
     }
 
     private func release() {
@@ -389,7 +389,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                     let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
                     var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.audioTotalDuration, self.audioTotalRecoveryDuration, self.audioTotalSilenceDuration, self.transports)
                     var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.videoTotalDuration, self.videoTotalRecoveryDuration, self.videoTotalFreezesDuration, self.transports)
-                    if (self.audioTrack != nil) {
+                    if (self.isSendingAudio()) {
                         self.audioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.audioTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)
@@ -405,7 +405,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                                                                      self.audioTotalSilenceDuration,
                                                                      self.transports)
                     }
-                    if (self.videoTrack != nil) {
+                    if (self.isSendingVideo()) {
                         self.videoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.recoveryStartTimestamp != nil) {
                             self.videoTotalRecoveryDuration += currentTimestamp - max(self.recoveryStartTimestamp, self.oldStatistics["timestamp"]!)

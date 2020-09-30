@@ -162,7 +162,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingAudio
      */
     public override func isStreamingAudio() -> Bool {
-        return publication.hasAudioTrack()
+        return publication.isSendingAudio()
     }
 
     /**
@@ -175,7 +175,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingVideo
      */
     public override func isStreamingVideo() -> Bool {
-        return publication.hasVideoTrack()
+        return publication.isSendingVideo()
     }
 
     /**
@@ -217,7 +217,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingSecondaryAudio
      */
     public override func isStreamingSecondaryAudio() -> Bool {
-        return secondaryPublication.hasAudioTrack()
+        return secondaryPublication.isSendingAudio()
     }
 
     /**
@@ -230,7 +230,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingSecondaryVideo
      */
     public override func isStreamingSecondaryVideo() -> Bool {
-        return secondaryPublication.hasVideoTrack()
+        return secondaryPublication.isSendingVideo()
     }
 
     /**
