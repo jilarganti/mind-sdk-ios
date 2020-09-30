@@ -402,7 +402,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                         }
                         if (selectedCandidatePair != nil && localCandidate != nil && remoteCandidate != nil) {
                             let transport = "\(localCandidate.values["protocol"]!) \(localCandidate.values["ip"]!) \(localCandidate.values["port"]!) \(remoteCandidate.values["ip"]!) \(remoteCandidate.values["port"]!)"
-                            if (self.transports.isEmpty || self.transports.first != transport) {
+                            if (self.transports.count == 0 || self.transports.first != transport) {
                                 self.transports.insert(transport, at: 0)
                                 if (self.transports.count > 5) {
                                     self.transports.removeLast()
