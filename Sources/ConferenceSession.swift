@@ -5,13 +5,13 @@ import Promises
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
 class ConferenceSession {
 
-    // Thread-Safety: immutable references to thread-safe objects
+    // Thread-Safety: `currentContext` can be accessed on any thread
     private let currentContext = DispatchSpecificKey<ConferenceSession>()
+
     private let uri: String
     private var token: String
     private let listener: ConferenceListener
 
-    // Thread-Safety: accessed on the main thread only
     private var destroyed: Bool!
 
     private var ws: ConferenceWebSocket!

@@ -44,7 +44,6 @@ public class Me: Participant {
 
     }
 
-    // Thread-Safety: immutable references to thread-safe objects
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 

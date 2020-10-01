@@ -49,7 +49,6 @@ public class Conference: Hashable {
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: ConferenceSession
 
-    // Thread-Safety: accessed only on the main thread
     private var id: String
     private var name: String
     private var recordingStarted: Bool

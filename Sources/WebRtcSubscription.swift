@@ -7,15 +7,13 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: ConferenceSession
 
-    // Thread-Safety: immutable references to thread-safe objects
-    private let subscribeURI: String
-
     // Thread-Safety: accessed on the main thread only
+    private let subscribeURI: String
     private var audioEnabled: Bool
     private var videoEnabled: Bool
     private var audioConsumer: MediaStream!
     private var videoConsumer: MediaStream!
-    private var pc: RTCPeerConnection!
+    private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
     private var recoveryWorkItem: DispatchWorkItem!
     private var recoveryDelay:Int = 0
     private var recoveryStartTimestamp: Int64!

@@ -4,15 +4,13 @@ import WebRTC
 // Thread-Safety: any public method can be called on the main thread only
 class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hashable {
 
-    // Thread-Safety: immutable references to thread-safe objects
-    private let publishURI: String
-    private let unpublishURI: String
-
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
-    private var pc: RTCPeerConnection!
+    private let publishURI: String
+    private let unpublishURI: String
+    private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
     private var recoveryWorkItem: DispatchWorkItem!
     private var recoveryDelay: Int = 0
     private var recoveryStartTimestamp: Int64!
@@ -35,9 +33,9 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private var transports: [String]
 
     init(_ session: ConferenceSession, _ mediaURI: String) {
+        self.session = session
         self.publishURI = mediaURI + "/publish"
         self.unpublishURI = mediaURI + "/unpublish"
-        self.session = session
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
         self.audioTotalSilenceDuration = 0

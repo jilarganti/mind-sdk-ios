@@ -43,17 +43,14 @@ public class Participant {
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     let session: ConferenceSession
 
-    // Thread-Safety: immutable references to thread-safe objects
-    private let subscription: WebRtcSubscription
-    private let mediaStream: MediaStream
-    private let secondarySubscription: WebRtcSubscription
-    private let secondaryMediaStream: MediaStream
-
-    // Thread-Safety: accessed only on the main thread
     private let id: String
     var name: String
     var role: ParticipantRole
     var layout: ConferenceLayout
+    private let subscription: WebRtcSubscription
+    private let mediaStream: MediaStream
+    private let secondarySubscription: WebRtcSubscription
+    private let secondaryMediaStream: MediaStream
 
     init(_ session: ConferenceSession, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.session = session

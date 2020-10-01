@@ -7,7 +7,6 @@ class ConferenceWebSocket {
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: ConferenceSession
 
-    // Thread-Safety: accessed on the main thread only
     private var ws: WebSocket!
     private var pingWorkItem: DispatchWorkItem!
     private var stagnated: Bool
