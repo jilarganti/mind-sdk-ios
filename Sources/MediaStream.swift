@@ -1,5 +1,3 @@
-import WebRTC
-
 /**
  * ***
  * MediaStream class is used for representing audio/video content which participants can send and receive. It can
@@ -65,16 +63,16 @@ public class MediaStream: Hashable {
     private var audioStatistics: MediaStreamAudioStatistics
     private var videoStatistics: MediaStreamVideoStatistics
 
-    private var audioTrack: RTCAudioTrack!
-    private var videoTrack: RTCVideoTrack!
+    private var audioBuffer: MediaStreamAudioBuffer!
+    private var videoBuffer: MediaStreamVideoBuffer!
 
     init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
         self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, [])
         self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, [])
-        self.audioTrack = nil
-        self.videoTrack = nil
+        self.audioBuffer = nil
+        self.videoBuffer = nil
     }
 
     /**
@@ -103,27 +101,27 @@ public class MediaStream: Hashable {
         return videoStatistics
     }
 
-    func onAudioTrack(_ audioTrack: RTCAudioTrack!) {
-        if (self.audioTrack !== audioTrack) {
-            self.audioTrack = audioTrack
-            if (audioTrack != nil) {
+    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
+        if (self.audioBuffer !== audioBuffer) {
+            self.audioBuffer = audioBuffer
+            if (audioBuffer != nil) {
                 applyVolume()
             }
             for consumer in audioConsumers.keys {
-                (consumer as! MediaStreamAudioConsumer).onAudioTrack(audioTrack)
-                if (audioTrack == nil && consumer is WebRtcPublication) {
+                (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer)
+                if (audioBuffer == nil && consumer is WebRtcPublication) {
                     resetAudioStatistics()
                 }
             }
         }
     }
 
-    func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
-        if (self.videoTrack !== videoTrack) {
-            self.videoTrack = videoTrack
+    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
+        if (self.videoBuffer !== videoBuffer) {
+            self.videoBuffer = videoBuffer
             for consumer in videoConsumers {
-                (consumer as! MediaStreamVideoConsumer).onVideoTrack(videoTrack)
-                if (videoTrack == nil && consumer is WebRtcPublication) {
+                (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer)
+                if (videoBuffer == nil && consumer is WebRtcPublication) {
                     resetVideoStatistics()
                 }
             }
@@ -147,17 +145,17 @@ public class MediaStream: Hashable {
             if (audioConsumers.count == 1 && audioSupplier != nil) {
                 audioSupplier.addAudioConsumer(self)
             } else {
-                consumer.onAudioTrack(audioTrack)
+                consumer.onAudioBuffer(audioBuffer)
             }
         }
-        if (audioTrack != nil) {
+        if (audioBuffer != nil) {
             applyVolume()
         }
     }
 
     func removeAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
         if (audioConsumers.removeValue(forKey: consumer as! AnyHashable) != nil) {
-            consumer.onAudioTrack(nil)
+            consumer.onAudioBuffer(nil)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
                 if (audioSupplier is WebRtcSubscription) {
@@ -172,7 +170,7 @@ public class MediaStream: Hashable {
             if (videoConsumers.count == 1 && videoSupplier != nil) {
                 videoSupplier.addVideoConsumer(self)
             } else {
-                consumer.onVideoTrack(videoTrack)
+                consumer.onVideoBuffer(videoBuffer)
                 if (videoSupplier is WebRtcSubscription) {
                     resetVideoStatistics()
                 }
@@ -182,7 +180,7 @@ public class MediaStream: Hashable {
 
     func removeVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
         if (videoConsumers.remove(consumer as! AnyHashable) != nil) {
-            consumer.onVideoTrack(nil)
+            consumer.onVideoBuffer(nil)
             if (videoConsumers.count == 0 && videoSupplier != nil) {
                 videoSupplier.removeVideoConsumer(self)
             }
@@ -212,7 +210,7 @@ public class MediaStream: Hashable {
                 minVolume = volume
             }
         }
-        audioTrack.source.volume = minVolume
+        audioBuffer.getTrack().source.volume = minVolume
     }
 
     public func hash(into hasher: inout Hasher) {

@@ -3,7 +3,7 @@
 Any audio source of [MediaStream](MediaStream.md) is required to implement MediaStreamAudioSupplier interface. The
 interface defines two methods: [addAudioConsumer](#addaudioconsumerconsumer) and
 [removeAudioConsumer](#removeaudioconsumerconsumer). [MediaStream](MediaStream.md) uses them to register and unregister
-itself as a consumer of audio from the supplier. The supplier should use `onAudioTrack` method of
+itself as a consumer of audio from the supplier. The supplier should use `onAudioBuffer` method of
 [MediaStream](MediaStream.md) class to supply its audio to every registered media stream. The supplier is expected to
 supply its audio or `nil` value (if the audio isn't available yet) to every newly registering media stream, and the
 `nil` value to every unregistering media stream.
@@ -14,7 +14,7 @@ methods on another thread will result in an `Error` or undefined behavior.
 ## addAudioConsumer(consumer)
 
 Registers the specified [MediaStream](MediaStream.md) as a consumer of audio from the supplier. It is expected that
-during the registration the supplier will use `onAudioTrack` method of [MediaStream](MediaStream.md) class to supply
+during the registration the supplier will use `onAudioBuffer` method of [MediaStream](MediaStream.md) class to supply
 its audio or `nil` value (if the audio isn't available yet) to the registering media stream.
 
 **Parameters:**
@@ -24,7 +24,7 @@ its audio or `nil` value (if the audio isn't available yet) to the registering m
 ## removeAudioConsumer(consumer)
 
 Unregisters the specified [MediaStream](MediaStream.md) as a consumer of audio from the supplier. It is expected that
-during the unregistration the supplier will use `onAudioTrack` method of [MediaStream](MediaStream.md) class to supply
+during the unregistration the supplier will use `onAudioBuffer` method of [MediaStream](MediaStream.md) class to supply
 the `nil` value to the unregistering media stream.
 
 **Parameters:**

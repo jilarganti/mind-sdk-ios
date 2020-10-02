@@ -1,7 +1,5 @@
-import WebRTC
-
 public protocol MediaStreamAudioConsumer {
 
-    func onAudioTrack(_ audioTrack: RTCAudioTrack!)
+    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!)
 
 }

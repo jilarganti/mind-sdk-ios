@@ -17,8 +17,8 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
-    private var audioTrack: RTCAudioTrack!
-    private var videoTrack: RTCVideoTrack!
+    private var audioBuffer: MediaStreamAudioBuffer!
+    private var videoBuffer: MediaStreamVideoBuffer!
     private var stream: MediaStream!
     private var destroyed: Bool = false
 
@@ -67,18 +67,18 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     }
 
     func isSendingAudio() -> Bool {
-        return audioTrack != nil
+        return audioBuffer != nil
     }
 
     func isSendingVideo() -> Bool {
-        return videoTrack != nil
+        return videoBuffer != nil
     }
 
     func destroy() {
         destroyed = true
         release()
-        audioTrack = nil
-        videoTrack = nil
+        audioBuffer = nil
+        videoBuffer = nil
         if (stream != nil) {
             stream.removeAudioConsumer(self)
             stream.removeVideoConsumer(self)
@@ -93,10 +93,10 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         transports.removeAll()
     }
 
-    func onAudioTrack(_ audioTrack: RTCAudioTrack!) {
+    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
         if (!destroyed) {
-            if (self.audioTrack !== audioTrack) {
-                self.audioTrack = audioTrack
+            if (self.audioBuffer !== audioBuffer) {
+                self.audioBuffer = audioBuffer
                 if (isSendingAudio() || isSendingVideo()) {
                     acquire()
                 } else {
@@ -106,10 +106,10 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         }
     }
 
-    func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
+    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
         if (!destroyed) {
-            if (self.videoTrack !== videoTrack) {
-                self.videoTrack = videoTrack
+            if (self.videoBuffer !== videoBuffer) {
+                self.videoBuffer = videoBuffer
                 if (isSendingVideo() || isSendingAudio()) {
                     acquire()
                 } else {
@@ -226,9 +226,9 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
-        audioTransceiver.sender.track = audioTrack
+        audioTransceiver.sender.track = isSendingAudio() ? audioBuffer.getTrack() : nil
         audioTransceiver.direction = isSendingAudio() ? .sendOnly : .inactive
-        videoTransceiver.sender.track = videoTrack
+        videoTransceiver.sender.track = isSendingVideo() ? videoBuffer.getTrack() : nil
         videoTransceiver.direction = isSendingVideo() ? .sendOnly : .inactive
     }
 

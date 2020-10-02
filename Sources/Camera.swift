@@ -35,7 +35,7 @@ public class Camera: MediaStreamVideoSupplier {
 
     private var videoSource: RTCVideoSource!
     private var capturer: RTCCameraVideoCapturer!
-    private var videoTrack: RTCVideoTrack!
+    private var videoBuffer: MediaStreamVideoBuffer!
 
     private var facing: AVCaptureDevice.Position = .front
     private var width: Int32 = 640
@@ -126,7 +126,7 @@ public class Camera: MediaStreamVideoSupplier {
      * - Tag: Camera.acquire
      */
     public func acquire() -> Promise<Void> {
-        if (videoTrack != nil) {
+        if (videoBuffer != nil) {
             return Promise(())
         }
         if (AVCaptureDevice.authorizationStatus(for: .video) != .authorized) {
@@ -136,8 +136,8 @@ public class Camera: MediaStreamVideoSupplier {
         capturer = RTCCameraVideoCapturer(delegate: videoSource)
         let device = findCamera(position: facing)
         capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-        videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
-        fireVideoTrack(videoTrack)
+        videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString))
+        fireVideoBuffer(videoBuffer)
         return Promise(())
     }
 
@@ -149,9 +149,9 @@ public class Camera: MediaStreamVideoSupplier {
      * - Tag: Camera.release
      */
     public func release() {
-        if (videoTrack != nil) {
-            fireVideoTrack(nil)
-            videoTrack = nil
+        if (videoBuffer != nil) {
+            fireVideoBuffer(nil)
+            videoBuffer = nil
             capturer.stopCapture()
             capturer = nil
             videoSource = nil
@@ -160,19 +160,19 @@ public class Camera: MediaStreamVideoSupplier {
 
     public func addVideoConsumer(_ consumer: MediaStream) {
         if (consumers.insert(consumer).inserted) {
-            consumer.onVideoTrack(videoTrack)
+            consumer.onVideoBuffer(videoBuffer)
         }
     }
 
     public func removeVideoConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
-            consumer.onVideoTrack(nil)
+            consumer.onVideoBuffer(nil)
         }
     }
 
-    private func fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
+    private func fireVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
         for consumer in consumers {
-            consumer.onVideoTrack(videoTrack)
+            consumer.onVideoBuffer(videoBuffer)
         }
     }
 

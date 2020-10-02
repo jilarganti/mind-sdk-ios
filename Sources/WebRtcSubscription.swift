@@ -20,8 +20,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
-    private var audioTrack: RTCAudioTrack!
-    private var videoTrack: RTCVideoTrack!
+    private var audioBuffer: MediaStreamAudioBuffer!
+    private var videoBuffer: MediaStreamVideoBuffer!
     private var destroyed: Bool = false
 
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
@@ -49,11 +49,11 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     }
 
     func isReceivingAudio() -> Bool {
-        return audioTrack != nil
+        return audioBuffer != nil
     }
 
     func isReceivingVideo() -> Bool {
-        return videoTrack != nil
+        return videoBuffer != nil
     }
 
     func isAudioEnabled() -> Bool {
@@ -107,7 +107,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 if (audioEnabled && !isReceivingAudio()) {
                     acquire()
                 } else {
-                    consumer.onAudioTrack(audioTrack)
+                    consumer.onAudioBuffer(audioBuffer)
                 }
             }
         }
@@ -117,7 +117,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (audioConsumer == consumer) {
                 audioConsumer = nil
-                consumer.onAudioTrack(nil)
+                consumer.onAudioBuffer(nil)
                 if (audioEnabled) {
                     if (videoEnabled && videoConsumer != nil) {
                         acquire()
@@ -136,7 +136,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 if (videoEnabled && !isReceivingVideo()) {
                     acquire()
                 } else {
-                    consumer.onVideoTrack(videoTrack)
+                    consumer.onVideoBuffer(videoBuffer)
                 }
             }
         }
@@ -146,7 +146,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (videoConsumer == consumer) {
                 videoConsumer = nil
-                consumer.onVideoTrack(nil)
+                consumer.onVideoBuffer(nil)
                 if (videoEnabled) {
                     if (audioEnabled && audioConsumer != nil) {
                         acquire()
@@ -267,17 +267,17 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         }
         if (audioConsumer != nil && audioEnabled) {
             audioTransceiver.direction = .recvOnly
-            fireAudioTrack(audioTransceiver.receiver.track as? RTCAudioTrack)
+            fireAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack))
         } else {
             audioTransceiver.direction = .inactive
-            fireAudioTrack(nil)
+            fireAudioBuffer(nil)
         }
         if (videoConsumer != nil && videoEnabled) {
             videoTransceiver.direction = .recvOnly
-            fireVideoTrack(videoTransceiver.receiver.track as? RTCVideoTrack)
+            fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack))
         } else {
             videoTransceiver.direction = .inactive
-            fireVideoTrack(nil)
+            fireVideoBuffer(nil)
         }
     }
 
@@ -291,27 +291,27 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         recoveryStartTimestamp = nil
     }
     
-    private func fireAudioTrack(_ audioTrack: RTCAudioTrack!) {
-        if (self.audioTrack != audioTrack) {
-            self.audioTrack = audioTrack
+    private func fireAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
+        if (self.audioBuffer !== audioBuffer) {
+            self.audioBuffer = audioBuffer
             if (audioConsumer != nil) {
-                audioConsumer.onAudioTrack(audioTrack)
+                audioConsumer.onAudioBuffer(audioBuffer)
             }
         }
     }
     
-    private func  fireVideoTrack(_ videoTrack: RTCVideoTrack!) {
-        if (self.videoTrack != videoTrack) {
-            self.videoTrack = videoTrack
+    private func fireVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
+        if (self.videoBuffer !== videoBuffer) {
+            self.videoBuffer = videoBuffer
             if (videoConsumer != nil) {
-                videoConsumer.onVideoTrack(videoTrack)
+                videoConsumer.onVideoBuffer(videoBuffer)
             }
         }
     }
 
     private func abort() {
-        fireAudioTrack(nil)
-        fireVideoTrack(nil)
+        fireAudioBuffer(nil)
+        fireVideoBuffer(nil)
         if (pc != nil) {
             let pc = self.pc!
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).

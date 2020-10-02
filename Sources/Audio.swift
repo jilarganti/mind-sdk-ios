@@ -1,5 +1,4 @@
 import Foundation
-import WebRTC
 
 public class Audio: MediaStreamAudioConsumer {
 
@@ -35,6 +34,6 @@ public class Audio: MediaStreamAudioConsumer {
         }
     }
 
-    public func onAudioTrack(_ audioTrack: RTCAudioTrack!) {}
+    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {}
 
 }

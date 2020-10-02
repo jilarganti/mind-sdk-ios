@@ -12,7 +12,7 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
     private var videoSize: CGSize = CGSize.zero
     private var scalingMode: UIView.ContentMode = .scaleAspectFit
     private var stream: MediaStream!
-    private var videoTrack: RTCVideoTrack!
+    private var videoBuffer: MediaStreamVideoBuffer!
     private var volume: Double = 1.0
 
     public override init(frame: CGRect) {
@@ -87,16 +87,16 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
         setNeedsLayout()
     }
 
-    public func onAudioTrack(_ audioTrack: RTCAudioTrack!) {}
+    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {}
 
-    public func onVideoTrack(_ videoTrack: RTCVideoTrack!) {
-        if (self.videoTrack !== videoTrack) {
-            if (self.videoTrack != nil) {
-                self.videoTrack.remove(videoView)
+    public func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
+        if (self.videoBuffer !== videoBuffer) {
+            if (self.videoBuffer != nil) {
+                self.videoBuffer.getTrack().remove(videoView)
             }
-            self.videoTrack = videoTrack
-            if (self.videoTrack != nil) {
-                self.videoTrack.add(videoView)
+            self.videoBuffer = videoBuffer
+            if (self.videoBuffer != nil) {
+                self.videoBuffer.getTrack().add(videoView)
             }
         }
     }

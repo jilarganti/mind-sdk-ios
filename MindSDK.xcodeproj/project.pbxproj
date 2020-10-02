@@ -33,6 +33,8 @@
 		C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */; };
 		C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */; };
 		C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */; };
+		C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */; };
+		C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -88,6 +90,8 @@
 		C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoSupplier.swift; sourceTree = "<group>"; };
 		C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioConsumer.swift; sourceTree = "<group>"; };
 		C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoConsumer.swift; sourceTree = "<group>"; };
+		C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioBuffer.swift; sourceTree = "<group>"; };
+		C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoBuffer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,9 +153,11 @@
 				C15BE53622F2080B0035CD11 /* ConferenceWebSocket.swift */,
 				C15BE53422F2080B0035CD11 /* Me.swift */,
 				C15BE53922F2080B0035CD11 /* MediaStream.swift */,
+				C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */,
 				C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */,
 				C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */,
 				C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */,
+				C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */,
 				C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */,
 				C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */,
 				C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */,
@@ -289,6 +295,7 @@
 				C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */,
 				C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */,
 				C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */,
+				C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */,
 				C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */,
 				C15BE54B22F2080B0035CD11 /* ConferenceWebSocket.swift in Sources */,
 				C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */,
@@ -302,6 +309,7 @@
 				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
 				C15BE53D22F2080B0035CD11 /* ConferenceListener.swift in Sources */,
 				C15BE54722F2080B0035CD11 /* ConferenceSession.swift in Sources */,
+				C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */,
 				C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */,
 				C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */,
 				C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */,

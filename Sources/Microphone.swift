@@ -30,7 +30,7 @@ public class Microphone: MediaStreamAudioSupplier {
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
     private var audioSource: RTCAudioSource!
-    private var audioTrack: RTCAudioTrack!
+    private var audioBuffer: MediaStreamAudioBuffer!
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
@@ -48,15 +48,15 @@ public class Microphone: MediaStreamAudioSupplier {
      * - Tag: Microphone.acquire
      */
     public func acquire() -> Promise<Void> {
-        if (audioTrack != nil) {
+        if (audioBuffer != nil) {
             return Promise(())
         }
         if (AVAudioSession.sharedInstance().recordPermission != .granted) {
             return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
         }
         audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-        audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
-        fireAudioTrack(audioTrack)
+        audioBuffer = MediaStreamAudioBuffer(peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString))
+        fireAudioBuffer(audioBuffer)
         return Promise(())
     }
 
@@ -68,28 +68,28 @@ public class Microphone: MediaStreamAudioSupplier {
      * - Tag: Microphone.release
      */
     public func release() {
-        if (audioTrack != nil) {
-            fireAudioTrack(nil)
-            audioTrack = nil
+        if (audioBuffer != nil) {
+            fireAudioBuffer(nil)
+            audioBuffer = nil
             audioSource = nil
         }
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
         if (consumers.insert(consumer).inserted) {
-            consumer.onAudioTrack(audioTrack)
+            consumer.onAudioBuffer(audioBuffer)
         }
     }
 
     public func removeAudioConsumer(_ consumer: MediaStream) {
         if (consumers.remove(consumer) != nil) {
-            consumer.onAudioTrack(nil)
+            consumer.onAudioBuffer(nil)
         }
     }
 
-    private func fireAudioTrack(_ audioTrack: RTCAudioTrack!) {
+    private func fireAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
         for consumer in consumers {
-            consumer.onAudioTrack(audioTrack)
+            consumer.onAudioBuffer(audioBuffer)
         }
     }
 
