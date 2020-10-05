@@ -55,7 +55,7 @@ public class Microphone: MediaStreamAudioSupplier {
             return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
         }
         audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-        audioBuffer = MediaStreamAudioBuffer(peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString))
+        audioBuffer = MediaStreamAudioBuffer(peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString), false)
         fireAudioBuffer(audioBuffer)
         return Promise(())
     }

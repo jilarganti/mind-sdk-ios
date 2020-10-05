@@ -136,7 +136,7 @@ public class Camera: MediaStreamVideoSupplier {
         capturer = RTCCameraVideoCapturer(delegate: videoSource)
         let device = findCamera(position: facing)
         capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
-        videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString))
+        videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString), false)
         fireVideoBuffer(videoBuffer)
         return Promise(())
     }

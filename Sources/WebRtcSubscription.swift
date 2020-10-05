@@ -267,14 +267,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         }
         if (audioConsumer != nil && audioEnabled) {
             audioTransceiver.direction = .recvOnly
-            fireAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack))
+            fireAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack, true))
         } else {
             audioTransceiver.direction = .inactive
             fireAudioBuffer(nil)
         }
         if (videoConsumer != nil && videoEnabled) {
             videoTransceiver.direction = .recvOnly
-            fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack))
+            fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true))
         } else {
             videoTransceiver.direction = .inactive
             fireVideoBuffer(nil)
