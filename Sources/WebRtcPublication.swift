@@ -136,7 +136,14 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
+                            var sdp = self.pc.localDescription!.description
+                            // FIXME: Mind API doesn't support switching simulcast on/off on the fly, that's why we had to
+                            // add simulcast attributes to offer SDP on our own if they are missing: WebRTC library doesn't
+                            // add simulcast attributes to media section if it is `inactive`.
+                            if (!sdp.contains("a=simulcast")) {
+                                sdp = sdp.replacingOccurrences(of: "m=video.*\r\n", with: "$0a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n", options: .regularExpression)
+                            }
+                            let requestDTO = [ "type": "offer", "sdp": sdp]
                             self.session.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
@@ -216,20 +223,38 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                     }
                 }
             }
-            let inactive = RTCRtpTransceiverInit()
-            inactive.direction = .inactive
-            audioTransceiver = pc.addTransceiver(of: .audio, init: inactive)
-            videoTransceiver = pc.addTransceiver(of: .video, init: inactive)
+            audioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
+            videoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
             if (statisticsUpdatingWorkItem == nil) {
                 oldStatistics = nil
                 updateStatistics()
                 statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
-        audioTransceiver.sender.track = isSendingAudio() ? audioBuffer.getTrack() : nil
-        audioTransceiver.direction = isSendingAudio() ? .sendOnly : .inactive
-        videoTransceiver.sender.track = isSendingVideo() ? videoBuffer.getTrack() : nil
-        videoTransceiver.direction = isSendingVideo() ? .sendOnly : .inactive
+        if (isSendingAudio()) {
+            audioTransceiver.sender.track = audioBuffer.getTrack()
+            audioTransceiver.direction = .sendOnly
+        } else {
+            audioTransceiver.sender.track = nil
+            audioTransceiver.direction = .inactive
+        }
+        if (isSendingVideo()) {
+            videoTransceiver.sender.track = videoBuffer.getTrack()
+            videoTransceiver.direction = .sendOnly
+            let parameters = videoTransceiver.sender.parameters
+            var p: Decimal = 0
+            for i in 0..<videoBuffer.getAdaptivity() {
+                p += pow(4, i)
+            }
+            for i in 0..<3 {
+                parameters.encodings[i].isActive = i < videoBuffer.getAdaptivity()
+                parameters.encodings[i].maxBitrateBps = i < videoBuffer.getAdaptivity() ? Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i) as NSNumber : nil
+            }
+            videoTransceiver.sender.parameters = parameters
+        } else {
+            videoTransceiver.sender.track = nil
+            videoTransceiver.direction = .inactive
+        }
     }
 
     private func release() {
@@ -426,6 +451,37 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 }
             })
         }
+    }
+
+    private func createAudioTransceiverInit() -> RTCRtpTransceiverInit {
+        let audioInit = RTCRtpTransceiverInit()
+        audioInit.direction = .inactive
+        return audioInit
+    }
+
+    private func createVideoTransceiverInit() -> RTCRtpTransceiverInit {
+        let highRtpEncodingParameters = RTCRtpEncodingParameters()
+        highRtpEncodingParameters.rid = "h"
+        highRtpEncodingParameters.isActive = false
+        highRtpEncodingParameters.scaleResolutionDownBy = 1.0
+        highRtpEncodingParameters.bitratePriority = 1.0
+        highRtpEncodingParameters.networkPriority = .low
+        let mediumRtpEncodingParameters = RTCRtpEncodingParameters()
+        mediumRtpEncodingParameters.rid = "m"
+        mediumRtpEncodingParameters.isActive = false
+        mediumRtpEncodingParameters.scaleResolutionDownBy = 2.0
+        mediumRtpEncodingParameters.bitratePriority = 1.0
+        mediumRtpEncodingParameters.networkPriority = .low
+        let lowRtpEncodingParameters = RTCRtpEncodingParameters()
+        lowRtpEncodingParameters.rid = "l"
+        lowRtpEncodingParameters.isActive = false
+        lowRtpEncodingParameters.scaleResolutionDownBy = 4.0
+        lowRtpEncodingParameters.bitratePriority = 1.0
+        lowRtpEncodingParameters.networkPriority = .low
+        let videoTransceiverInit = RTCRtpTransceiverInit()
+        videoTransceiverInit.direction = .inactive
+        videoTransceiverInit.sendEncodings = [ highRtpEncodingParameters, mediumRtpEncodingParameters, lowRtpEncodingParameters ]
+        return videoTransceiverInit
     }
 
     func hash(into hasher: inout Hasher) {

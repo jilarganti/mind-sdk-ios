@@ -10,6 +10,8 @@ source of video for local [MediaStream](MediaStream.md).
 let camera = MindSDK.getCamera()
 camera.set(width: 1280, height: 720)
 camera.set(fps: 25)
+camera.set(bitrate: 2500000)
+camera.set(adaptivity: 3)
 camera.set(facing: .front)
 let myStream = MindSDK.createMediaStream(nil, camera)
 me.setMediaStream(myStream)
@@ -23,31 +25,59 @@ thread will result in an `Error` or undefined behavior.
  
 ## set(facing)
 
-Sets the facing (i.e. the actual camera device) which the camera should use for capturing video. The facing can be set
-at any moment regardless whether the camera is acquired or not.
+Sets the facing of the camera. The facing of the camera is an actual camera device which the camera should use for
+capturing video. The facing can be changed at any moment regardless whether the camera is acquired or not.
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;facing – The facing which the camera should use for capturing video.
+&nbsp;&nbsp;&nbsp;&nbsp;facing – The facing of the camera.
 
 ## set(width, height)
 
-Sets resolution which the camera should use for capturing video. The resolution can be set at any moment regardless
-whether the camera is acquired or not.
+Sets the resolution of the camera. The resolution of the camera is a resolution which the camera should capture the
+video in. The video from the camera can be transmitted over the network in
+[multiple encodings (e.g. resolutions) simultaneously](#setadaptivity). The resolution can be changed at any moment
+regardless whether the camera is acquired or not.
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;width – The width which the camera should use for capturing video.  
-&nbsp;&nbsp;&nbsp;&nbsp;height – which the camera should use for capturing video.
+&nbsp;&nbsp;&nbsp;&nbsp;width – The horizontal resolution of the camera.  
+&nbsp;&nbsp;&nbsp;&nbsp;height – The vertical resolution of the camera.
 
 ## set(fps)
 
-Sets frame rate which the camera should use for capturing video. The frame rate can be set at any moment regardless
-whether the camera is acquired or not.
+Sets the frame rate of the camera. The frame rate of the camera is a rate which the camera should capture the video at.
+The frame rate can be changed at any moment regardless whether the camera is acquired or not.
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;fps – The frame rate which the camera should use for capturing video.
+&nbsp;&nbsp;&nbsp;&nbsp;fps – The frame rate of the camera.
+
+## set(bitrate)
+
+Sets the bitrate of the camera. The bitrate of the camera is a number of bits which each second of video from the
+camera should not exceed while being transmitting over the network. The bitrate is shared among all
+[encodings](#setadaptivity) proportionally and can be changed at any moment regardless whether the camera is acquired
+or not.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;bitrate – The bitrate of the camera.
+
+## set(adaptivity)
+
+Sets the adaptivity of the camera. The adaptivity of the camera is an integer (in range between 1 and 3, inclusively)
+which defines a number of encodings in which the video from the camera should be transmitted over the network. The
+encodings differ in resolution: the resolution of the first encoding equals the
+[resolution of the camera](setwidth-height), the resolution of the second encoding is half (in each dimension) of the
+resolution of the first one, the resolution of the third encoding is half (in each dimension) of the resolution of the
+second one. For example, if the resolution of the camera is 1280x720 and adaptivity is 3, the video from the camera
+would be transmitted over the network in 3 encoding: 1280x720, 640x360 and 320x180. The adaptivity can be changed at
+any moment regardless whether the camera is acquired or not.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;adaptivity – The adaptivity of the camera.
 
 ## acquire()
 

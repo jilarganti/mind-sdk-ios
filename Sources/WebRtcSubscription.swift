@@ -274,7 +274,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         }
         if (videoConsumer != nil && videoEnabled) {
             videoTransceiver.direction = .recvOnly
-            fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true))
+            fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true, Int.max, 1))
         } else {
             videoTransceiver.direction = .inactive
             fireVideoBuffer(nil)
