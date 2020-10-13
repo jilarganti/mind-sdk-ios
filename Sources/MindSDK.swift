@@ -42,7 +42,7 @@ public class MindSDK {
      */
     public static func initialize() {
         if (peerConnectionFactory == nil) {
-            RTCInitFieldTrialDictionary([:])
+            RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled"])
             RTCInitializeSSL()
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
