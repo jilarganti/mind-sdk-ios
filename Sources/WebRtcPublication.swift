@@ -136,11 +136,12 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            let requestDTO = [ "type": "offer", "sdp": self.fixLocalSdp(self.pc.localDescription!.description) ]
+                            let localSdp = self.pc.localDescription!.description
+                            let requestDTO = [ "type": "offer", "sdp": self.fixLocalSdp(localSdp) ]
                             self.session.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
-                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String))
+                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String, localSdp))
                                         self.pc.setRemoteDescription(description, completionHandler: { error in
                                             self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
@@ -483,32 +484,49 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         return videoTransceiverInit
     }
 
-    private func fixLocalSdp(_ sdp: String) -> String {
-        var fixedSdp = sdp
-        // FIXME: Mind API doesn't support switching simulcast on/off on the fly, that's why we had to add simulcast
-        // attributes to offer SDP on our own if they are missing: WebRTC library doesn't add simulcast attributes to
-        // media section if it is `inactive`.
-        if (!fixedSdp.contains("a=simulcast")) {
-            fixedSdp = fixedSdp.replacingOccurrences(of: "m=video.*\r\n", with: "$0a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n", options: .regularExpression)
+    private func fixLocalSdp(_ localSdp: String) -> String {
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        for i in  0..<localSdpSections.count {
+            if (localSdpSections[i].starts(with: "m=video")) {
+                // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
+                // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
+                // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
+                if (!localSdpSections[i].contains("\r\na=simulcast")) {
+                    localSdpSections[i] = localSdpSections[i] + "a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n";
+                }
+                // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
+                // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
+                // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
+                // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
+                // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
+                // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:send (~?l);(~?m);(~?h)", with: "\r\na=simulcast:send $3;$2;$1", options: .regularExpression)
+            }
         }
-        // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2> RIDs should
-        // be listed in order of preference, i.e. from the most preffered to the least preferred, but WebRTC library
-        // supports only reverse order (any attempt to use the RFC's order would end up with a failure of VP8 encoder
-        // due to <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-        // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
-        fixedSdp = fixedSdp.replacingOccurrences(of: "a=simulcast:send (~?l);(~?m);(~?h)\r\n", with: "a=simulcast:send $3;$2;$1\r\n", options: .regularExpression)
-        return fixedSdp
+        return localSdpSections.joined()
     }
 
-    private func fixRemoteSdp(_ sdp: String) -> String {
-        var fixedSdp = sdp
-        // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2> RIDs should
-        // be listed in order of preference, i.e. from the most preffered to the least preferred, but WebRTC library
-        // supports only reverse order (any attempt to use the RFC's order would end up with a failure of VP8 encoder
-        // due to <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-        // That's why we have to reverse RIDs in remote SDP after receiving it from Mind API.
-        fixedSdp = fixedSdp.replacingOccurrences(of: "a=simulcast:recv (~?h);(~?m);(~?l)\r\n", with: "a=simulcast:recv $3;$2;$1\r\n", options: .regularExpression)
-        return fixedSdp
+    private func fixRemoteSdp(_ remoteSdp: String, _ localSdp: String) -> String {
+        var remoteSdpSections = remoteSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        for i in  0..<remoteSdpSections.count {
+            if (remoteSdpSections[i].starts(with: "m=video")) {
+                // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
+                // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
+                // have to remove all simulcast attributes from the answer SDP, if thew were added to the offer SDP.
+                if (!localSdpSections[i].contains("\r\na=simulcast")) {
+                    remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[hml]|simulcast).*", with: "", options: .regularExpression)
+                }
+                // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
+                // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
+                // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
+                // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
+                // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
+                // That's why we have to reverse RIDs in remote SDP after receiving it from Mind API.
+                remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:recv (~?h);(~?m);(~?l)", with: "\r\na=simulcast:recv $3;$2;$1", options: .regularExpression)
+            }
+        }
+        return remoteSdpSections.joined()
     }
 
     func hash(into hasher: inout Hasher) {
