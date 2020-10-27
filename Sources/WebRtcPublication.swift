@@ -228,6 +228,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (isSendingAudio()) {
             audioTransceiver.sender.track = audioBuffer.getTrack()
             audioTransceiver.direction = .sendOnly
+            configureAudioTransceiver()
         } else {
             audioTransceiver.sender.track = nil
             audioTransceiver.direction = .inactive
@@ -235,22 +236,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (isSendingVideo()) {
             videoTransceiver.sender.track = videoBuffer.getTrack()
             videoTransceiver.direction = .sendOnly
-            let parameters = videoTransceiver.sender.parameters
-            var p: Decimal = 0
-            for i in 0..<videoBuffer.getAdaptivity() {
-                p += pow(4, i)
-            }
-            for i in 0..<parameters.encodings.count {
-                let j = parameters.encodings.count - 1 - i
-                if (i < videoBuffer.getAdaptivity()) {
-                    parameters.encodings[j].isActive = true
-                    parameters.encodings[j].maxBitrateBps = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
-                } else {
-                    parameters.encodings[j].isActive = false
-                    parameters.encodings[j].maxBitrateBps = nil
-                }
-            }
-            videoTransceiver.sender.parameters = parameters
+            configureVideoTransceiver()
         } else {
             videoTransceiver.sender.track = nil
             videoTransceiver.direction = .inactive
@@ -482,6 +468,26 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         videoTransceiverInit.direction = .inactive
         videoTransceiverInit.sendEncodings = [ lowRtpEncodingParameters, mediumRtpEncodingParameters, highRtpEncodingParameters ]
         return videoTransceiverInit
+    }
+
+    private func configureAudioTransceiver() {}
+
+    private func configureVideoTransceiver() {
+        let parameters = videoTransceiver.sender.parameters
+        var p: Decimal = 0
+        for i in 0..<videoBuffer.getAdaptivity() {
+            p += pow(4, i)
+        }
+        for i in 0..<parameters.encodings.count {
+            parameters.encodings[i].isActive = false
+            parameters.encodings[i].maxBitrateBps = 0
+        }
+        for i in 0..<videoBuffer.getAdaptivity() {
+            let j = parameters.encodings.count - 1 - i
+            parameters.encodings[j].isActive = true
+            parameters.encodings[j].maxBitrateBps = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
+        }
+        videoTransceiver.sender.parameters = parameters
     }
 
     private func fixLocalSdp(_ localSdp: String) -> String {
