@@ -36,7 +36,7 @@ public class Camera: MediaStreamVideoSupplier {
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
     private var videoSource: RTCVideoSource!
-    private var capturer: RTCCameraVideoCapturer!
+    private var cameraCapturer: RTCCameraVideoCapturer!
     private var videoBuffer: MediaStreamVideoBuffer!
 
     private var facing: AVCaptureDevice.Position = .front
@@ -64,9 +64,8 @@ public class Camera: MediaStreamVideoSupplier {
         }
         if (self.facing != facing) {
             self.facing = facing
-            if (capturer != nil) {
-                let device = findCamera(position: facing)
-                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            if (cameraCapturer != nil) {
+                restartCapturing()
             }
         }
     }
@@ -92,9 +91,8 @@ public class Camera: MediaStreamVideoSupplier {
         if (self.width != width || self.height != height) {
             self.width = width
             self.height = height
-            if (capturer != nil) {
-                let device = findCamera(position: facing)
-                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            if (cameraCapturer != nil) {
+                restartCapturing()
             }
         }
     }
@@ -113,9 +111,8 @@ public class Camera: MediaStreamVideoSupplier {
         }
         if (self.fps != fps) {
             self.fps = fps
-            if (capturer != nil) {
-                let device = findCamera(position: facing)
-                capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+            if (cameraCapturer != nil) {
+                restartCapturing()
             }
         }
     }
@@ -189,10 +186,7 @@ public class Camera: MediaStreamVideoSupplier {
         if (AVCaptureDevice.authorizationStatus(for: .video) != .authorized) {
             return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire camera: permission denied"]))
         }
-        videoSource = peerConnectionFactory.videoSource()
-        capturer = RTCCameraVideoCapturer(delegate: videoSource)
-        let device = findCamera(position: facing)
-        capturer.startCapture(with: device, format: findFormat(device: device), fps: fps)
+        restartCapturing()
         videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString), false, bitrate, adaptivity)
         fireVideoBuffer(videoBuffer)
         return Promise(())
@@ -209,9 +203,7 @@ public class Camera: MediaStreamVideoSupplier {
         if (videoBuffer != nil) {
             fireVideoBuffer(nil)
             videoBuffer = nil
-            capturer.stopCapture()
-            capturer = nil
-            videoSource = nil
+            stopCapturing()
         }
     }
 
@@ -233,25 +225,35 @@ public class Camera: MediaStreamVideoSupplier {
         }
     }
 
-    private func findCamera(position: AVCaptureDevice.Position) -> AVCaptureDevice {
-        let captureDevices = RTCCameraVideoCapturer.captureDevices()
-        for device in captureDevices {
-            if device.position == position {
-                return device
+    private func restartCapturing() {
+        let devices = RTCCameraVideoCapturer.captureDevices()
+        var chosenDevice = devices.first!
+        for device in devices {
+            if device.position == facing {
+                chosenDevice = device
+                break
             }
         }
-        return captureDevices.first!
+        let formats = RTCCameraVideoCapturer.supportedFormats(for: chosenDevice)
+        var chosenFormat: AVCaptureDevice.Format = formats.last!
+        for format in formats.reversed() {
+            let dimension = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+            let frameRateRange = format.videoSupportedFrameRateRanges.first!
+            if (Double(dimension.width) / Double(dimension.height) == Double(width) / Double(height) && width <= dimension.width && height <= dimension.height && frameRateRange.minFrameRate <= Double(fps) && Double(fps) <= frameRateRange.maxFrameRate) {
+                chosenFormat = format
+            }
+        }
+        if (cameraCapturer == nil) {
+            videoSource = peerConnectionFactory.videoSource()
+            cameraCapturer = RTCCameraVideoCapturer(delegate: videoSource)
+        }
+        cameraCapturer.startCapture(with: chosenDevice, format: chosenFormat, fps: fps)
     }
 
-    private func findFormat(device: AVCaptureDevice) -> AVCaptureDevice.Format {
-        let supportedFormats = RTCCameraVideoCapturer.supportedFormats(for: device)
-        for format in supportedFormats {
-            let dimension: CMVideoDimensions = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-            if (width == dimension.width && height == dimension.height) {
-                return format
-            }
-        }
-        return supportedFormats[0]
+    private func stopCapturing() {
+        cameraCapturer.stopCapture()
+        cameraCapturer = nil
+        videoSource = nil
     }
 
 }
