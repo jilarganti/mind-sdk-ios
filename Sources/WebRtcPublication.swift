@@ -480,6 +480,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         }
         for i in 0..<parameters.encodings.count {
             parameters.encodings[i].isActive = false
+            parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, parameters.encodings.count - 1 - i) as NSNumber
             parameters.encodings[i].maxBitrateBps = 0
         }
         for i in 0..<videoBuffer.getAdaptivity() {

@@ -45,6 +45,7 @@ public class Camera: MediaStreamVideoSupplier {
     private var fps: Int = 30
     private var bitrate: Int = 1000000
     private var adaptivity: Int = 2
+    private var scale: Double = 1.0
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
@@ -66,6 +67,8 @@ public class Camera: MediaStreamVideoSupplier {
             self.facing = facing
             if (cameraCapturer != nil) {
                 restartCapturing()
+                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, videoBuffer.getBitrate(), videoBuffer.getAdaptivity(), scale)
+                fireVideoBuffer(videoBuffer)
             }
         }
     }
@@ -93,6 +96,8 @@ public class Camera: MediaStreamVideoSupplier {
             self.height = height
             if (cameraCapturer != nil) {
                 restartCapturing()
+                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, videoBuffer.getBitrate(), videoBuffer.getAdaptivity(), scale)
+                fireVideoBuffer(videoBuffer)
             }
         }
     }
@@ -113,6 +118,8 @@ public class Camera: MediaStreamVideoSupplier {
             self.fps = fps
             if (cameraCapturer != nil) {
                 restartCapturing()
+                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, videoBuffer.getBitrate(), videoBuffer.getAdaptivity(), scale)
+                fireVideoBuffer(videoBuffer)
             }
         }
     }
@@ -134,7 +141,7 @@ public class Camera: MediaStreamVideoSupplier {
         if (self.bitrate != bitrate) {
             self.bitrate = bitrate
             if (videoBuffer != nil) {
-                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, bitrate, videoBuffer.getAdaptivity())
+                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, bitrate, videoBuffer.getAdaptivity(), scale)
                 fireVideoBuffer(videoBuffer)
             }
         }
@@ -162,7 +169,7 @@ public class Camera: MediaStreamVideoSupplier {
         if (self.adaptivity != adaptivity) {
             self.adaptivity = adaptivity
             if (videoBuffer != nil) {
-                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, videoBuffer.getBitrate(), adaptivity)
+                videoBuffer = MediaStreamVideoBuffer(videoBuffer.getTrack(), false, videoBuffer.getBitrate(), adaptivity, scale)
                 fireVideoBuffer(videoBuffer)
             }
         }
@@ -187,7 +194,7 @@ public class Camera: MediaStreamVideoSupplier {
             return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire camera: permission denied"]))
         }
         restartCapturing()
-        videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString), false, bitrate, adaptivity)
+        videoBuffer = MediaStreamVideoBuffer(peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString), false, bitrate, adaptivity, scale)
         fireVideoBuffer(videoBuffer)
         return Promise(())
     }
@@ -241,6 +248,7 @@ public class Camera: MediaStreamVideoSupplier {
             let frameRateRange = format.videoSupportedFrameRateRanges.first!
             if (Double(dimension.width) / Double(dimension.height) == Double(width) / Double(height) && width <= dimension.width && height <= dimension.height && frameRateRange.minFrameRate <= Double(fps) && Double(fps) <= frameRateRange.maxFrameRate) {
                 chosenFormat = format
+                scale = Double(dimension.height) / Double(height)
             }
         }
         if (cameraCapturer == nil) {
@@ -254,6 +262,7 @@ public class Camera: MediaStreamVideoSupplier {
         cameraCapturer.stopCapture()
         cameraCapturer = nil
         videoSource = nil
+        scale = 1.0
     }
 
 }
