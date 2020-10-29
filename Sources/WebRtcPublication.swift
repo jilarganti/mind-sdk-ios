@@ -488,6 +488,10 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             parameters.encodings[j].isActive = true
             parameters.encodings[j].maxBitrateBps = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
         }
+        // FIXME: In case of CPU overloading we prefer VP8 encoder to maintain resolution because otherwise if `scale`
+        // didn't equal `1.0` the encoder would fail during the reinitialization due to
+        // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
+        parameters.degradationPreference = RTCDegradationPreference.maintainResolution.rawValue as NSNumber
         videoTransceiver.sender.parameters = parameters
     }
 
