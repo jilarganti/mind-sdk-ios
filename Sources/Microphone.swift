@@ -30,7 +30,7 @@ public class Microphone: MediaStreamAudioSupplier {
     private let peerConnectionFactory: RTCPeerConnectionFactory
 
     private var audioSource: RTCAudioSource!
-    private var audioBuffer: MediaStreamAudioBuffer!
+    private var audioTrack: RTCAudioTrack!
 
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
@@ -48,15 +48,15 @@ public class Microphone: MediaStreamAudioSupplier {
      * - Tag: Microphone.acquire
      */
     public func acquire() -> Promise<Void> {
-        if (audioBuffer != nil) {
+        if (audioTrack != nil) {
             return Promise(())
         }
         if (AVAudioSession.sharedInstance().recordPermission != .granted) {
             return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
         }
         audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-        audioBuffer = MediaStreamAudioBuffer(peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString), false)
-        fireAudioBuffer(audioBuffer)
+        audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+        fireAudioBuffer()
         return Promise(())
     }
 
@@ -68,16 +68,22 @@ public class Microphone: MediaStreamAudioSupplier {
      * - Tag: Microphone.release
      */
     public func release() {
-        if (audioBuffer != nil) {
-            fireAudioBuffer(nil)
-            audioBuffer = nil
+        if (audioTrack != nil) {
+            for consumer in consumers {
+                consumer.onAudioBuffer(nil)
+            }
+            audioTrack = nil
             audioSource = nil
         }
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
         if (consumers.insert(consumer).inserted) {
-            consumer.onAudioBuffer(audioBuffer)
+            if (audioTrack != nil) {
+                consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTrack, false))
+            } else {
+                consumer.onAudioBuffer(nil)
+            }
         }
     }
 
@@ -87,9 +93,9 @@ public class Microphone: MediaStreamAudioSupplier {
         }
     }
 
-    private func fireAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
+    private func fireAudioBuffer() {
         for consumer in consumers {
-            consumer.onAudioBuffer(audioBuffer)
+            consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTrack, false))
         }
     }
 
