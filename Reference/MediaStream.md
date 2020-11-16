@@ -48,6 +48,33 @@ conferenceAudio.setMediaStream(conference.getMediaStream())
 Thread-Safety: all methods of MediaStream class can be called on the main thread only. Calling these methods on another
 thread will result in an `Error` or undefined behavior.
 
+## getMaxVideoBitrate()
+
+Returns the current maximum video bitrate of the media stream. The maximum video bitrate of the media stream is a
+number of bits which each second of stream's video should not exceed while being transmitting over the network.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current maximum video bitrate of the media stream.
+
+## setMaxVideoBitrate(maxVideoBitrate)
+
+Sets the maximum video bitrate of the media stream. The maximum video bitrate of the media stream is a number of bits
+which each second of stream's video should not exceed while being transmitting over the network. This method can be
+used for limiting the maximum video bitrate of any media stream, but the limiting effect depends on the type of the
+media stream: setting the maximum video bitrate for a local media stream (the video of which usually consist of
+multiple encodings) leads to filtering out (from the transmission) all the encodings which do not fit into the limit
+(starting from the most voluminous one); setting the maximum video bitrate for a remote media stream (the video of
+which always consists of only one encoding) leads to decreasing the maximum quality of the transmitted video to make it
+fit into the limit. Though, this method cannot be used for stopping the transmission of the stream's video completely —
+if the limit cannot be satisfied, the video in least voluminous encoding (in case of local stream) or with the poorest
+quality (in case of remote stream) will be transmitted anyway. By default the maximum video bitrate of any media stream
+is unlimited.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;name – The maximum video bitrate of the media stream.
+
 ## getAudioStatistics()
 
 Returns the latest [audio statistics](MediaStreamAudioStatistics.md) of the media stream. The statistics consists of

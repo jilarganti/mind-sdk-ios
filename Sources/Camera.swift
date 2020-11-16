@@ -221,12 +221,11 @@ public class Camera: MediaStreamVideoSupplier {
     }
 
     public func addVideoConsumer(_ consumer: MediaStream) {
-        if (consumers.insert(consumer).inserted) {
-            if (videoTrack != nil) {
-                consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, bitrate, adaptivity, scale))
-            } else {
-                consumer.onVideoBuffer(nil)
-            }
+        consumers.insert(consumer)
+        if (videoTrack != nil) {
+            consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, bitrate, adaptivity, scale))
+        } else {
+            consumer.onVideoBuffer(nil)
         }
     }
 

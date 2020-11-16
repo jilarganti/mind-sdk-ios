@@ -78,12 +78,11 @@ public class Microphone: MediaStreamAudioSupplier {
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
-        if (consumers.insert(consumer).inserted) {
-            if (audioTrack != nil) {
-                consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTrack, false))
-            } else {
-                consumer.onAudioBuffer(nil)
-            }
+        consumers.insert(consumer)
+        if (audioTrack != nil) {
+            consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTrack, false))
+        } else {
+            consumer.onAudioBuffer(nil)
         }
     }
 

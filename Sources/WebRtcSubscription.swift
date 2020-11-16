@@ -24,6 +24,8 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var videoBuffer: MediaStreamVideoBuffer!
     private var destroyed: Bool = false
 
+    private var maxVideoBitrate: Int32
+
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
     private var oldStatistics: [String: Int64]!
     private var audioTotalDuration: Int64
@@ -39,6 +41,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         self.subscribeURI = mediaURI + "/subscribe"
         self.audioEnabled = audioEnabled
         self.videoEnabled = videoEnabled
+        self.maxVideoBitrate = Int32.max
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
         self.audioTotalSilenceDuration = 0
@@ -91,6 +94,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         release()
         audioConsumer = nil
         videoConsumer = nil
+        maxVideoBitrate = Int32.max
         audioTotalDuration = 0
         audioTotalRecoveryDuration = 0
         audioTotalSilenceDuration = 0
@@ -102,13 +106,11 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
 
     func addAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            if (audioConsumer != consumer) {
-                audioConsumer = consumer
-                if (audioEnabled && !isReceivingAudio()) {
-                    acquire()
-                } else {
-                    consumer.onAudioBuffer(audioBuffer)
-                }
+            audioConsumer = consumer
+            if (audioEnabled && !isReceivingAudio()) {
+                acquire()
+            } else {
+                consumer.onAudioBuffer(audioBuffer)
             }
         }
     }
@@ -131,10 +133,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
 
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            if (videoConsumer != consumer) {
-                videoConsumer = consumer
-                if (videoEnabled && !isReceivingVideo()) {
-                    acquire()
+            videoConsumer = consumer
+            if (videoEnabled && !isReceivingVideo()) {
+                maxVideoBitrate = consumer.getMaxVideoBitrate()
+                acquire()
+            } else {
+                if (maxVideoBitrate != consumer.getMaxVideoBitrate()) {
+                    maxVideoBitrate = consumer.getMaxVideoBitrate()
+                    pc.onRenegotiationNeeded()
                 } else {
                     consumer.onVideoBuffer(videoBuffer)
                 }
@@ -146,6 +152,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (videoConsumer == consumer) {
                 videoConsumer = nil
+                maxVideoBitrate = Int32.max
                 consumer.onVideoBuffer(nil)
                 if (videoEnabled) {
                     if (audioEnabled && audioConsumer != nil) {
@@ -175,11 +182,12 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            let requestDTO = [ "type": "offer", "sdp": self.pc.localDescription!.description]
+                            let localSdp = self.pc.localDescription!.description
+                            let requestDTO = [ "type": "offer", "sdp": self.fixLocalSdp(localSdp) ]
                             self.session.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
-                                        let description = RTCSessionDescription(type: .answer, sdp: responseDTO["sdp"] as! String)
+                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String, localSdp))
                                         self.pc.setRemoteDescription(description, completionHandler: { error in
                                             self.session.executeOnMainThread {
                                                 if (self.pc === PC) {
@@ -494,6 +502,25 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 }
             })
         }
+    }
+
+    private func fixLocalSdp(_ localSdp: String) -> String {
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        for i in  0..<localSdpSections.count {
+            if (localSdpSections[i].starts(with: "m=video")) {
+                // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
+                // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
+                // of the video which we are going to receive.
+                if (maxVideoBitrate < Int32.max) {
+                    localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(maxVideoBitrate)\r\n"
+                }
+            }
+        }
+        return localSdpSections.joined()
+    }
+
+    private func fixRemoteSdp(_ remoteSdp: String, _ localSdp: String) -> String {
+        return remoteSdp
     }
 
 }

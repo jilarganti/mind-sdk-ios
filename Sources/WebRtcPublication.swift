@@ -483,10 +483,15 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, parameters.encodings.count - 1 - i) as NSNumber
             parameters.encodings[i].maxBitrateBps = 0
         }
-        for i in 0..<videoBuffer.getAdaptivity() {
-            let j = parameters.encodings.count - 1 - i
-            parameters.encodings[j].isActive = true
-            parameters.encodings[j].maxBitrateBps = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
+        var totalMaxBitrate: Decimal = 0
+        for i in (0..<videoBuffer.getAdaptivity()).reversed() {
+            let maxBitrate = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i)
+            totalMaxBitrate += maxBitrate
+            if (i == videoBuffer.getAdaptivity() - 1 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
+                let j = parameters.encodings.count - 1 - i
+                parameters.encodings[j].isActive = true
+                parameters.encodings[j].maxBitrateBps = maxBitrate as NSNumber
+            }
         }
         // FIXME: In case of CPU overloading we prefer VP8 encoder to maintain resolution because otherwise if `scale`
         // didn't equal `1.0` the encoder would fail during the reinitialization due to
