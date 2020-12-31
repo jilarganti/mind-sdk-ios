@@ -85,10 +85,10 @@ public class Camera: MediaStreamVideoSupplier {
      * - Tag: Camera.setResolution
      */
     public func set(width: Int32, height: Int32) {
-        if (width <= 0) {
+        if (width <= 0 || width % 4 != 0) {
             preconditionFailure("Invalid width value: \(width)")
         }
-        if (height <= 0) {
+        if (height <= 0 || height % 4 != 0) {
             preconditionFailure("Invalid height value: \(height)")
         }
         if (self.width != width || self.height != height) {
@@ -258,6 +258,16 @@ public class Camera: MediaStreamVideoSupplier {
             let dimension = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             let frameRateRange = format.videoSupportedFrameRateRanges.first!
             if (Double(dimension.width) / Double(dimension.height) == Double(width) / Double(height) && width <= dimension.width && height <= dimension.height && frameRateRange.minFrameRate <= Double(fps) && Double(fps) <= frameRateRange.maxFrameRate) {
+                // FIXME: We can choose a format only if its width and height exactly match `this.width` and
+                // `this.height` or if its width and height are dividable by (2 ^ number_of_simulcast_layers) (i.e. by 8
+                // in our case) without a remainder. Otherwise WebRTC library could fail silently during initialization
+                // of VP8 encoder, because `EncoderStreamFactory::CreateEncoderStreams` would produce streams with
+                // wrong resolutions, so that `SimulcastUtility::ValidSimulcastParameters` would fail at
+                // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#47>
+                // line.
+                if (dimension.width == width && dimension.height == height || dimension.width % 8 == 0 && dimension.height % 8 == 0) {
+                    chosenFormat = format;
+                }
                 chosenFormat = format
             }
         }
