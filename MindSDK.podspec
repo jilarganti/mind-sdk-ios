@@ -1,7 +1,7 @@
 Pod::Spec.new do |spec|
 
   spec.name             = "MindSDK"
-  spec.version          = "3.5.0"
+  spec.version          = "3.6.0-SNAPSHOT"
   spec.license          = { :type => "BSD 3-Clause", :file => "LICENSE" }
   spec.summary          = "Mind iOS SDK"
   spec.homepage         = "https://gitlab.com/mindlabs/api/sdk/ios"
