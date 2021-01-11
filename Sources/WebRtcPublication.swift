@@ -374,8 +374,12 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                             newStatistics["audioPacketsLost"] = (audioRemoteInboundRtp.values["packetsLost"] as! Int64)
                         }
                         if (audioSource != nil) {
-                            newStatistics["audioLevel"] = Int64(audioSource.values["audioLevel"] as! Double * 100)
-                            newStatistics["audioSamplesSent"] = Int64(audioSource.values["totalSamplesDuration"] as! Double * 48000)
+                            if (audioSource.values["audioLevel"] != nil) { // FIXME: During recovery `audioSource` might have no `audioLevel` property
+                                newStatistics["audioLevel"] = Int64(audioSource.values["audioLevel"] as! Double * 100)
+                            }
+                            if (audioSource.values["totalSamplesDuration"] != nil) { // FIXME: During recovery `audioSource` might have no `totalSamplesDuration` property
+                                newStatistics["audioSamplesSent"] = Int64(audioSource.values["totalSamplesDuration"] as! Double * 48000)
+                            }
                         }
                         if (videoOutboundRtp != nil) {
                             newStatistics["videoBytesSent"] = (videoOutboundRtp.values["bytesSent"] as! Int64)
