@@ -48,7 +48,9 @@ public protocol ConferenceListener {
     func onConferenceRecordingStopped(_ conference: Conference)
 
     /**
-     * This method is called when the conference is ended by the server part of your application.
+     * This method is called when the conference is ended by the server part of your application. By the time of
+     * calling the conference object itself and all other objects related to the conference aren't functional (like
+     * after a call of [exit](x-source-tag://MindSDK.exit) method of [MindSDK](x-source-tag://MindSDK) class).
      *
      * - Parameter conference: The conference that was ended.
      *
@@ -129,7 +131,9 @@ public protocol ConferenceListener {
 
     /**
      * This method is called when the local participant is expelled from the conference by the server part of your
-     * application.
+     * application. By the time of calling the conference object itself and all other objects related to the conference
+     * aren't functional (like after a call of [exit](x-source-tag://MindSDK.exit) method of
+     * [MindSDK](x-source-tag://MindSDK) class).
      *
      * - Parameter me: The local participant who was expelled from the conference.
      *

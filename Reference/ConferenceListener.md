@@ -36,7 +36,9 @@ application or one of the remote participants who plays a role of a [moderator](
 
 ## onConferenceEnded(conference)
 
-This method is called when the conference is ended by the server part of your application.
+This method is called when the conference is ended by the server part of your application. By the time of calling the
+conference object itself and all other objects related to the conference aren't functional (like after a call of
+[exit](MindSDK.md#static-exitconference) method of [MindSDK](MindSDK.md) class).
 
 **Parameters:**
 
@@ -108,7 +110,9 @@ This method is called when a remote participant starts or stops streaming his se
 
 ## onMeExpelled(me)
 
-This method is called when the local participant is expelled from the conference by the server part of your application.
+This method is called when the local participant is expelled from the conference by the server part of your
+application. By the time of calling the conference object itself and all other objects related to the conference aren't
+functional (like after a call of [exit](MindSDK.md#static-exitconference) method of [MindSDK](MindSDK.md) class).
 
 **Parameters:**
 
