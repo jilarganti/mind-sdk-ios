@@ -58,11 +58,11 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                 self.stream.removeAudioConsumer(self)
                 self.stream.removeVideoConsumer(self)
             }
+            self.stream = stream
             if (stream != nil) {
                 stream.addAudioConsumer(self, 1.0)
                 stream.addVideoConsumer(self)
             }
-            self.stream = stream
         }
     }
 

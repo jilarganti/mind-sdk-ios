@@ -14,10 +14,12 @@ public class Audio: MediaStreamAudioConsumer {
             if (self.stream != nil) {
                 self.stream.removeAudioConsumer(self)
             }
-            if (stream != nil) {
+            if (stream == nil) {
+                self.stream = nil
+            } else {
+                self.stream = stream
                 stream.addAudioConsumer(self, volume)
             }
-            self.stream = stream
         }
     }
 

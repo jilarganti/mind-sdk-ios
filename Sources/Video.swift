@@ -55,12 +55,13 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
                 if (self.stream != nil) {
                     videoSize = CGSize.zero
                     setNeedsLayout()
+                    self.stream = nil
                 }
             } else {
+                self.stream = stream
                 stream.addAudioConsumer(self, volume)
                 stream.addVideoConsumer(self)
             }
-            self.stream = stream
         }
     }
 
