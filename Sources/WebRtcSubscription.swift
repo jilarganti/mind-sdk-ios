@@ -183,7 +183,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                     if (self.pc === PC) {
                         if (iceGatheringState == .complete && self.pc.localDescription != nil) {
                             let localSdp = self.pc.localDescription!.sdp
-                            let requestDTO = [ "type": "offer", "sdp": self.fixLocalSdp(localSdp) ]
+                            let requestDTO = [ "sdp": self.fixLocalSdp(localSdp) ]
                             self.session.newHttpPost(self.subscribeURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
