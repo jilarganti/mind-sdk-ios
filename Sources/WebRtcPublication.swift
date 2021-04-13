@@ -11,6 +11,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     private let publishURI: String
     private let unpublishURI: String
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
+    private var negotiating: Bool
     private var recoveryWorkItem: DispatchWorkItem!
     private var recoveryDelay: Int = 0
     private var recoveryStartTimestamp: Int64!
@@ -36,6 +37,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         self.session = session
         self.publishURI = mediaURI + "/publish"
         self.unpublishURI = mediaURI + "/unpublish"
+        self.negotiating = false
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
         self.audioTotalSilenceDuration = 0
@@ -147,6 +149,8 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
+                                                    } else {
+                                                        self.negotiating = false
                                                     }
                                                 }
                                             }
@@ -189,31 +193,34 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
             pc.onRenegotiationNeeded = {
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
-                        self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                            DispatchQueue.global(qos: .background).async {
-                                if (self.pc === PC) {
-                                    if let error = error {
-                                        self.session.executeOnMainThread {
-                                            recover(error)
-                                        }
-                                    } else {
-                                        self.pc.setLocalDescription(description!, completionHandler: { error in
+                        if (!self.negotiating) {
+                            self.negotiating = true
+                            self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
+                                DispatchQueue.global(qos: .background).async {
+                                    if (self.pc === PC) {
+                                        if let error = error {
                                             self.session.executeOnMainThread {
-                                                if (self.pc === PC) {
-                                                    if let error = error {
-                                                        recover(error)
-                                                    } else {
-                                                        if (self.pc.iceGatheringState == .complete) {
-                                                            self.pc.onIceGatheringStateChange(.complete)
+                                                recover(error)
+                                            }
+                                        } else {
+                                            self.pc.setLocalDescription(description!, completionHandler: { error in
+                                                self.session.executeOnMainThread {
+                                                    if (self.pc === PC) {
+                                                        if let error = error {
+                                                            recover(error)
+                                                        } else {
+                                                            if (self.pc.iceGatheringState == .complete) {
+                                                                self.pc.onIceGatheringStateChange(.complete)
+                                                            }
                                                         }
                                                     }
                                                 }
-                                            }
-                                        })
+                                            })
+                                        }
                                     }
                                 }
-                            }
-                        })
+                            })
+                        }
                     }
                 }
             }
@@ -257,6 +264,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     }
 
     private func abort() {
+        negotiating = false
         if (pc != nil) {
             let pc = self.pc!
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).

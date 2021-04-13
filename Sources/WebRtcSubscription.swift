@@ -14,6 +14,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var audioConsumer: MediaStream!
     private var videoConsumer: MediaStream!
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
+    private var negotiating: Bool
     private var recoveryWorkItem: DispatchWorkItem!
     private var recoveryDelay:Int = 0
     private var recoveryStartTimestamp: Int64!
@@ -41,6 +42,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         self.subscribeURI = mediaURI + "/subscribe"
         self.audioEnabled = audioEnabled
         self.videoEnabled = videoEnabled
+        self.negotiating = false
         self.maxVideoBitrate = Int32.max
         self.audioTotalDuration = 0
         self.audioTotalRecoveryDuration = 0
@@ -135,14 +137,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             videoConsumer = consumer
             if (videoEnabled && !isReceivingVideo()) {
-                maxVideoBitrate = consumer.getMaxVideoBitrate()
                 acquire()
             } else {
-                if (maxVideoBitrate != consumer.getMaxVideoBitrate()) {
-                    maxVideoBitrate = consumer.getMaxVideoBitrate()
-                    if (pc != nil) {
-                        pc.onRenegotiationNeeded()
-                    }
+                if (maxVideoBitrate != consumer.getMaxVideoBitrate() && pc != nil) {
+                    pc.onRenegotiationNeeded()
                 }
                 consumer.onVideoBuffer(videoBuffer)
             }
@@ -153,7 +151,6 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
         if (!destroyed) {
             if (videoConsumer == consumer) {
                 videoConsumer = nil
-                maxVideoBitrate = Int32.max
                 consumer.onVideoBuffer(nil)
                 if (videoEnabled) {
                     if (audioEnabled && audioConsumer != nil) {
@@ -194,6 +191,11 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                                 if (self.pc === PC) {
                                                     if let error = error {
                                                         recover(error)
+                                                    } else {
+                                                        self.negotiating = false
+                                                        if (self.maxVideoBitrate != (self.videoConsumer != nil ? self.videoConsumer.getMaxVideoBitrate() : Int32.max)) {
+                                                            self.pc.onRenegotiationNeeded()
+                                                        }
                                                     }
                                                 }
                                             }
@@ -236,31 +238,34 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             pc.onRenegotiationNeeded = {
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
-                        self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                            DispatchQueue.global(qos: .background).async {
-                                if (self.pc === PC) {
-                                    if let error = error {
-                                        self.session.executeOnMainThread {
-                                            recover(error)
-                                        }
-                                    } else {
-                                        self.pc.setLocalDescription(description!, completionHandler: { error in
+                        if (!self.negotiating) {
+                            self.negotiating = true
+                            self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
+                                DispatchQueue.global(qos: .background).async {
+                                    if (self.pc === PC) {
+                                        if let error = error {
                                             self.session.executeOnMainThread {
-                                                if (self.pc === PC) {
-                                                    if let error = error {
-                                                        recover(error)
-                                                    } else {
-                                                        if (self.pc.iceGatheringState == .complete) {
-                                                            self.pc.onIceGatheringStateChange(.complete)
+                                                recover(error)
+                                            }
+                                        } else {
+                                            self.pc.setLocalDescription(description!, completionHandler: { error in
+                                                self.session.executeOnMainThread {
+                                                    if (self.pc === PC) {
+                                                        if let error = error {
+                                                            recover(error)
+                                                        } else {
+                                                            if (self.pc.iceGatheringState == .complete) {
+                                                                self.pc.onIceGatheringStateChange(.complete)
+                                                            }
                                                         }
                                                     }
                                                 }
-                                            }
-                                        })
+                                            })
+                                        }
                                     }
                                 }
-                            }
-                        })
+                            })
+                        }
                     }
                 }
             }
@@ -321,6 +326,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private func abort() {
         fireAudioBuffer(nil)
         fireVideoBuffer(nil)
+        negotiating = false
         if (pc != nil) {
             let pc = self.pc!
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
@@ -512,6 +518,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
                 // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
                 // of the video which we are going to receive.
+                maxVideoBitrate = (videoConsumer != nil ? videoConsumer.getMaxVideoBitrate() : Int32.max)
                 if (maxVideoBitrate < Int32.max) {
                     localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(maxVideoBitrate)\r\n"
                 }
