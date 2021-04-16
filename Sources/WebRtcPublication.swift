@@ -95,7 +95,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         transports.removeAll()
     }
 
-    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
+    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {
         if (!destroyed) {
             if (self.audioBuffer !== audioBuffer) {
                 self.audioBuffer = audioBuffer
@@ -108,7 +108,7 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         }
     }
 
-    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
+    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!, _ supplier: MediaStream) {
         if (!destroyed) {
             if (self.videoBuffer !== videoBuffer) {
                 self.videoBuffer = videoBuffer

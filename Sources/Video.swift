@@ -88,9 +88,9 @@ public class Video: UIView, RTCVideoViewDelegate, MediaStreamAudioConsumer, Medi
         setNeedsLayout()
     }
 
-    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {}
+    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {}
 
-    public func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
+    public func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!, _ supplier: MediaStream) {
         if (self.videoBuffer !== videoBuffer) {
             if (self.videoBuffer != nil) {
                 self.videoBuffer.getTrack().remove(videoView)

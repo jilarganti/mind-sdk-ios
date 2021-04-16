@@ -36,6 +36,6 @@ public class Audio: MediaStreamAudioConsumer {
         }
     }
 
-    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {}
+    public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {}
 
 }

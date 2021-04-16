@@ -152,7 +152,7 @@ public class MediaStream: Hashable {
                 applyVolume()
             }
             for consumer in audioConsumers.keys {
-                (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer)
+                (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer, self)
                 if (audioBuffer == nil && consumer is WebRtcPublication) {
                     resetAudioStatistics()
                 }
@@ -164,7 +164,7 @@ public class MediaStream: Hashable {
         if (self.videoBuffer !== videoBuffer) {
             self.videoBuffer = videoBuffer
             for consumer in videoConsumers {
-                (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer)
+                (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer, self)
                 if (videoBuffer == nil && consumer is WebRtcPublication) {
                     resetVideoStatistics()
                 }
@@ -189,7 +189,7 @@ public class MediaStream: Hashable {
             if (audioConsumers.count == 1 && audioSupplier != nil) {
                 audioSupplier.addAudioConsumer(self)
             } else {
-                consumer.onAudioBuffer(audioBuffer)
+                consumer.onAudioBuffer(audioBuffer, self)
             }
         }
         if (audioBuffer != nil) {
@@ -199,7 +199,7 @@ public class MediaStream: Hashable {
 
     func removeAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
         if (audioConsumers.removeValue(forKey: consumer as! AnyHashable) != nil) {
-            consumer.onAudioBuffer(nil)
+            consumer.onAudioBuffer(nil, self)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
                 if (audioSupplier is WebRtcSubscription) {
@@ -214,7 +214,7 @@ public class MediaStream: Hashable {
             if (videoConsumers.count == 1 && videoSupplier != nil) {
                 videoSupplier.addVideoConsumer(self)
             } else {
-                consumer.onVideoBuffer(videoBuffer)
+                consumer.onVideoBuffer(videoBuffer, self)
                 if (videoSupplier is WebRtcSubscription) {
                     resetVideoStatistics()
                 }
@@ -224,7 +224,7 @@ public class MediaStream: Hashable {
 
     func removeVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
         if (videoConsumers.remove(consumer as! AnyHashable) != nil) {
-            consumer.onVideoBuffer(nil)
+            consumer.onVideoBuffer(nil, self)
             if (videoConsumers.count == 0 && videoSupplier != nil) {
                 videoSupplier.removeVideoConsumer(self)
             }
