@@ -17,15 +17,23 @@ if me.getRole() == ParticipantRole.MODERATOR {
 
 ## ATTENDEE
 
-The `ATTENDEE` can join and leave the conference, can change his own name, can choose layout for receiving conference
-media stream, can receive media streams (of the conference and other participants), and finally it can receive messages.
+The `ATTENDEE` can join and leave the conference, can change his own name, can send and receive messages, can choose
+layout for receiving conference media stream, can receive media streams (of the conference and other participants),
+finally it can stream primary and secondary media streams, but neither of them is mixed into conference media stream
+and recording.
 
 ## SPEAKER
 
-The `SPEAKER` can do everything the [ATTENDEE](#attendee) can, and also it can send messages and can stream primary and
-secondary media streams.
+The `SPEAKER` can do everything the [ATTENDEE](#attendee) can, and also its primary media stream is mixed into
+conference media stream and recording.
+
+## PRESENTER
+
+The `PRESENTER` can do everything the [SPEAKER](#speaker) can, and also its secondary media stream is mixed into
+conference media stream and recording.
 
 ## MODERATOR
 
-The `MODERATOR` can do everything the [SPEAKER](#speaker) can, and also it can change the name of the conference, can
-change name, role and layout of any participant, and finally it can start/stop and download recording of the conference.
+The `MODERATOR` can do everything the [PRESENTER](#presenter) can, and also it can change the name of the conference,
+can change name, role and layout of any participant, and finally it can start/stop and download recording of the
+conference.
