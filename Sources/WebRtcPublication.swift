@@ -134,38 +134,6 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
         if (pc == nil) {
             pc = MindSDK.createPeerConnection()
             let PC = pc
-            pc.onIceGatheringStateChange = { iceGatheringState in
-                self.session.executeOnMainThread {
-                    if (self.pc === PC) {
-                        if (iceGatheringState == .complete && self.pc.localDescription != nil) {
-                            let localSdp = self.pc.localDescription!.sdp
-                            let requestDTO = [ "sdp": self.fixLocalSdp(localSdp) ]
-                            self.session.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                                DispatchQueue.global(qos: .background).async {
-                                    if (self.pc === PC) {
-                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String, localSdp))
-                                        self.pc.setRemoteDescription(description, completionHandler: { error in
-                                            self.session.executeOnMainThread {
-                                                if (self.pc === PC) {
-                                                    if let error = error {
-                                                        recover(error)
-                                                    } else {
-                                                        self.negotiating = false
-                                                    }
-                                                }
-                                            }
-                                        })
-                                    }
-                                }
-                            }).catch({ error in
-                                if (self.pc === PC) {
-                                    recover(error)
-                                }
-                            })
-                        }
-                    }
-                }
-            }
             pc.onConnectionStateChange = { connectionState in
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
@@ -209,9 +177,30 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
                                                         if let error = error {
                                                             recover(error)
                                                         } else {
-                                                            if (self.pc.iceGatheringState == .complete) {
-                                                                self.pc.onIceGatheringStateChange(.complete)
-                                                            }
+                                                            let localSdp = self.pc.localDescription!.sdp
+                                                            let requestDTO = [ "sdp": self.fixLocalSdp(localSdp) ]
+                                                            self.session.newHttpPost(self.publishURI, requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                                                                DispatchQueue.global(qos: .background).async {
+                                                                    if (self.pc === PC) {
+                                                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String, localSdp))
+                                                                        self.pc.setRemoteDescription(description, completionHandler: { error in
+                                                                            self.session.executeOnMainThread {
+                                                                                if (self.pc === PC) {
+                                                                                    if let error = error {
+                                                                                        recover(error)
+                                                                                    } else {
+                                                                                        self.negotiating = false
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        })
+                                                                    }
+                                                                }
+                                                            }).catch({ error in
+                                                                if (self.pc === PC) {
+                                                                    recover(error)
+                                                                }
+                                                            })
                                                         }
                                                     }
                                                 }
@@ -513,7 +502,8 @@ class WebRtcPublication: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Has
     }
 
     private func fixLocalSdp(_ localSdp: String) -> String {
-        var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*", with: "", options: .regularExpression)
+                                       .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         for i in  0..<localSdpSections.count {
             if (localSdpSections[i].starts(with: "m=video")) {
                 // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
