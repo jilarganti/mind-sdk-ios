@@ -40,17 +40,17 @@ import Promises
 public class Me: Participant {
 
     override class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Me {
-        return Me(session, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
+        return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
 
     }
 
     private let publication: WebRtcPublication
     private let secondaryPublication: WebRtcPublication
 
-    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout) {
+    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout) {
         self.publication = WebRtcPublication(session, "/participants/" + id + "/media")
         self.secondaryPublication = WebRtcPublication(session, "/participants/" + id + "/secondaryMedia")
-        super.init(session, id, name, role, layout, false, false, false, false)
+        super.init(session, id, name, priority, role, layout, false, false, false, false)
     }
 
     /**
@@ -90,6 +90,35 @@ public class Me: Participant {
      */
     public override func setName(_ name: String) -> Promise<Void> {
         return super.setName(name)
+    }
+
+    /**
+     * Returns the current priority of the local participant. The priority defines a place which local participant
+     * takes in conference media stream and recording.
+     *
+     * - Returns: The current priority of the local participant.
+     *
+     * - Tag: Me.getPriority
+     */
+    public override func getPriority() -> Double {
+        return super.getPriority()
+    }
+
+    /**
+     * Changes the priority of the local participant. The priority defines a place which local participant takes in
+     * conference media stream and recording. The priority changing is an asynchronous operation, that's why this
+     * method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an
+     * `Error (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
+     * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter priority: The new priority for the local participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Me.setPriority
+     */
+    public override func setPriority(_ priority: Double) -> Promise<Void> {
+        return super.setPriority(priority)
     }
 
     /**
@@ -316,6 +345,11 @@ public class Me: Participant {
         if (self.name != name) {
             self.name = name
             session.fireOnMeNameChanged(self)
+        }
+        let priority = dto["priority"] as! Double
+        if (self.priority != priority) {
+            self.priority = priority
+            session.fireOnMePriorityChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {

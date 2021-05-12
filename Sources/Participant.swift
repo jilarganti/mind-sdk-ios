@@ -37,7 +37,7 @@ public class Participant {
     class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Participant {
         let media = dto["media"] as! [ String: Any]
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        return Participant(session, dto["id"] as! String, dto["name"] as! String, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
+        return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
@@ -45,6 +45,7 @@ public class Participant {
 
     private let id: String
     var name: String
+    var priority: Double
     var role: ParticipantRole
     var layout: ConferenceLayout
     private let subscription: WebRtcSubscription
@@ -52,10 +53,11 @@ public class Participant {
     private let secondarySubscription: WebRtcSubscription
     private let secondaryMediaStream: MediaStream
 
-    init(_ session: ConferenceSession, _ id: String, _ name: String, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
+    init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.session = session
         self.id = id
         self.name = name
+        self.priority = priority
         self.role = role
         self.layout = layout
         self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media", audio, video)
@@ -104,6 +106,38 @@ public class Participant {
         let requestDTO = [ "name":  name ]
         return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.name = name
+        })
+    }
+
+    /**
+     * Returns the current priority of the remote participant. The priority defines a place which remote participant
+     * takes in conference media stream and recording.
+     *
+     * - Returns: The current priority of the remote participant.
+     *
+     * - Tag: Participant.getPriority
+     */
+    public func getPriority() -> Double {
+        return priority
+    }
+
+    /**
+     * Changes the priority of the remote participant. The priority defines a place which remote participant takes in
+     * conference media stream and recording. The priority changing is an asynchronous operation, that's why this
+     * method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an
+     * `Error (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
+     * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter priority: The new priority for the remote participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Participant.setPriority
+     */
+    @discardableResult public func setPriority(_ priority: Double) -> Promise<Void> {
+        let requestDTO = [ "priority":  priority ]
+        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.priority = priority
         })
     }
 
@@ -260,6 +294,11 @@ public class Participant {
         if (self.name != name) {
             self.name = name
             session.fireOnParticipantNameChanged(self)
+        }
+        let priority = dto["priority"] as! Double
+        if (self.priority != priority) {
+            self.priority = priority
+            session.fireOnParticipantPriorityChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {

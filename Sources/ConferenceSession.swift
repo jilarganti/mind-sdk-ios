@@ -293,6 +293,10 @@ class ConferenceSession {
         listener.onParticipantNameChanged(participant)
     }
 
+    func fireOnParticipantPriorityChanged(_ participant: Participant) {
+        listener.onParticipantPriorityChanged(participant)
+    }
+
     func fireOnParticipantRoleChanged(_ participant: Participant) {
         listener.onParticipantRoleChanged(participant)
     }
@@ -315,6 +319,10 @@ class ConferenceSession {
 
     func fireOnMeNameChanged(_ me: Me) {
         listener.onMeNameChanged(me)
+    }
+
+    func fireOnMePriorityChanged(_ me: Me) {
+        listener.onMePriorityChanged(me)
     }
 
     func fireOnMeRoleChanged(_ me: Me) {

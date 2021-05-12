@@ -89,6 +89,17 @@ public protocol ConferenceListener {
     func onParticipantNameChanged(_ participant: Participant)
 
     /**
+     * This method is called when the priority of a remote participant is changed by either the server part of your
+     * application or one of the remote participants who plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter participant: The remote participant whose priority was changed.
+     *
+     * - Tag: ConferenceListener.onParticipantPriorityChanged
+     */
+    func onParticipantPriorityChanged(_ participant: Participant)
+
+    /**
      * This method is called when the role of a remote participant is changed by either the server part of your
      * application or one of the remote participants who plays a role of a
      * [moderator](x-source-tag://ParticipantRole.MODERATOR).
@@ -151,6 +162,17 @@ public protocol ConferenceListener {
      * - Tag: ConferenceListener.onMeNameChanged
      */
     func onMeNameChanged(_ me: Me)
+
+    /**
+     * This method is called when the priority of the local participant is changed by either the server part of your
+     * application or one of the remote participants who plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter me: The local participant whose priority was changed.
+     *
+     * - Tag: ConferenceListener.onMePriorityChanged
+     */
+    func onMePriorityChanged(_ me: Me)
 
     /**
      * This method is called when the role of the local participant is changed by either the server part of your
@@ -227,6 +249,10 @@ public extension ConferenceListener {
         print("Participant \(participant.getId()) name changed: \(participant.getName())")
     }
 
+    func onParticipantPriorityChanged(_ participant: Participant) {
+        print("Participant \(participant.getId()) priority changed: \(participant.getPriority())")
+    }
+
     func onParticipantRoleChanged(_ participant: Participant) {
         print("Participant \(participant.getId()) role changed: \(participant.getRole())")
     }
@@ -249,6 +275,10 @@ public extension ConferenceListener {
 
     func onMeNameChanged(_ me: Me) {
         print("Me \(me.getId()) name changed: \(me.getName())")
+    }
+
+    func onMePriorityChanged(_ me: Me) {
+        print("Me \(me.getId()) priority changed: \(me.getPriority())")
     }
 
     func onMeRoleChanged(_ me: Me) {

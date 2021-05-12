@@ -59,6 +59,31 @@ fails). The operation can succeed only if the [local participant](Me.md) plays a
 
 &nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
 
+## getPriority()
+
+Returns the current priority of the remote participant. The priority defines a place which remote participant takes in
+conference media stream and recording.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current priority of the remote participant.
+
+## setPriority(priority)
+
+Changes the priority of the remote participant. The priority defines a place which remote participant takes in
+conference media stream and recording. The priority changing is an asynchronous operation, that's why this method
+returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error (if the
+operation fails). The operation can succeed only if the [local participant](Me.md) plays a role of a
+[moderator](ParticipantRole.md#moderator).
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;priority – The new priority for the remote participant.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
+
 ## getRole()
 
 Returns the current [role](ParticipantRole.md) of the remote participant. The role defines a set of permissions which
