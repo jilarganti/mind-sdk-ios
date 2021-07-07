@@ -342,4 +342,68 @@ extension RTCPeerConnection: RTCPeerConnectionDelegate {
         onConnectionStateChange(newState)
     }
 
+    public func createDataChannel(_ label: String, _ configuration: RTCDataChannelConfiguration) -> RTCDataChannel {
+        let dataChannel = dataChannel(forLabel: label, configuration: configuration)!
+        dataChannel.delegate = dataChannel
+        return dataChannel
+    }
+
+}
+
+extension RTCDataChannel: RTCDataChannelDelegate {
+
+    private struct Keys {
+        static var onStateChange: UInt8 = 0
+        static var onMessage: UInt8 = 0
+        static var onBufferedAmountChange: UInt8 = 0
+    }
+
+    var onStateChange: ((RTCDataChannelState) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onStateChange) as? ((RTCDataChannelState) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onStateChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onMessage: ((RTCDataBuffer) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onMessage) as? ((RTCDataBuffer) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onMessage, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    var onBufferedAmountChange: ((UInt64) -> Void) {
+        get {
+            guard let value = objc_getAssociatedObject(self, &Keys.onBufferedAmountChange) as? ((UInt64) -> Void) else {
+                return { _ in }
+            }
+            return value
+        }
+        set(newValue) {
+            objc_setAssociatedObject(self, &Keys.onBufferedAmountChange, newValue, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    public func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
+        onStateChange(dataChannel.readyState)
+    }
+
+    public func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
+        onMessage(buffer)
+    }
+
+    public func dataChannel(_ dataChannel: RTCDataChannel, didChangeBufferedAmount amount: UInt64) {
+        onBufferedAmountChange(amount)
+    }
+
 }
