@@ -35,6 +35,7 @@
 		C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */; };
 		C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */; };
 		C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */; };
+		C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +93,7 @@
 		C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoConsumer.swift; sourceTree = "<group>"; };
 		C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioBuffer.swift; sourceTree = "<group>"; };
 		C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoBuffer.swift; sourceTree = "<group>"; };
+		C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcConnection.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -166,6 +168,7 @@
 				C15BE52C22F2080A0035CD11 /* Participant.swift */,
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
 				C15BE52F22F2080A0035CD11 /* Video.swift */,
+				C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */,
 				C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */,
 				C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */,
 				C17700FF22E86AAA0042291A /* Info.plist */,
@@ -314,6 +317,7 @@
 				C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */,
 				C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */,
 				C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */,
+				C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */,
 				C15BE54122F2080B0035CD11 /* Participant.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
