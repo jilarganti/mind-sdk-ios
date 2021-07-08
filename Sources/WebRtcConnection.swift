@@ -479,30 +479,74 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                                             remoteCandidate = report!.statistics[selectedCandidatePair.values["remoteCandidateId"] as! String]
                                         }
                                     }
-                                case "audio-outbound-rtp":
-                                    primaryAudioOutboundRtp = stats
-                                    secondaryAudioOutboundRtp = stats
-                                case "video-outbound-rtp":
-                                    primaryVideoOutboundRtp = stats
-                                    secondaryVideoOutboundRtp = stats
-                                case "audio-remote-inbound-rtp":
-                                    primaryAudioRemoteInboundRtp = stats
-                                    secondaryAudioRemoteInboundRtp = stats
-                                case "video-remote-inbound-rtp":
-                                    primaryVideoRemoteInboundRtp = stats
-                                    secondaryVideoRemoteInboundRtp = stats
                                 case "audio-track":
-                                    primaryAudioTrack = stats
-                                    secondaryAudioTrack = stats
+                                    if (self.isSendingPrimaryAudio() && self.primaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        primaryAudioTrack = stats
+                                    }
+                                    if (self.isSendingSecondaryAudio() && self.secondaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        secondaryAudioTrack = stats
+                                    }
                                 case "video-track":
-                                    primaryVideoTrack = stats
-                                    secondaryVideoTrack = stats
+                                    if (self.isSendingPrimaryVideo() && self.primaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        primaryVideoTrack = stats
+                                    }
+                                    if (self.isSendingSecondaryVideo() && self.secondaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        secondaryVideoTrack = stats
+                                    }
                                 case "audio-media-source":
-                                    primaryAudioSource = stats
-                                    secondaryAudioSource = stats
+                                    if (self.isSendingPrimaryAudio() && self.primaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        primaryAudioSource = stats
+                                    }
+                                    if (self.isSendingSecondaryAudio() && self.secondaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        secondaryAudioSource = stats
+                                    }
                                 case "video-media-source":
-                                    primaryVideoSource = stats
-                                    secondaryVideoSource = stats
+                                    if (self.isSendingPrimaryVideo() && self.primaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        primaryVideoSource = stats
+                                    }
+                                    if (self.isSendingSecondaryVideo() && self.secondaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                        secondaryVideoSource = stats
+                                    }
+                                default:
+                                    break
+                            }
+                        }
+                        for stats in report!.statistics.values {
+                            switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                                case "audio-outbound-rtp":
+                                    if (primaryAudioTrack != nil && primaryAudioTrack.id == stats.values["trackId"] as? String) {
+                                        primaryAudioOutboundRtp = stats
+                                    }
+                                    if (secondaryAudioTrack != nil && secondaryAudioTrack.id == stats.values["trackId"] as? String) {
+                                        secondaryAudioOutboundRtp = stats
+                                    }
+                                case "video-outbound-rtp":
+                                    if (primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                        primaryVideoOutboundRtp = stats
+                                    }
+                                    if (secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                        secondaryVideoOutboundRtp = stats
+                                    }
+                                default:
+                                    break
+                            }
+                        }
+                        for stats in report!.statistics.values {
+                            switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                                case "audio-remote-inbound-rtp":
+                                    if (primaryAudioOutboundRtp != nil && primaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
+                                        primaryAudioRemoteInboundRtp = stats
+                                    }
+                                    if (secondaryAudioOutboundRtp != nil && secondaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
+                                        secondaryAudioRemoteInboundRtp = stats
+                                    }
+                                case "video-remote-inbound-rtp":
+                                    if (primaryVideoOutboundRtp != nil && primaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
+                                        primaryVideoRemoteInboundRtp = stats
+                                    }
+                                    if (secondaryVideoOutboundRtp != nil && secondaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
+                                        secondaryVideoRemoteInboundRtp = stats
+                                    }
                                 default:
                                     break
                             }
