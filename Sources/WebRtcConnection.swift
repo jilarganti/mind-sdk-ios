@@ -514,17 +514,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                         for stats in report!.statistics.values {
                             switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
                                 case "audio-outbound-rtp":
-                                    if (primaryAudioTrack != nil && primaryAudioTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingPrimaryAudio() && primaryAudioTrack != nil && primaryAudioTrack.id == stats.values["trackId"] as? String) {
                                         primaryAudioOutboundRtp = stats
                                     }
-                                    if (secondaryAudioTrack != nil && secondaryAudioTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingSecondaryAudio() && secondaryAudioTrack != nil && secondaryAudioTrack.id == stats.values["trackId"] as? String) {
                                         secondaryAudioOutboundRtp = stats
                                     }
                                 case "video-outbound-rtp":
-                                    if (primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingPrimaryVideo() && primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String) {
                                         primaryVideoOutboundRtp = stats
                                     }
-                                    if (secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingSecondaryVideo() && secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String) {
                                         secondaryVideoOutboundRtp = stats
                                     }
                                 default:
@@ -534,17 +534,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                         for stats in report!.statistics.values {
                             switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
                                 case "audio-remote-inbound-rtp":
-                                    if (primaryAudioOutboundRtp != nil && primaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
+                                    if (self.isSendingPrimaryAudio() && primaryAudioOutboundRtp != nil && primaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
                                         primaryAudioRemoteInboundRtp = stats
                                     }
-                                    if (secondaryAudioOutboundRtp != nil && secondaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
+                                    if (self.isSendingSecondaryAudio() && secondaryAudioOutboundRtp != nil && secondaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
                                         secondaryAudioRemoteInboundRtp = stats
                                     }
                                 case "video-remote-inbound-rtp":
-                                    if (primaryVideoOutboundRtp != nil && primaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
+                                    if (self.isSendingPrimaryVideo() && primaryVideoOutboundRtp != nil && primaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
                                         primaryVideoRemoteInboundRtp = stats
                                     }
-                                    if (secondaryVideoOutboundRtp != nil && secondaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
+                                    if (self.isSendingSecondaryVideo() && secondaryVideoOutboundRtp != nil && secondaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
                                         secondaryVideoRemoteInboundRtp = stats
                                     }
                                 default:
