@@ -521,10 +521,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                                         secondaryAudioOutboundRtp = stats
                                     }
                                 case "video-outbound-rtp":
-                                    if (self.isSendingPrimaryVideo() && primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingPrimaryVideo() && primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String && primaryVideoTrack.values["frameWidth"] == stats.values["frameWidth"] && primaryVideoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
                                         primaryVideoOutboundRtp = stats
                                     }
-                                    if (self.isSendingSecondaryVideo() && secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String) {
+                                    if (self.isSendingSecondaryVideo() && secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String && secondaryVideoTrack.values["frameWidth"] == stats.values["frameWidth"] && secondaryVideoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
                                         secondaryVideoOutboundRtp = stats
                                     }
                                 default:
