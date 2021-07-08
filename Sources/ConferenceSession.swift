@@ -1,5 +1,4 @@
 import Foundation
-import Starscream
 import Promises
 
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
@@ -14,7 +13,7 @@ class ConferenceSession {
 
     private var destroyed: Bool!
 
-    private var ws: ConferenceWebSocket!
+    private var wrc: WebRtcConnection!
     private var recoveryDelay: Int = 0
     private var recoveryWorkItem: DispatchWorkItem!
 
@@ -50,14 +49,14 @@ class ConferenceSession {
             if (joined) {
                 print("Conference session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.notifications.removeAll()
-                self.recoveryWorkItem = self.scheduleOnMainThread({ self.ws.open() }, self.recoveryDelay * 1000)
+                self.recoveryWorkItem = self.scheduleOnMainThread({ self.wrc.open() }, self.recoveryDelay * 1000)
                 self.recoveryDelay = min(self.recoveryDelay + 1, 10)
             } else {
                 result.reject(error)
             }
         }
-        ws = ConferenceWebSocket(self)
-        ws.onOpened = {
+        wrc = WebRtcConnection(self)
+        wrc.onOpened = {
             print("Conference session opened")
             self.newHttpGet("/?detailed=true").then({ responseDTO in
                 if self.conference == nil {
@@ -75,19 +74,16 @@ class ConferenceSession {
                 recover(error)
             })
         }
-        ws.onMessageReceived = { notification in
+        wrc.onMessageReceived = { notification in
             self.notifications.append(notification)
             if (joined) {
                 self.processNotifications()
             }
         }
-        ws.onStagnated = {
-            print("Conference session stagnated")
+        wrc.onFailed = { error in
+            recover(error)
         }
-        ws.onRecovered = {
-            print("Conference session recovered")
-        }
-        ws.onClosed = { code in
+        wrc.onClosed = { code in
             switch (code) {
                 case 4000:
                     self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
@@ -100,10 +96,10 @@ class ConferenceSession {
                         self.processNotifications()
                     }
                 default:
-                    recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebSocket closed: \(code)"]))
+                    recover(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "WebRTC connection closed: \(code)"]))
             }
         }
-        ws.open()
+        wrc.open()
         return result
     }
 
@@ -116,9 +112,9 @@ class ConferenceSession {
             conference.destroy()
             conference = nil
         }
-        if (ws != nil) {
-            ws.close()
-            ws = nil
+        if (wrc != nil) {
+            wrc.close()
+            wrc = nil
         }
         destroyed = true
     }
@@ -257,12 +253,6 @@ class ConferenceSession {
         cancellation?(task)
         task.resume()
         return result
-    }
-
-    func newWebSocket() -> WebSocket {
-        var request = createURLRequest(url: uri)
-        request.timeoutInterval = 10
-        return WebSocket(request: request)
     }
 
     func fireOnConferenceNameChanged(_ conference: Conference) {
