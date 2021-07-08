@@ -381,12 +381,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
 
     private func abort() {
         negotiating = false
+        if (dataChannel != nil) {
+            if (destroyed) {
+                dataChannel.close()
+            }
+            dataChannel = nil
+        }
         if (pc != nil) {
             let pc = self.pc!
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
             DispatchQueue.global(qos: .background).async { pc.close() }
             self.pc = nil
-            dataChannel = nil
             primaryAudioTransceiver = nil
             primaryVideoTransceiver = nil
             secondaryAudioTransceiver = nil
