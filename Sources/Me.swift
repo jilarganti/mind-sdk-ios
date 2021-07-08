@@ -44,12 +44,7 @@ public class Me: Participant {
 
     }
 
-    private let publication: WebRtcPublication
-    private let secondaryPublication: WebRtcPublication
-
     private init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout) {
-        self.publication = WebRtcPublication(session, "/participants/" + id + "/media")
-        self.secondaryPublication = WebRtcPublication(session, "/participants/" + id + "/secondaryMedia")
         super.init(session, id, name, priority, role, layout, false, false, false, false)
     }
 
@@ -190,7 +185,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingAudio
      */
     public override func isStreamingAudio() -> Bool {
-        return publication.isSendingAudio()
+        return session.getWebRtcConnection().isSendingPrimaryAudio()
     }
 
     /**
@@ -203,7 +198,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingVideo
      */
     public override func isStreamingVideo() -> Bool {
-        return publication.isSendingVideo()
+        return session.getWebRtcConnection().isSendingPrimaryVideo()
     }
 
     /**
@@ -217,7 +212,7 @@ public class Me: Participant {
      * - Tag: Me.getMediaStream
      */
     public override func getMediaStream() -> MediaStream {
-        return publication.getMediaStream()
+        return session.getWebRtcConnection().getPrimaryMediaStream()
     }
 
     /**
@@ -232,7 +227,7 @@ public class Me: Participant {
      * - Tag: Me.setMediaStream
      */
     public func setMediaStream(_ stream: MediaStream!) {
-        publication.setMediaStream(stream)
+        session.getWebRtcConnection().setPrimaryMediaStream(stream)
     }
 
     /**
@@ -245,7 +240,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingSecondaryAudio
      */
     public override func isStreamingSecondaryAudio() -> Bool {
-        return secondaryPublication.isSendingAudio()
+        return session.getWebRtcConnection().isSendingSecondaryAudio()
     }
 
     /**
@@ -258,7 +253,7 @@ public class Me: Participant {
      * - Tag: Me.isStreamingSecondaryVideo
      */
     public override func isStreamingSecondaryVideo() -> Bool {
-        return secondaryPublication.isSendingVideo()
+        return session.getWebRtcConnection().isSendingSecondaryVideo()
     }
 
     /**
@@ -272,7 +267,7 @@ public class Me: Participant {
      * - Tag: Me.getSecondaryMediaStream
      */
     public override func getSecondaryMediaStream() -> MediaStream {
-        return secondaryPublication.getMediaStream()
+        return session.getWebRtcConnection().getSecondaryMediaStream()
     }
 
     /**
@@ -287,7 +282,7 @@ public class Me: Participant {
      * - Tag: Me.setSecondaryMediaStream
      */
     public func setSecondaryMediaStream(stream: MediaStream!) {
-        secondaryPublication.setMediaStream(stream)
+        session.getWebRtcConnection().setSecondaryMediaStream(stream)
     }
 
     /**
@@ -364,8 +359,6 @@ public class Me: Participant {
     }
 
     override func destroy() {
-        publication.destroy()
-        secondaryPublication.destroy()
         super.destroy()
     }
 

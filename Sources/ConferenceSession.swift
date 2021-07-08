@@ -41,6 +41,10 @@ class ConferenceSession {
         return uri + "/recording?access_token=" + token
     }
 
+    func getWebRtcConnection() -> WebRtcConnection {
+        return wrc;
+    }
+
     func open() -> Promise<Conference> {
         destroyed = false
         let result = Promise<Conference>.pending()

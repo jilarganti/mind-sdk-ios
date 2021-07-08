@@ -17,7 +17,6 @@
 		C15BE54122F2080B0035CD11 /* Participant.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52C22F2080A0035CD11 /* Participant.swift */; };
 		C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52E22F2080A0035CD11 /* MindSDK.swift */; };
 		C15BE54422F2080B0035CD11 /* Video.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52F22F2080A0035CD11 /* Video.swift */; };
-		C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */; };
 		C15BE54622F2080B0035CD11 /* WebRtcSubscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */; };
 		C15BE54722F2080B0035CD11 /* ConferenceSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53222F2080B0035CD11 /* ConferenceSession.swift */; };
 		C15BE54922F2080B0035CD11 /* Me.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE53422F2080B0035CD11 /* Me.swift */; };
@@ -71,7 +70,6 @@
 		C15BE52C22F2080A0035CD11 /* Participant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Participant.swift; sourceTree = "<group>"; };
 		C15BE52E22F2080A0035CD11 /* MindSDK.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MindSDK.swift; sourceTree = "<group>"; };
 		C15BE52F22F2080A0035CD11 /* Video.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Video.swift; sourceTree = "<group>"; };
-		C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcPublication.swift; sourceTree = "<group>"; };
 		C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebRtcSubscription.swift; sourceTree = "<group>"; };
 		C15BE53222F2080B0035CD11 /* ConferenceSession.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceSession.swift; sourceTree = "<group>"; };
 		C15BE53422F2080B0035CD11 /* Me.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Me.swift; sourceTree = "<group>"; };
@@ -166,7 +164,6 @@
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
 				C15BE52F22F2080A0035CD11 /* Video.swift */,
 				C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */,
-				C15BE53022F2080A0035CD11 /* WebRtcPublication.swift */,
 				C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */,
 				C17700FF22E86AAA0042291A /* Info.plist */,
 			);
@@ -310,7 +307,6 @@
 				C15BE54722F2080B0035CD11 /* ConferenceSession.swift in Sources */,
 				C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */,
 				C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */,
-				C15BE54522F2080B0035CD11 /* WebRtcPublication.swift in Sources */,
 				C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */,
 				C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */,
 				C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */,

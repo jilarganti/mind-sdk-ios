@@ -153,7 +153,7 @@ public class MediaStream: Hashable {
             }
             for consumer in audioConsumers.keys {
                 (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer, self)
-                if (audioBuffer == nil && consumer is WebRtcPublication) {
+                if (audioBuffer == nil && consumer is WebRtcConnection) {
                     resetAudioStatistics()
                 }
             }
@@ -165,7 +165,7 @@ public class MediaStream: Hashable {
             self.videoBuffer = videoBuffer
             for consumer in videoConsumers {
                 (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer, self)
-                if (videoBuffer == nil && consumer is WebRtcPublication) {
+                if (videoBuffer == nil && consumer is WebRtcConnection) {
                     resetVideoStatistics()
                 }
             }
