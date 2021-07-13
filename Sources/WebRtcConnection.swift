@@ -845,7 +845,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
     }
 
     static func == (lhs: WebRtcConnection, rhs: WebRtcConnection) -> Bool {
-        return ObjectIdentifier(lhs) == ObjectIdentifier(rhs)
+        return lhs === rhs
     }
 
 }
