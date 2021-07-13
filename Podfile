@@ -4,7 +4,6 @@ target 'MindSDK' do
 
   use_frameworks!
 
-  pod "Starscream", "~> 3.1.1"
   pod "PromisesSwift", "~> 2.0.0"
 
   target 'MindSDKTests' do
