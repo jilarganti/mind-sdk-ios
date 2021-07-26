@@ -4,6 +4,8 @@ import Promises
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
 class ConferenceSession {
 
+    private static let HTTP_CONNECTION_TIMEOUT_SECONDS: TimeInterval = 10
+
     // Thread-Safety: `currentContext` can be accessed on any thread
     private let currentContext = DispatchSpecificKey<ConferenceSession>()
 
@@ -42,7 +44,7 @@ class ConferenceSession {
     }
 
     func getWebRtcConnection() -> WebRtcConnection {
-        return wrc;
+        return wrc
     }
 
     func open() -> Promise<Conference> {
@@ -162,76 +164,28 @@ class ConferenceSession {
     }
 
     @discardableResult func newHttpGet(_ relativeURI: String, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
-        let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: uri + relativeURI)
-        request.httpMethod = "GET"
-        request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
-            do {
-                if let error = error {
-                    if ((error as NSError).code != NSURLErrorCancelled) {
-                        result.reject(error)
-                    }
-                } else {
-                    let response = response as! HTTPURLResponse
-                    if (200...299 ~= response.statusCode) {
-                        if let data = data, let dto = data.count > 0 ? try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] : [:] {
-                            result.fulfill(dto)
-                        } else {
-                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
-                        }
-                    } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.uri + relativeURI) :  \(response.statusCode)"]))
-                    }
-                }
-            } catch {
-                result.reject(error)
-            }
-        }
-        cancellation?(task)
-        task.resume()
-        return result
+        return newHttpRequest("GET", uri + relativeURI, nil, cancellation)
     }
 
     @discardableResult func newHttpPost(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
-        let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: uri + relativeURI)
-        request.httpMethod = "POST"
-        request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
-        let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
-            do {
-                if let error = error {
-                    if ((error as NSError).code != NSURLErrorCancelled) {
-                        result.reject(error)
-                    }
-                } else {
-                    let response = response as! HTTPURLResponse
-                    if (200...299 ~= response.statusCode) {
-                        if let data = data, let dto = data.count > 0 ? try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] : [:] {
-                            result.fulfill(dto)
-                        } else {
-                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
-                        }
-                    } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(self.uri + relativeURI) :  \(response.statusCode)"]))
-                    }
-                }
-            } catch {
-                result.reject(error)
-            }
-        }
-        cancellation?(task)
-        task.resume()
-        return result
+        return newHttpRequest("POST", uri + relativeURI, dto, cancellation)
     }
 
     @discardableResult func newHttpPatch(_ relativeURI: String, _ dto: [ String: Any ], _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
+        return newHttpRequest("PATCH", uri + relativeURI, dto, cancellation)
+    }
+
+    @discardableResult func newHttpRequest(_ method: String, _ url: String, _ json: [ String: Any ]!, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = createURLRequest(url: uri + relativeURI)
-        request.httpMethod = "PATCH"
+        var request = URLRequest(url: URL(string: url)!, timeoutInterval: ConferenceSession.HTTP_CONNECTION_TIMEOUT_SECONDS)
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("Mind iOS SDK " + (Bundle(identifier: "org.cocoapods.MindSDK")?.infoDictionary?["CFBundleShortVersionString"] as! String), forHTTPHeaderField: "Mind-SDK")
+        request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
+        request.httpMethod = method
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
+        if (json != nil) {
+            request.httpBody = try! JSONSerialization.data(withJSONObject: json, options: [])
+        }
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
             do {
                 if let error = error {
@@ -247,7 +201,7 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't PATCH to \(self.uri + relativeURI) :  \(response.statusCode)"]))
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(url) :  \(response.statusCode)"]))
                     }
                 }
             } catch {
@@ -434,14 +388,6 @@ class ConferenceSession {
             }
         }
         notifications.removeAll()
-    }
-
-    private func createURLRequest(url: String) -> URLRequest {
-        var request = URLRequest(url: URL(string: url)!)
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        request.setValue("Mind iOS SDK " + (Bundle(identifier: "org.cocoapods.MindSDK")?.infoDictionary?["CFBundleShortVersionString"] as! String), forHTTPHeaderField: "Mind-SDK")
-        request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
-        return request
     }
 
 }
