@@ -201,7 +201,7 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't POST to \(url) :  \(response.statusCode)"]))
+                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "HTTP response status code: \(response.statusCode)"]))
                     }
                 }
             } catch {
