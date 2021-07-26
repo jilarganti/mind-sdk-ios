@@ -307,7 +307,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                             case .open:
                                 self.onOpened()
                             case .closed:
-                                if (!self.destroyed) {
+                                if (self.pc != nil) {
                                     onFailed(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Data channel closed without closing code"]))
                                 }
                             default:
