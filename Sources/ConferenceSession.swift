@@ -175,7 +175,7 @@ class ConferenceSession {
         return newHttpRequest("PATCH", uri + relativeURI, dto, cancellation)
     }
 
-    @discardableResult func newHttpRequest(_ method: String, _ url: String, _ json: [ String: Any ]!, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
+    @discardableResult func newHttpRequest(_ method: String, _ url: String, _ dto: [ String: Any ]!, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: url)!, timeoutInterval: ConferenceSession.HTTP_CONNECTION_TIMEOUT_SECONDS)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -183,8 +183,8 @@ class ConferenceSession {
         request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
         request.httpMethod = method
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-        if (json != nil) {
-            request.httpBody = try! JSONSerialization.data(withJSONObject: json, options: [])
+        if (dto != nil) {
+            request.httpBody = try! JSONSerialization.data(withJSONObject: dto, options: [])
         }
         let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
             do {
