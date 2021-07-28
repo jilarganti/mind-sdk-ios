@@ -59,14 +59,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
         self.transports = []
     }
 
-    func open() {
-        acquire()
-    }
-
-    func close() {
-        destroy()
-    }
-
     var onOpened: (() -> Void) = {}
 
     var onMessageReceived: ((String) -> Void) = { message in }
@@ -75,131 +67,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
 
     var onClosed: ((Int) -> Void) = { code in }
 
-    func getPrimaryMediaStream() -> MediaStream! {
-        return primaryStream
-    }
-
-    func setPrimaryMediaStream(_ primaryStream: MediaStream!) {
-        if (destroyed) {
-            preconditionFailure("WebRTC connection has been already destroyed")
-        }
-        if (self.primaryStream !== primaryStream) {
-            if (self.primaryStream != nil) {
-                self.primaryStream.removeAudioConsumer(self)
-                self.primaryStream.removeVideoConsumer(self)
-            }
-            self.primaryStream = primaryStream
-            if (primaryStream != nil) {
-                primaryStream.addAudioConsumer(self, 1.0)
-                primaryStream.addVideoConsumer(self)
-            }
-        }
-    }
-
-    func isSendingPrimaryAudio() -> Bool {
-        return primaryAudioBuffer != nil
-    }
-
-    func isSendingPrimaryVideo() -> Bool {
-        return primaryVideoBuffer != nil
-    }
-
-    func getSecondaryMediaStream() -> MediaStream! {
-        return secondaryStream
-    }
-
-    func setSecondaryMediaStream(_ secondaryStream: MediaStream!) {
-        if (destroyed) {
-            preconditionFailure("WebRTC connection has been already destroyed")
-        }
-        if (self.secondaryStream !== secondaryStream) {
-            if (self.secondaryStream != nil) {
-                self.secondaryStream.removeAudioConsumer(self)
-                self.secondaryStream.removeVideoConsumer(self)
-            }
-            self.secondaryStream = secondaryStream
-            if (secondaryStream != nil) {
-                secondaryStream.addAudioConsumer(self, 1.0)
-                secondaryStream.addVideoConsumer(self)
-            }
-        }
-    }
-
-    func isSendingSecondaryAudio() -> Bool {
-        return secondaryAudioBuffer != nil
-    }
-
-    func isSendingSecondaryVideo() -> Bool {
-        return secondaryVideoBuffer != nil
-    }
-
-    func destroy() {
-        destroyed = true
-        release()
-        primaryAudioBuffer = nil
-        primaryVideoBuffer = nil
-        if (primaryStream != nil) {
-            primaryStream.removeAudioConsumer(self)
-            primaryStream.removeVideoConsumer(self)
-            primaryStream = nil
-        }
-        secondaryAudioBuffer = nil
-        secondaryVideoBuffer = nil
-        if (secondaryStream != nil) {
-            secondaryStream.removeAudioConsumer(self)
-            secondaryStream.removeVideoConsumer(self)
-            secondaryStream = nil
-        }
-        primaryAudioTotalDuration = 0
-        primaryAudioTotalRecoveryDuration = 0
-        primaryAudioTotalSilenceDuration = 0
-        primaryVideoTotalDuration = 0
-        primaryVideoTotalRecoveryDuration = 0
-        primaryVideoTotalFreezesDuration = 0
-        secondaryAudioTotalDuration = 0
-        secondaryAudioTotalRecoveryDuration = 0
-        secondaryAudioTotalSilenceDuration = 0
-        secondaryVideoTotalDuration = 0
-        secondaryVideoTotalRecoveryDuration = 0
-        secondaryVideoTotalFreezesDuration = 0
-        transports.removeAll()
-    }
-
-    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {
-        if (!destroyed) {
-            if (supplier === primaryStream) {
-                if (primaryAudioBuffer !== audioBuffer) {
-                    primaryAudioBuffer = audioBuffer
-                    acquire()
-                }
-            }
-            if (supplier == secondaryStream) {
-                if (secondaryAudioBuffer !== audioBuffer) {
-                    secondaryAudioBuffer = audioBuffer
-                    acquire()
-                }
-            }
-        }
-    }
-
-    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!, _ supplier: MediaStream) {
-        if (!destroyed) {
-            if (supplier === primaryStream) {
-                if (primaryVideoBuffer !== videoBuffer) {
-                    primaryVideoBuffer = videoBuffer
-                    acquire()
-                }
-            }
-            if (supplier === secondaryStream) {
-                if (secondaryVideoBuffer !== videoBuffer) {
-                    secondaryVideoBuffer = videoBuffer
-                    acquire()
-                }
-            }
-        }
-    }
-
-    private func acquire() {
+    func open() {
         let onFailed: ((Error) -> Void) = { error in
             self.abort()
             if (self.failureTimestamp == nil) {
@@ -370,13 +238,133 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
         }
     }
 
-    private func release() {
+    func close() {
+        destroyed = true
         abort()
         if (statisticsUpdatingWorkItem != nil) {
             statisticsUpdatingWorkItem.cancel()
             statisticsUpdatingWorkItem = nil
         }
         failureTimestamp = nil
+        primaryAudioBuffer = nil
+        primaryVideoBuffer = nil
+        if (primaryStream != nil) {
+            primaryStream.removeAudioConsumer(self)
+            primaryStream.removeVideoConsumer(self)
+            primaryStream = nil
+        }
+        secondaryAudioBuffer = nil
+        secondaryVideoBuffer = nil
+        if (secondaryStream != nil) {
+            secondaryStream.removeAudioConsumer(self)
+            secondaryStream.removeVideoConsumer(self)
+            secondaryStream = nil
+        }
+        primaryAudioTotalDuration = 0
+        primaryAudioTotalRecoveryDuration = 0
+        primaryAudioTotalSilenceDuration = 0
+        primaryVideoTotalDuration = 0
+        primaryVideoTotalRecoveryDuration = 0
+        primaryVideoTotalFreezesDuration = 0
+        secondaryAudioTotalDuration = 0
+        secondaryAudioTotalRecoveryDuration = 0
+        secondaryAudioTotalSilenceDuration = 0
+        secondaryVideoTotalDuration = 0
+        secondaryVideoTotalRecoveryDuration = 0
+        secondaryVideoTotalFreezesDuration = 0
+        transports.removeAll()
+    }
+
+    func getPrimaryMediaStream() -> MediaStream! {
+        return primaryStream
+    }
+
+    func setPrimaryMediaStream(_ primaryStream: MediaStream!) {
+        if (destroyed) {
+            preconditionFailure("WebRTC connection has been already destroyed")
+        }
+        if (self.primaryStream !== primaryStream) {
+            if (self.primaryStream != nil) {
+                self.primaryStream.removeAudioConsumer(self)
+                self.primaryStream.removeVideoConsumer(self)
+            }
+            self.primaryStream = primaryStream
+            if (primaryStream != nil) {
+                primaryStream.addAudioConsumer(self, 1.0)
+                primaryStream.addVideoConsumer(self)
+            }
+        }
+    }
+
+    func isSendingPrimaryAudio() -> Bool {
+        return primaryAudioBuffer != nil
+    }
+
+    func isSendingPrimaryVideo() -> Bool {
+        return primaryVideoBuffer != nil
+    }
+
+    func getSecondaryMediaStream() -> MediaStream! {
+        return secondaryStream
+    }
+
+    func setSecondaryMediaStream(_ secondaryStream: MediaStream!) {
+        if (destroyed) {
+            preconditionFailure("WebRTC connection has been already destroyed")
+        }
+        if (self.secondaryStream !== secondaryStream) {
+            if (self.secondaryStream != nil) {
+                self.secondaryStream.removeAudioConsumer(self)
+                self.secondaryStream.removeVideoConsumer(self)
+            }
+            self.secondaryStream = secondaryStream
+            if (secondaryStream != nil) {
+                secondaryStream.addAudioConsumer(self, 1.0)
+                secondaryStream.addVideoConsumer(self)
+            }
+        }
+    }
+
+    func isSendingSecondaryAudio() -> Bool {
+        return secondaryAudioBuffer != nil
+    }
+
+    func isSendingSecondaryVideo() -> Bool {
+        return secondaryVideoBuffer != nil
+    }
+
+    func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {
+        if (!destroyed) {
+            if (supplier === primaryStream) {
+                if (primaryAudioBuffer !== audioBuffer) {
+                    primaryAudioBuffer = audioBuffer
+                    open()
+                }
+            }
+            if (supplier == secondaryStream) {
+                if (secondaryAudioBuffer !== audioBuffer) {
+                    secondaryAudioBuffer = audioBuffer
+                    open()
+                }
+            }
+        }
+    }
+
+    func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!, _ supplier: MediaStream) {
+        if (!destroyed) {
+            if (supplier === primaryStream) {
+                if (primaryVideoBuffer !== videoBuffer) {
+                    primaryVideoBuffer = videoBuffer
+                    open()
+                }
+            }
+            if (supplier === secondaryStream) {
+                if (secondaryVideoBuffer !== videoBuffer) {
+                    secondaryVideoBuffer = videoBuffer
+                    open()
+                }
+            }
+        }
     }
 
     private func abort() {
