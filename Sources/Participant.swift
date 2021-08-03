@@ -60,10 +60,10 @@ public class Participant {
         self.priority = priority
         self.role = role
         self.layout = layout
-        self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media", audio, video)
-        self.mediaStream = MediaStream(id + ":primary", subscription, subscription)
-        self.secondarySubscription = WebRtcSubscription(session, "/participants/" + id + "/secondaryMedia", secondaryAudio, secondaryVideo)
-        self.secondaryMediaStream = MediaStream(id + ":secondary", secondarySubscription, secondarySubscription)
+        self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media")
+        self.mediaStream = MediaStream(id + ":primary", audio ? subscription : nil, video ? subscription : nil)
+        self.secondarySubscription = WebRtcSubscription(session, "/participants/" + id + "/secondaryMedia")
+        self.secondaryMediaStream = MediaStream(id + ":secondary", secondaryAudio ? secondarySubscription : nil, secondaryVideo ? secondarySubscription : nil)
     }
 
     /**
@@ -217,7 +217,7 @@ public class Participant {
      * - Tag: Participant.isStreamingAudio
      */
     public func isStreamingAudio() -> Bool {
-        return subscription.isAudioEnabled()
+        return mediaStream.hasAudioSupplier()
     }
 
     /**
@@ -230,7 +230,7 @@ public class Participant {
      * - Tag: Participant.isStreamingVideo
      */
     public func isStreamingVideo() -> Bool {
-        return subscription.isVideoEnabled()
+        return mediaStream.hasVideoSupplier()
     }
 
     /**
@@ -258,7 +258,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryAudio
      */
     public func isStreamingSecondaryAudio() -> Bool {
-        return secondarySubscription.isAudioEnabled()
+        return secondaryMediaStream.hasAudioSupplier()
     }
 
     /**
@@ -271,7 +271,7 @@ public class Participant {
      * - Tag: Participant.isStreamingSecondaryVideo
      */
     public func isStreamingSecondaryVideo() -> Bool {
-        return secondarySubscription.isVideoEnabled()
+        return secondaryMediaStream.hasVideoSupplier()
     }
 
     /**
@@ -311,15 +311,15 @@ public class Participant {
             session.fireOnParticipantLayoutChanged(self)
         }
         let media = dto["media"] as! [String: Any]
-        if (subscription.isAudioEnabled() != (media["audio"] as! Bool) || subscription.isVideoEnabled() != (media["video"] as! Bool)) {
-            subscription.setAudioEnabled(media["audio"] as! Bool)
-            subscription.setVideoEnabled(media["video"] as! Bool)
+        if (mediaStream.hasAudioSupplier() != (media["audio"] as! Bool) || mediaStream.hasVideoSupplier() != (media["video"] as! Bool)) {
+            mediaStream.setAudioSupplier(media["audio"] as! Bool ? subscription : nil)
+            mediaStream.setVideoSupplier(media["video"] as! Bool ? subscription : nil)
             session.fireOnParticipantMediaChanged(self)
         }
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        if (secondarySubscription.isAudioEnabled() != (secondaryMedia["audio"] as! Bool) || secondarySubscription.isVideoEnabled() != (secondaryMedia["video"] as! Bool)) {
-            secondarySubscription.setAudioEnabled(secondaryMedia["audio"] as! Bool)
-            secondarySubscription.setVideoEnabled(secondaryMedia["video"] as! Bool)
+        if (secondaryMediaStream.hasAudioSupplier() != (secondaryMedia["audio"] as! Bool) || secondaryMediaStream.hasVideoSupplier() != (secondaryMedia["video"] as! Bool)) {
+            secondaryMediaStream.setAudioSupplier(secondaryMedia["audio"] as! Bool ? secondarySubscription : nil)
+            secondaryMediaStream.setVideoSupplier(secondaryMedia["video"] as! Bool ? secondarySubscription : nil)
             session.fireOnParticipantSecondaryMediaChanged(self)
         }
     }

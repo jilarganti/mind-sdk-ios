@@ -58,8 +58,8 @@ public class MediaStream: Hashable {
     private var videoConsumers = Set<AnyHashable>()
 
     private let label: String
-    private let audioSupplier: MediaStreamAudioSupplier!
-    private let videoSupplier: MediaStreamVideoSupplier!
+    private var audioSupplier: MediaStreamAudioSupplier!
+    private var videoSupplier: MediaStreamVideoSupplier!
 
     private var audioStatistics: MediaStreamAudioStatistics
     private var videoStatistics: MediaStreamVideoStatistics
@@ -149,6 +149,46 @@ public class MediaStream: Hashable {
 
     func getLabel() -> String {
         return label
+    }
+
+    func hasAudioSupplier() -> Bool {
+        return audioSupplier != nil
+    }
+
+    func setAudioSupplier(_ audioSupplier: MediaStreamAudioSupplier!) {
+        if (self.audioSupplier !== audioSupplier) {
+            if (audioConsumers.count > 0) {
+                if (self.audioSupplier != nil) {
+                    self.audioSupplier.removeAudioConsumer(self)
+                }
+                self.audioSupplier = audioSupplier
+                if (audioSupplier != nil) {
+                    audioSupplier.addAudioConsumer(self)
+                }
+            } else {
+                self.audioSupplier = audioSupplier
+            }
+        }
+    }
+
+    func hasVideoSupplier() -> Bool {
+        return videoSupplier != nil
+    }
+
+    func setVideoSupplier(_ videoSupplier: MediaStreamVideoSupplier!) {
+        if (self.videoSupplier !== videoSupplier) {
+            if (videoConsumers.count > 0) {
+                if (self.videoSupplier != nil) {
+                    self.videoSupplier.removeVideoConsumer(self)
+                }
+                self.videoSupplier = videoSupplier
+                if (videoSupplier != nil) {
+                    videoSupplier.addVideoConsumer(self)
+                }
+            } else {
+                self.videoSupplier = videoSupplier
+            }
+        }
     }
 
     func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {

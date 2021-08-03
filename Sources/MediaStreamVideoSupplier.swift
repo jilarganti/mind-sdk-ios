@@ -15,7 +15,7 @@
  *
  * - Tag: MediaStreamVideoSupplier
  */
-public protocol MediaStreamVideoSupplier {
+public protocol MediaStreamVideoSupplier: AnyObject {
 
     /**
      * Registers the specified [MediaStream](x-source-tag://MediaStream) as a consumer of video from the supplier. It

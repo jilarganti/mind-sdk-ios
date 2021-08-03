@@ -9,8 +9,6 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
 
     // Thread-Safety: accessed on the main thread only
     private let subscribeURI: String
-    private var audioEnabled: Bool
-    private var videoEnabled: Bool
     private var audioConsumer: MediaStream!
     private var videoConsumer: MediaStream!
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
@@ -35,11 +33,9 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var videoTotalFreezesDuration: Int64
     private var transports: [String]
 
-    init(_ session: ConferenceSession, _ mediaURI: String, _ audioEnabled: Bool, _ videoEnabled: Bool) {
+    init(_ session: ConferenceSession, _ mediaURI: String) {
         self.session = session
         self.subscribeURI = mediaURI + "/subscribe"
-        self.audioEnabled = audioEnabled
-        self.videoEnabled = videoEnabled
         self.negotiating = false
         self.maxVideoBitrate = Int32.max
         self.audioTotalDuration = 0
@@ -57,36 +53,6 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
 
     func isReceivingVideo() -> Bool {
         return videoTransceiver != nil && videoTransceiver.direction == .recvOnly
-    }
-
-    func isAudioEnabled() -> Bool {
-        return audioEnabled
-    }
-
-    func setAudioEnabled(_ audioEnabled: Bool) {
-        if (self.audioEnabled != audioEnabled) {
-            self.audioEnabled = audioEnabled
-            if (audioConsumer != nil && audioEnabled || videoConsumer != nil && videoEnabled) {
-                acquire()
-            } else {
-                release()
-            }
-        }
-    }
-
-    func isVideoEnabled() -> Bool {
-        return videoEnabled
-    }
-
-    func setVideoEnabled(_ videoEnabled: Bool) {
-        if (self.videoEnabled != videoEnabled) {
-            self.videoEnabled = videoEnabled
-            if (audioConsumer != nil && audioEnabled || videoConsumer != nil && videoEnabled) {
-                acquire()
-            } else {
-                release()
-            }
-        }
     }
 
     func destroy() {
@@ -110,11 +76,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (isReceivingAudio()) {
                 consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack, true))
             } else {
-                if (audioEnabled) {
-                    acquire()
-                } else {
-                    consumer.onAudioBuffer(nil)
-                }
+                acquire()
             }
         }
     }
@@ -124,12 +86,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (audioConsumer == consumer) {
                 audioConsumer = nil
                 consumer.onAudioBuffer(nil)
-                if (audioEnabled) {
-                    if (videoEnabled && videoConsumer != nil) {
-                        acquire()
-                    } else {
-                        release()
-                    }
+                if (videoConsumer != nil) {
+                    acquire()
+                } else {
+                    release()
                 }
             }
         }
@@ -144,11 +104,7 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 }
                 consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
             } else {
-                if (videoEnabled) {
-                    acquire()
-                } else {
-                    consumer.onVideoBuffer(nil)
-                }
+                acquire()
             }
         }
     }
@@ -158,12 +114,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
             if (videoConsumer == consumer) {
                 videoConsumer = nil
                 consumer.onVideoBuffer(nil)
-                if (videoEnabled) {
-                    if (audioEnabled && audioConsumer != nil) {
-                        acquire()
-                    } else {
-                        release()
-                    }
+                if (audioConsumer != nil) {
+                    acquire()
+                } else {
+                    release()
                 }
             }
         }
@@ -274,14 +228,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                 statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
             }
         }
-        if (audioConsumer != nil && audioEnabled) {
+        if (audioConsumer != nil) {
             audioTransceiver.direction = .recvOnly
             fireAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack, true))
         } else {
             audioTransceiver.direction = .inactive
             fireAudioBuffer(nil)
         }
-        if (videoConsumer != nil && videoEnabled) {
+        if (videoConsumer != nil) {
             videoTransceiver.direction = .recvOnly
             fireVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
         } else {

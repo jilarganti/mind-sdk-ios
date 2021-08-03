@@ -15,7 +15,7 @@
  *
  * - Tag: MediaStreamAudioSupplier
  */
-public protocol MediaStreamAudioSupplier {
+public protocol MediaStreamAudioSupplier: AnyObject {
 
     /**
      * Registers the specified [MediaStream](x-source-tag://MediaStream) as a consumer of audio from the supplier. It
