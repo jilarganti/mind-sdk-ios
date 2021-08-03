@@ -21,8 +21,6 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     private var httpPost: URLSessionDataTask!
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
-    private var audioBuffer: MediaStreamAudioBuffer!
-    private var videoBuffer: MediaStreamVideoBuffer!
     private var destroyed: Bool = false
 
     private var maxVideoBitrate: Int32
@@ -54,11 +52,11 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     }
 
     func isReceivingAudio() -> Bool {
-        return audioBuffer != nil
+        return audioTransceiver != nil && audioTransceiver.direction == .recvOnly
     }
 
     func isReceivingVideo() -> Bool {
-        return videoBuffer != nil
+        return videoTransceiver != nil && videoTransceiver.direction == .recvOnly
     }
 
     func isAudioEnabled() -> Bool {
@@ -109,10 +107,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             audioConsumer = consumer
-            if (audioEnabled && !isReceivingAudio()) {
-                acquire()
+            if (isReceivingAudio()) {
+                consumer.onAudioBuffer(MediaStreamAudioBuffer(audioTransceiver.receiver.track as! RTCAudioTrack, true))
             } else {
-                consumer.onAudioBuffer(audioBuffer)
+                if (audioEnabled) {
+                    acquire()
+                } else {
+                    consumer.onAudioBuffer(nil)
+                }
             }
         }
     }
@@ -136,13 +138,17 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             videoConsumer = consumer
-            if (videoEnabled && !isReceivingVideo()) {
-                acquire()
-            } else {
-                if (maxVideoBitrate != consumer.getMaxVideoBitrate() && pc != nil) {
+            if (isReceivingVideo()) {
+                if (maxVideoBitrate != consumer.getMaxVideoBitrate()) {
                     pc.onRenegotiationNeeded()
                 }
-                consumer.onVideoBuffer(videoBuffer)
+                consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTransceiver.receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
+            } else {
+                if (videoEnabled) {
+                    acquire()
+                } else {
+                    consumer.onVideoBuffer(nil)
+                }
             }
         }
     }
@@ -295,20 +301,14 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
     }
     
     private func fireAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
-        if (self.audioBuffer !== audioBuffer) {
-            self.audioBuffer = audioBuffer
-            if (audioConsumer != nil) {
-                audioConsumer.onAudioBuffer(audioBuffer)
-            }
+        if (audioConsumer != nil) {
+            audioConsumer.onAudioBuffer(audioBuffer)
         }
     }
     
     private func fireVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!) {
-        if (self.videoBuffer !== videoBuffer) {
-            self.videoBuffer = videoBuffer
-            if (videoConsumer != nil) {
-                videoConsumer.onVideoBuffer(videoBuffer)
-            }
+        if (videoConsumer != nil) {
+            videoConsumer.onVideoBuffer(videoBuffer)
         }
     }
 
