@@ -96,7 +96,7 @@ public class MindSDK {
         if (audioSupplier == nil && videoSupplier == nil) {
             preconditionFailure("Can't create MediaStream of `nil` audio supplier and `nil` video supplier")
         }
-        return MediaStream(audioSupplier, videoSupplier)
+        return MediaStream("local", audioSupplier, videoSupplier)
     }
 
     /**

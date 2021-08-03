@@ -66,7 +66,7 @@ public class Conference: Hashable {
         self.me = me
         self.participants = participants
         self.subscription = WebRtcSubscription(session, "/media", true, true)
-        self.mediaStream = MediaStream(self.subscription, self.subscription)
+        self.mediaStream = MediaStream("conference", self.subscription, self.subscription)
         self.index = [String: Participant]()
         self.index[me.getId()] = me
         for participant in participants {

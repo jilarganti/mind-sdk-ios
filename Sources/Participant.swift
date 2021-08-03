@@ -61,9 +61,9 @@ public class Participant {
         self.role = role
         self.layout = layout
         self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media", audio, video)
-        self.mediaStream = MediaStream(subscription, subscription)
+        self.mediaStream = MediaStream(id + ":primary", subscription, subscription)
         self.secondarySubscription = WebRtcSubscription(session, "/participants/" + id + "/secondaryMedia", secondaryAudio, secondaryVideo)
-        self.secondaryMediaStream = MediaStream(secondarySubscription, secondarySubscription)
+        self.secondaryMediaStream = MediaStream(id + ":secondary", secondarySubscription, secondarySubscription)
     }
 
     /**

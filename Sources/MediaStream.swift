@@ -57,6 +57,7 @@ public class MediaStream: Hashable {
     private var audioConsumers = [AnyHashable: Double]()
     private var videoConsumers = Set<AnyHashable>()
 
+    private let label: String
     private let audioSupplier: MediaStreamAudioSupplier!
     private let videoSupplier: MediaStreamVideoSupplier!
 
@@ -68,7 +69,8 @@ public class MediaStream: Hashable {
 
     private var maxVideoBitrate: Int32
 
-    init(_ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
+    init(_ label: String, _ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
+        self.label = label
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
         self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, [])
@@ -143,6 +145,10 @@ public class MediaStream: Hashable {
      */
     public func getVideoStatistics() -> MediaStreamVideoStatistics {
         return videoStatistics
+    }
+
+    func getLabel() -> String {
+        return label
     }
 
     func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!) {
