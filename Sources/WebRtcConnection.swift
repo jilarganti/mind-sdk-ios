@@ -414,8 +414,14 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             let transmission = getTransmission(consumer)
-            transmission.setVideoConsumer(consumer)
-            consumer.onVideoBuffer(nil)
+            // The same video consumer can be passed into this method multiple times only if its "max video bitrate"
+            // have changed, and in such situation we have to trigger "SDP renegotiation" on our own (i.e. manually).
+            if (transmission.getVideoConsumer() == consumer && pc != nil) {
+                pc.onRenegotiationNeeded()
+            } else {
+                transmission.setVideoConsumer(consumer)
+                consumer.onVideoBuffer(nil)
+            }
             open()
         }
     }
@@ -917,7 +923,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (remoteSdpSections[i].starts(with: "m=video")) {
                 // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
                 // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
-                // have to remove all simulcast attributes from the answer SDP, if thew were added to the offer SDP.
+                // have to remove all simulcast attributes from the answer SDP, if they were added to the offer SDP.
                 if (!localSdpSections[i].contains("\r\na=simulcast")) {
                     remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[hml]|simulcast).*", with: "", options: .regularExpression)
                 }
