@@ -159,7 +159,9 @@ public class MediaStream: Hashable {
         if (self.audioSupplier !== audioSupplier) {
             if (audioConsumers.count > 0) {
                 if (self.audioSupplier != nil) {
-                    self.audioSupplier.removeAudioConsumer(self)
+                    let oldAudioSupplier = self.audioSupplier!
+                    self.audioSupplier = nil
+                    oldAudioSupplier.removeAudioConsumer(self)
                 }
                 self.audioSupplier = audioSupplier
                 if (audioSupplier != nil) {
@@ -179,7 +181,9 @@ public class MediaStream: Hashable {
         if (self.videoSupplier !== videoSupplier) {
             if (videoConsumers.count > 0) {
                 if (self.videoSupplier != nil) {
-                    self.videoSupplier.removeVideoConsumer(self)
+                    let oldVideoSupplier = self.videoSupplier!
+                    self.videoSupplier = nil
+                    oldVideoSupplier.removeVideoConsumer(self)
                 }
                 self.videoSupplier = videoSupplier
                 if (videoSupplier != nil) {
@@ -230,6 +234,10 @@ public class MediaStream: Hashable {
         }
     }
 
+    func hasAudioConsumers() -> Bool {
+        return audioConsumers.count > 0
+    }
+
     func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
         if (audioConsumers.updateValue(volume, forKey: consumer as! AnyHashable) == nil) {
             if (audioConsumers.count == 1 && audioSupplier != nil) {
@@ -253,6 +261,10 @@ public class MediaStream: Hashable {
                 }
             }
         }
+    }
+
+    func hasVideoConsumers() -> Bool {
+        return videoConsumers.count > 0
     }
 
     func addVideoConsumer(_ consumer: MediaStreamVideoConsumer) {

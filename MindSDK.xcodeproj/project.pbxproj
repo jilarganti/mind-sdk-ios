@@ -27,6 +27,7 @@
 		C176BEAA24AC929400A0AB46 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C176BEA924AC929400A0AB46 /* Audio.swift */; };
 		C177010522E86AAA0042291A /* MindSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C17700FB22E86AAA0042291A /* MindSDK.framework */; };
 		C177010A22E86AAA0042291A /* MindSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C177010922E86AAA0042291A /* MindSDKTests.swift */; };
+		C17F83BB26C6B09100D210F0 /* WebRtcTransmission.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17F83BA26C6B09100D210F0 /* WebRtcTransmission.swift */; };
 		C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */; };
 		C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */; };
 		C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */; };
@@ -83,6 +84,7 @@
 		C177010422E86AAA0042291A /* MindSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MindSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C177010922E86AAA0042291A /* MindSDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindSDKTests.swift; sourceTree = "<group>"; };
 		C177010B22E86AAA0042291A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C17F83BA26C6B09100D210F0 /* WebRtcTransmission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcTransmission.swift; sourceTree = "<group>"; };
 		C1906C9C249CAD7A00080D51 /* MediaStreamAudioSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioSupplier.swift; sourceTree = "<group>"; };
 		C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoSupplier.swift; sourceTree = "<group>"; };
 		C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioConsumer.swift; sourceTree = "<group>"; };
@@ -165,6 +167,7 @@
 				C15BE52F22F2080A0035CD11 /* Video.swift */,
 				C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */,
 				C15BE53122F2080B0035CD11 /* WebRtcSubscription.swift */,
+				C17F83BA26C6B09100D210F0 /* WebRtcTransmission.swift */,
 				C17700FF22E86AAA0042291A /* Info.plist */,
 			);
 			path = Sources;
@@ -308,6 +311,7 @@
 				C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */,
 				C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */,
 				C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */,
+				C17F83BB26C6B09100D210F0 /* WebRtcTransmission.swift in Sources */,
 				C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */,
 				C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */,
 				C15BE54122F2080B0035CD11 /* Participant.swift in Sources */,

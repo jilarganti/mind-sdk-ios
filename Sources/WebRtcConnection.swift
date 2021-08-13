@@ -2,13 +2,13 @@ import Promises
 import WebRTC
 
 // Thread-Safety: any public method can be called on the main thread only
-class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hashable {
+class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, MediaStreamAudioSupplier, MediaStreamVideoSupplier, Hashable {
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: ConferenceSession
 
     // Thread-Safety: accessed on the main thread only
-    private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background treadh and on the main thread
+    private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
     private var negotiating: Bool
     private var failureTimestamp: Int64!
     private var httpPost: URLSessionDataTask!
@@ -41,6 +41,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
     private var secondaryVideoTotalFreezesDuration: Int64
     private var transports: [String]
 
+    private var transmissions: [WebRtcTransmission]
+
     init(_ session: ConferenceSession) {
         self.session = session
         self.negotiating = false
@@ -57,6 +59,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
         self.secondaryVideoTotalRecoveryDuration = 0
         self.secondaryVideoTotalFreezesDuration = 0
         self.transports = []
+        self.transmissions = []
     }
 
     var onOpened: (() -> Void) = {}
@@ -236,6 +239,29 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
             secondaryVideoTransceiver.direction = .inactive
             secondaryVideoTransceiver.sender.track = nil
         }
+        let inactive = RTCRtpTransceiverInit()
+        inactive.direction = .inactive
+        for transmission in transmissions {
+            if (transmission.getAudioTransceiver() == nil) {
+                transmission.setAudioTransceiver(pc.addTransceiver(of: .audio, init: inactive))
+            }
+            if (transmission.getVideoTransceiver() == nil) {
+                transmission.setVideoTransceiver(pc.addTransceiver(of: .video, init: inactive))
+            }
+            if (transmission.getAudioConsumer() != nil) {
+                transmission.getAudioTransceiver().direction = .recvOnly
+                transmission.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(transmission.getAudioTransceiver().receiver.track as! RTCAudioTrack, true))
+            } else {
+                transmission.getAudioTransceiver().direction = .inactive
+            }
+            if (transmission.getVideoConsumer() != nil) {
+                transmission.getVideoTransceiver().direction = .recvOnly
+                transmission.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(transmission.getVideoTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
+            } else {
+                transmission.getVideoTransceiver().direction = .inactive
+            }
+        }
+
     }
 
     func close() {
@@ -367,6 +393,58 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
         }
     }
 
+    func addAudioConsumer(_ consumer: MediaStream) {
+        if (!destroyed) {
+            let transmission = getTransmission(consumer)
+            transmission.setAudioConsumer(consumer)
+            consumer.onAudioBuffer(nil)
+            open()
+        }
+    }
+
+    func removeAudioConsumer(_ consumer: MediaStream) {
+        if (!destroyed) {
+            let transmission = getTransmission(consumer)
+            transmission.setAudioConsumer(nil)
+            consumer.onAudioBuffer(nil)
+            open()
+        }
+    }
+
+    func addVideoConsumer(_ consumer: MediaStream) {
+        if (!destroyed) {
+            let transmission = getTransmission(consumer)
+            transmission.setVideoConsumer(consumer)
+            consumer.onVideoBuffer(nil)
+            open()
+        }
+    }
+
+    func removeVideoConsumer(_ consumer: MediaStream) {
+        if (!destroyed) {
+            let transmission = getTransmission(consumer)
+            transmission.setVideoConsumer(nil)
+            consumer.onVideoBuffer(nil)
+            open()
+        }
+    }
+
+    private func getTransmission(_ stream: MediaStream!) -> WebRtcTransmission {
+        for transmission in transmissions {
+            if (transmission.getAudioConsumer() === stream || transmission.getVideoConsumer() === stream) {
+                return transmission
+            }
+        }
+        for transmission in transmissions {
+            if (transmission.getAudioConsumer() == nil && transmission.getVideoConsumer() == nil) {
+                return transmission
+            }
+        }
+        let transmission = WebRtcTransmission()
+        transmissions.append(transmission)
+        return transmission
+    }
+
     private func abort() {
         negotiating = false
         if (dataChannel != nil) {
@@ -384,6 +462,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
             primaryVideoTransceiver = nil
             secondaryAudioTransceiver = nil
             secondaryVideoTransceiver = nil
+            for transmission in transmissions {
+                if (transmission.getAudioConsumer() != nil) {
+                    transmission.getAudioConsumer().onAudioBuffer(nil)
+                }
+                if (transmission.getVideoConsumer() != nil) {
+                    transmission.getVideoConsumer().onVideoBuffer(nil)
+                }
+                transmission.setAudioTransceiver(nil)
+                transmission.setVideoTransceiver(nil)
+            }
+
         }
         if (httpPost != nil) {
             httpPost.cancel()
@@ -778,7 +867,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
     private func fixLocalSdp(_ localSdp: String) -> String {
         var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*", with: "", options: .regularExpression)
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
-        for i in  0..<localSdpSections.count {
+        for i in 1..<min(6, localSdpSections.count) {
             let mid = i - 1
             if (mid == Int(primaryAudioTransceiver.mid) || mid == Int(primaryVideoTransceiver.mid)) {
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
@@ -801,6 +890,22 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Hash
                 // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:send (~?l);(~?m);(~?h)", with: "\r\na=simulcast:send $3;$2;$1", options: .regularExpression)
             }
+        }
+        for i in  6..<localSdpSections.count {
+            let transmission = transmissions[(i - 6) / 2]
+            if (transmission.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getAudioConsumer().getLabel())", options: .regularExpression)
+            }
+            if (transmission.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getVideoConsumer().getLabel())", options: .regularExpression)
+                // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
+                // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
+                // of the video which we are going to receive.
+                if (transmission.getVideoConsumer().getMaxVideoBitrate() < Int32.max) {
+                    localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(transmission.getVideoConsumer().getMaxVideoBitrate())\r\n"
+                }
+            }
+
         }
         return localSdpSections.joined()
     }
