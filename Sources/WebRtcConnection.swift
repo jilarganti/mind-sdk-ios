@@ -9,7 +9,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
-    private var negotiating: Bool
+    private var pendingNegotiations: Int32
     private var failureTimestamp: Int64!
     private var httpPost: URLSessionDataTask!
     private var dataChannel: RTCDataChannel!
@@ -45,7 +45,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     init(_ session: ConferenceSession) {
         self.session = session
-        self.negotiating = false
+        self.pendingNegotiations = 0
         self.primaryAudioTotalDuration = 0
         self.primaryAudioTotalRecoveryDuration = 0
         self.primaryAudioTotalSilenceDuration = 0
@@ -114,8 +114,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             pc.onRenegotiationNeeded = {
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
-                        if (!self.negotiating) {
-                            self.negotiating = true
+                        self.pendingNegotiations+=1
+                        if (self.pendingNegotiations == 1) {
                             self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
                                 DispatchQueue.global(qos: .background).async {
                                     if (self.pc === PC) {
@@ -142,7 +142,11 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                                     if let error = error {
                                                                                         onFailed(error)
                                                                                     } else {
-                                                                                        self.negotiating = false
+                                                                                        self.pendingNegotiations-=1
+                                                                                        if (self.pendingNegotiations > 0) {
+                                                                                            self.pendingNegotiations = 0
+                                                                                            self.pc.onRenegotiationNeeded()
+                                                                                        }
                                                                                     }
                                                                                 }
                                                                             }
@@ -452,7 +456,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func abort() {
-        negotiating = false
+        pendingNegotiations = 0
         if (dataChannel != nil) {
             if (destroyed) {
                 dataChannel.close()
