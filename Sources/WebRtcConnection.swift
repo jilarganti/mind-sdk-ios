@@ -253,14 +253,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 transmission.setVideoTransceiver(pc.addTransceiver(of: .video, init: inactive))
             }
             if (transmission.getAudioConsumer() != nil) {
-                transmission.getAudioTransceiver().direction = .recvOnly
-                transmission.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(transmission.getAudioTransceiver().receiver.track as! RTCAudioTrack, true))
+                if (transmission.getAudioTransceiver().direction != .recvOnly) {
+                    transmission.getAudioTransceiver().direction = .recvOnly
+                    transmission.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(transmission.getAudioTransceiver().receiver.track as! RTCAudioTrack, true))
+                }
             } else {
                 transmission.getAudioTransceiver().direction = .inactive
             }
             if (transmission.getVideoConsumer() != nil) {
-                transmission.getVideoTransceiver().direction = .recvOnly
-                transmission.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(transmission.getVideoTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
+                if (transmission.getVideoTransceiver().direction != .recvOnly) {
+                    transmission.getVideoTransceiver().direction = .recvOnly
+                    transmission.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(transmission.getVideoTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
+                }
             } else {
                 transmission.getVideoTransceiver().direction = .inactive
             }
@@ -401,7 +405,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let transmission = getTransmission(consumer)
             transmission.setAudioConsumer(consumer)
-            consumer.onAudioBuffer(nil)
             open()
         }
     }
@@ -422,10 +425,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             // have changed, and in such situation we have to trigger "SDP renegotiation" on our own (i.e. manually).
             if (transmission.getVideoConsumer() == consumer && pc != nil) {
                 pc.onRenegotiationNeeded()
-            } else {
-                transmission.setVideoConsumer(consumer)
-                consumer.onVideoBuffer(nil)
             }
+            transmission.setVideoConsumer(consumer)
             open()
         }
     }
