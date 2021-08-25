@@ -793,12 +793,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                               self.transports)
                     }
                     if (self.primaryStream != nil) {
-                        self.primaryStream.onAudioStatistics(self, primaryAudioStatistics)
-                        self.primaryStream.onVideoStatistics(self, primaryVideoStatistics)
+                        self.primaryStream.onAudioStatistics(primaryAudioStatistics)
+                        self.primaryStream.onVideoStatistics(primaryVideoStatistics)
                     }
                     if (self.secondaryStream != nil) {
-                        self.secondaryStream.onAudioStatistics(self, secondaryAudioStatistics)
-                        self.secondaryStream.onVideoStatistics(self, secondaryVideoStatistics)
+                        self.secondaryStream.onAudioStatistics(secondaryAudioStatistics)
+                        self.secondaryStream.onVideoStatistics(secondaryVideoStatistics)
                     }
                     self.oldStatistics = newStatistics
                 }

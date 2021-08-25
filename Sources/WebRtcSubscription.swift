@@ -443,10 +443,10 @@ class WebRtcSubscription: MediaStreamAudioSupplier, MediaStreamVideoSupplier {
                                                                      self.transports)
                     }
                     if (self.audioConsumer != nil) {
-                        self.audioConsumer.onAudioStatistics(self, audioStatistics)
+                        self.audioConsumer.onAudioStatistics(audioStatistics)
                     }
                     if (self.videoConsumer != nil) {
-                        self.videoConsumer.onVideoStatistics(self, videoStatistics)
+                        self.videoConsumer.onVideoStatistics(videoStatistics)
                     }
                     self.oldStatistics = newStatistics
                 }

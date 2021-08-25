@@ -222,16 +222,12 @@ public class MediaStream: Hashable {
         }
     }
 
-    func onAudioStatistics(_ reporter: AnyObject, _ audioStatistics: MediaStreamAudioStatistics) {
-        if (reporter === audioSupplier as AnyObject? || audioConsumers[reporter as! AnyHashable] != nil) {
-            self.audioStatistics = audioStatistics
-        }
+    func onAudioStatistics(_ audioStatistics: MediaStreamAudioStatistics) {
+        self.audioStatistics = audioStatistics
     }
 
-    func onVideoStatistics(_ reporter: AnyObject, _ videoStatistics: MediaStreamVideoStatistics) {
-        if (reporter === videoSupplier as AnyObject? || videoConsumers.contains(reporter as! AnyHashable)) {
-            self.videoStatistics = videoStatistics
-        }
+    func onVideoStatistics(_ videoStatistics: MediaStreamVideoStatistics) {
+        self.videoStatistics = videoStatistics
     }
 
     func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
