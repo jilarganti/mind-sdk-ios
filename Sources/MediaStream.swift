@@ -183,6 +183,8 @@ public class MediaStream: Hashable {
                 self.audioSupplier = audioSupplier
                 if (audioSupplier != nil) {
                     audioSupplier.addAudioConsumer(self)
+                } else {
+                    resetAudioStatistics()
                 }
             } else {
                 self.audioSupplier = audioSupplier
@@ -205,6 +207,8 @@ public class MediaStream: Hashable {
                 self.videoSupplier = videoSupplier
                 if (videoSupplier != nil) {
                     videoSupplier.addVideoConsumer(self)
+                } else {
+                    resetVideoStatistics()
                 }
             } else {
                 self.videoSupplier = videoSupplier
@@ -220,9 +224,6 @@ public class MediaStream: Hashable {
             }
             for consumer in audioConsumers.keys {
                 (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer, self)
-                if (audioBuffer == nil && consumer is WebRtcConnection) {
-                    resetAudioStatistics()
-                }
             }
         }
     }
@@ -232,9 +233,6 @@ public class MediaStream: Hashable {
             self.videoBuffer = videoBuffer
             for consumer in videoConsumers {
                 (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer, self)
-                if (videoBuffer == nil && consumer is WebRtcConnection) {
-                    resetVideoStatistics()
-                }
             }
         }
     }
@@ -265,9 +263,7 @@ public class MediaStream: Hashable {
             consumer.onAudioBuffer(nil, self)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
                 audioSupplier.removeAudioConsumer(self)
-                if (audioSupplier is WebRtcSubscription) {
-                    resetAudioStatistics()
-                }
+                resetAudioStatistics()
             }
         }
     }
@@ -278,9 +274,6 @@ public class MediaStream: Hashable {
                 videoSupplier.addVideoConsumer(self)
             } else {
                 consumer.onVideoBuffer(videoBuffer, self)
-                if (videoSupplier is WebRtcSubscription) {
-                    resetVideoStatistics()
-                }
             }
         }
     }
@@ -290,6 +283,7 @@ public class MediaStream: Hashable {
             consumer.onVideoBuffer(nil, self)
             if (videoConsumers.count == 0 && videoSupplier != nil) {
                 videoSupplier.removeVideoConsumer(self)
+                resetVideoStatistics()
             }
         }
     }
