@@ -218,35 +218,35 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
         }
         if (isSendingPrimaryAudio()) {
-            primaryAudioTransceiver.direction = .sendOnly
+            primaryAudioTransceiver.setDirection(.sendOnly, error: nil)
             primaryAudioTransceiver.sender.track = primaryAudioBuffer.getTrack()
             configureAudioTransceiver(primaryAudioTransceiver, primaryAudioBuffer, primaryStream)
         } else {
-            primaryAudioTransceiver.direction = .inactive
+            primaryAudioTransceiver.setDirection(.inactive, error: nil)
             primaryAudioTransceiver.sender.track = nil
         }
         if (isSendingPrimaryVideo()) {
-            primaryVideoTransceiver.direction = .sendOnly
+            primaryVideoTransceiver.setDirection(.sendOnly, error: nil)
             primaryVideoTransceiver.sender.track = primaryVideoBuffer.getTrack()
             configureVideoTransceiver(primaryVideoTransceiver, primaryVideoBuffer, primaryStream)
         } else {
-            primaryVideoTransceiver.direction = .inactive
+            primaryVideoTransceiver.setDirection(.inactive, error: nil)
             primaryVideoTransceiver.sender.track = nil
         }
         if (isSendingSecondaryAudio()) {
-            secondaryAudioTransceiver.direction = .sendOnly
+            secondaryAudioTransceiver.setDirection(.sendOnly, error: nil)
             secondaryAudioTransceiver.sender.track = secondaryAudioBuffer.getTrack()
             configureAudioTransceiver(secondaryAudioTransceiver, secondaryAudioBuffer, secondaryStream)
         } else {
-            secondaryAudioTransceiver.direction = .inactive
+            secondaryAudioTransceiver.setDirection(.inactive, error: nil)
             secondaryAudioTransceiver.sender.track = nil
         }
         if (isSendingSecondaryVideo()) {
-            secondaryVideoTransceiver.direction = .sendOnly
+            secondaryVideoTransceiver.setDirection(.sendOnly, error: nil)
             secondaryVideoTransceiver.sender.track = secondaryVideoBuffer.getTrack()
             configureVideoTransceiver(secondaryVideoTransceiver, secondaryVideoBuffer, secondaryStream)
         } else {
-            secondaryVideoTransceiver.direction = .inactive
+            secondaryVideoTransceiver.setDirection(.inactive, error: nil)
             secondaryVideoTransceiver.sender.track = nil
         }
         let inactive = RTCRtpTransceiverInit()
@@ -260,19 +260,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             if (transmission.getAudioConsumer() != nil) {
                 if (transmission.getAudioTransceiver().direction != .recvOnly) {
-                    transmission.getAudioTransceiver().direction = .recvOnly
+                    transmission.getAudioTransceiver().setDirection(.recvOnly, error: nil)
                     transmission.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(transmission.getAudioTransceiver().receiver.track as! RTCAudioTrack, true))
                 }
             } else {
-                transmission.getAudioTransceiver().direction = .inactive
+                transmission.getAudioTransceiver().setDirection(.inactive, error: nil)
             }
             if (transmission.getVideoConsumer() != nil) {
                 if (transmission.getVideoTransceiver().direction != .recvOnly) {
-                    transmission.getVideoTransceiver().direction = .recvOnly
+                    transmission.getVideoTransceiver().setDirection(.recvOnly, error: nil)
                     transmission.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(transmission.getVideoTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
                 }
             } else {
-                transmission.getVideoTransceiver().direction = .inactive
+                transmission.getVideoTransceiver().setDirection(.inactive, error: nil)
             }
         }
 

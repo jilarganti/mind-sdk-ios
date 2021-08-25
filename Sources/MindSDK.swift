@@ -143,7 +143,7 @@ public class MindSDK {
         let configuration = RTCConfiguration()
         configuration.sdpSemantics = RTCSdpSemantics.unifiedPlan
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
-        let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)
+        let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)!
         pc.delegate = pc
         return pc
     }
