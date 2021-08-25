@@ -1,3 +1,5 @@
+import WebRTC
+
 /**
  * ***
  * MediaStream class is used for representing audio/video content which participants can send and receive. It can
@@ -69,6 +71,14 @@ public class MediaStream: Hashable {
 
     private var maxVideoBitrate: Int32
 
+    private var oldStatistics: [String: Int64]!
+    private var audioTotalDuration: Int64
+    private var audioTotalRecoveryDuration: Int64
+    private var audioTotalSilenceDuration: Int64
+    private var videoTotalDuration: Int64
+    private var videoTotalRecoveryDuration: Int64
+    private var videoTotalFreezesDuration: Int64
+
     init(_ label: String, _ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.label = label
         self.audioSupplier = audioSupplier
@@ -77,7 +87,14 @@ public class MediaStream: Hashable {
         self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, [])
         self.audioBuffer = nil
         self.videoBuffer = nil
+        self.oldStatistics = nil
         self.maxVideoBitrate = Int32.max
+        self.audioTotalDuration = 0
+        self.audioTotalRecoveryDuration = 0
+        self.audioTotalSilenceDuration = 0
+        self.videoTotalDuration = 0
+        self.videoTotalRecoveryDuration = 0
+        self.videoTotalFreezesDuration = 0
     }
 
     /**
@@ -274,6 +291,161 @@ public class MediaStream: Hashable {
             if (videoConsumers.count == 0 && videoSupplier != nil) {
                 videoSupplier.removeVideoConsumer(self)
             }
+        }
+    }
+
+    func resetStatistics() {
+        oldStatistics = nil
+        updateStatistics(nil, nil, nil)
+    }
+
+    func updateStatistics(_ report: RTCStatisticsReport!, _ transports: [String]!, _ failureTimestamp: Int64!) {
+        var newStatistics: [String: Int64] = [:]
+        newStatistics["roundTripTime"] = 0
+        newStatistics["audioBytesReceived"] = 0
+        newStatistics["audioJitterBufferDelay"] = 0
+        newStatistics["audioJitterBufferEmittedCount"] = 0
+        newStatistics["audioPacketsReceived"] = 0
+        newStatistics["audioPacketsLost"] = 0
+        newStatistics["audioLevel"] = 0
+        newStatistics["audioSamplesPlayedOut"] = 0
+        newStatistics["audioSilenceDuration"] = 0
+        newStatistics["videoBytesReceived"] = 0
+        newStatistics["videoJitterBufferDelay"] = 0
+        newStatistics["videoJitterBufferEmittedCount"] = 0
+        newStatistics["videoPacketsReceived"] = 0
+        newStatistics["videoPacketsLost"] = 0
+        newStatistics["videoWidth"] = 0
+        newStatistics["videoHeight"] = 0
+        newStatistics["videoFramesPlayedOut"] = 0
+        if (oldStatistics == nil) {
+            let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
+            newStatistics["timestamp"] = currentTimestamp
+            oldStatistics = newStatistics
+        } else {
+            let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
+            newStatistics["timestamp"] = currentTimestamp
+            if (report != nil) {
+                var selectedCandidatePair: RTCStatistics! = nil
+                var audioInboundRtp: RTCStatistics! = nil
+                var videoInboundRtp: RTCStatistics! = nil
+                var audioTrack: RTCStatistics! = nil
+                var videoTrack: RTCStatistics! = nil
+                for stats in report!.statistics.values {
+                    switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                        case "nil-transport":
+                            if (stats.values["selectedCandidatePairId"] != nil) {
+                                selectedCandidatePair = report!.statistics[stats.values["selectedCandidatePairId"] as! String]
+                            }
+                        case "audio-track":
+                            if (audioBuffer != nil && audioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                audioTrack = stats
+                            }
+                        case "video-track":
+                            if (videoBuffer != nil && videoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                videoTrack = stats
+                            }
+                        default:
+                            break
+                    }
+                }
+                for stats in report!.statistics.values {
+                    switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                        case "audio-inbound-rtp":
+                            if (audioBuffer != nil && audioTrack != nil && audioTrack.id == stats.values["trackId"] as? String) {
+                                audioInboundRtp = stats
+                            }
+                        case "video-inbound-rtp":
+                            if (videoBuffer != nil && videoTrack != nil && videoTrack.id == stats.values["trackId"] as? String && videoTrack.values["frameWidth"] == stats.values["frameWidth"] && videoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
+                                videoInboundRtp = stats
+                            }
+                        default:
+                            break
+                    }
+                }
+                if (selectedCandidatePair != nil) {
+                    newStatistics["roundTripTime"] = Int64(selectedCandidatePair.values["currentRoundTripTime"] as! Double * 1000)
+                }
+                if (audioInboundRtp != nil) {
+                    newStatistics["audioBytesReceived"] = (audioInboundRtp.values["bytesReceived"] as! Int64)
+                    newStatistics["audioPacketsReceived"] = (audioInboundRtp.values["packetsReceived"] as! Int64)
+                    newStatistics["audioPacketsLost"] = (audioInboundRtp.values["packetsLost"] as! Int64)
+                }
+                if (audioTrack != nil) {
+                    newStatistics["audioJitterBufferDelay"] = Int64(audioTrack.values["jitterBufferDelay"] as! Double * 1000)
+                    newStatistics["audioJitterBufferEmittedCount"] = (audioTrack.values["jitterBufferEmittedCount"] as! Int64)
+                    newStatistics["audioLevel"] = Int64((audioTrack.values["audioLevel"] as? Double ?? 0) * 100.0) // FIXME: There could be no `audioLevel` in the firsts reports, so we use `?? 0`
+                    newStatistics["audioSamplesPlayedOut"] = (audioTrack.values["totalSamplesReceived"] as! Int64) - (audioTrack.values["concealedSamples"] as! Int64)
+                    newStatistics["audioSilenceDuration"] = audioTrack.values["silentConcealedSamples"] as! Int64 / 48
+                }
+                if (videoInboundRtp != nil) {
+                    newStatistics["videoBytesReceived"] = (videoInboundRtp.values["bytesReceived"] as! Int64)
+                    newStatistics["videoPacketsReceived"] = (videoInboundRtp.values["packetsReceived"] as! Int64)
+                    newStatistics["videoPacketsLost"] = (videoInboundRtp.values["packetsLost"] as! Int64)
+                }
+                if (videoTrack != nil) {
+                    newStatistics["videoJitterBufferDelay"] = Int64(videoTrack.values["jitterBufferDelay"] as! Double * 1000)
+                    newStatistics["videoJitterBufferEmittedCount"] = (videoTrack.values["jitterBufferEmittedCount"] as! Int64)
+                    if (videoTrack.values["frameWidth"] != nil) {
+                        newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
+                    }
+                    if (videoTrack.values["frameHeight"] != nil) {
+                        newStatistics["videoHeight"] = (videoTrack.values["frameHeight"] as! Int64)
+                    }
+                    newStatistics["videoFramesPlayedOut"] = (videoTrack.values["framesReceived"] as! Int64) - (videoTrack.values["framesDropped"] as! Int64)
+                }
+            }
+            let dT = Double(newStatistics["timestamp"]! - oldStatistics["timestamp"]!) / 1000.0
+            var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, audioTotalDuration, audioTotalRecoveryDuration, audioTotalSilenceDuration, transports)
+            var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, videoTotalDuration, videoTotalRecoveryDuration, videoTotalFreezesDuration, transports)
+            if (audioBuffer != nil) {
+                audioTotalDuration += currentTimestamp - oldStatistics["timestamp"]!
+                if (failureTimestamp != nil) {
+                    audioTotalRecoveryDuration += currentTimestamp - max(failureTimestamp, oldStatistics["timestamp"]!)
+                }
+                let audioSilenceDuration = newStatistics["audioSilenceDuration"]! - oldStatistics["audioSilenceDuration"]!
+                if (audioSilenceDuration > 100) {
+                    audioTotalSilenceDuration += audioSilenceDuration
+                }
+                audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
+                                                             Double(newStatistics["audioBytesReceived"]! - oldStatistics["audioBytesReceived"]!) * 8.0 / dT,
+                                                             Double(newStatistics["audioJitterBufferDelay"]! - oldStatistics["audioJitterBufferDelay"]!) * 1.0 / Double(newStatistics["audioJitterBufferEmittedCount"]! - oldStatistics["audioJitterBufferEmittedCount"]!),
+                                                             Double(newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsReceived"]! - oldStatistics["audioPacketsReceived"]! + newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!),
+                                                             Int32(newStatistics["audioLevel"]!),
+                                                             Double(newStatistics["audioSamplesPlayedOut"]! - oldStatistics["audioSamplesPlayedOut"]!) / dT,
+                                                             audioTotalDuration,
+                                                             audioTotalRecoveryDuration,
+                                                             audioTotalSilenceDuration,
+                                                             transports)
+            }
+            if (videoBuffer != nil) {
+                videoTotalDuration += currentTimestamp - oldStatistics["timestamp"]!
+                if (failureTimestamp != nil) {
+                    videoTotalRecoveryDuration += currentTimestamp - max(failureTimestamp, oldStatistics["timestamp"]!)
+                }
+                let videoRate = Double(newStatistics["videoFramesPlayedOut"]! - oldStatistics["videoFramesPlayedOut"]!) / dT
+                if (videoRate < 1) {
+                    videoTotalFreezesDuration += currentTimestamp - oldStatistics["timestamp"]!
+                }
+                videoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
+                                                             Double(newStatistics["videoBytesReceived"]! - oldStatistics["videoBytesReceived"]!) * 8.0 / dT,
+                                                             Double(newStatistics["videoJitterBufferDelay"]! - oldStatistics["videoJitterBufferDelay"]!) * 1.0 / Double(newStatistics["videoJitterBufferEmittedCount"]! - oldStatistics["videoJitterBufferEmittedCount"]!),
+                                                             Double(newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsReceived"]! - oldStatistics["videoPacketsReceived"]! + newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!),
+                                                             Int32(newStatistics["videoWidth"]!),
+                                                             Int32(newStatistics["videoHeight"]!),
+                                                             videoRate,
+                                                             videoTotalDuration,
+                                                             videoTotalRecoveryDuration,
+                                                             videoTotalFreezesDuration,
+                                                             transports)
+            }
+            if (audioSupplier != nil && audioConsumers.count > 0) {
+                onAudioStatistics(audioStatistics)
+            }
+            if (videoSupplier != nil && videoConsumers.count > 0) {
+                onVideoStatistics(videoStatistics)
+            }
+            oldStatistics = newStatistics
         }
     }
 
