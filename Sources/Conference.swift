@@ -54,7 +54,6 @@ public class Conference: Hashable {
     private var recordingStarted: Bool
     private var me: Me
     private var participants: [Participant]
-    private let subscription: WebRtcSubscription
     private let mediaStream: MediaStream
     private var index: [String: Participant]
 
@@ -65,8 +64,7 @@ public class Conference: Hashable {
         self.recordingStarted = recordingStarted
         self.me = me
         self.participants = participants
-        self.subscription = WebRtcSubscription(session, "/media")
-        self.mediaStream = MediaStream("conference", self.subscription, self.subscription)
+        self.mediaStream = MediaStream("conference", session.getWebRtcConnection(), session.getWebRtcConnection())
         self.index = [String: Participant]()
         self.index[me.getId()] = me
         for participant in participants {
@@ -260,7 +258,8 @@ public class Conference: Hashable {
         for participant in participants {
             participant.destroy()
         }
-        subscription.destroy()
+        mediaStream.setAudioSupplier(nil)
+        mediaStream.setVideoSupplier(nil)
     }
 
     public func hash(into hasher: inout Hasher) {

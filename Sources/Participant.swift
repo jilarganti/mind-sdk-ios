@@ -48,9 +48,7 @@ public class Participant {
     var priority: Double
     var role: ParticipantRole
     var layout: ConferenceLayout
-    private let subscription: WebRtcSubscription
     private let mediaStream: MediaStream
-    private let secondarySubscription: WebRtcSubscription
     private let secondaryMediaStream: MediaStream
 
     init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
@@ -60,10 +58,8 @@ public class Participant {
         self.priority = priority
         self.role = role
         self.layout = layout
-        self.subscription = WebRtcSubscription(session, "/participants/" + id + "/media")
-        self.mediaStream = MediaStream(id + ":primary", audio ? subscription : nil, video ? subscription : nil)
-        self.secondarySubscription = WebRtcSubscription(session, "/participants/" + id + "/secondaryMedia")
-        self.secondaryMediaStream = MediaStream(id + ":secondary", secondaryAudio ? secondarySubscription : nil, secondaryVideo ? secondarySubscription : nil)
+        self.mediaStream = MediaStream(id + ":primary", audio ? session.getWebRtcConnection() : nil, video ? session.getWebRtcConnection() : nil)
+        self.secondaryMediaStream = MediaStream(id + ":secondary", secondaryAudio ? session.getWebRtcConnection() : nil, secondaryVideo ? session.getWebRtcConnection() : nil)
     }
 
     /**
@@ -312,21 +308,23 @@ public class Participant {
         }
         let media = dto["media"] as! [String: Any]
         if (mediaStream.hasAudioSupplier() != (media["audio"] as! Bool) || mediaStream.hasVideoSupplier() != (media["video"] as! Bool)) {
-            mediaStream.setAudioSupplier(media["audio"] as! Bool ? subscription : nil)
-            mediaStream.setVideoSupplier(media["video"] as! Bool ? subscription : nil)
+            mediaStream.setAudioSupplier(media["audio"] as! Bool ? session.getWebRtcConnection() : nil)
+            mediaStream.setVideoSupplier(media["video"] as! Bool ? session.getWebRtcConnection() : nil)
             session.fireOnParticipantMediaChanged(self)
         }
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
         if (secondaryMediaStream.hasAudioSupplier() != (secondaryMedia["audio"] as! Bool) || secondaryMediaStream.hasVideoSupplier() != (secondaryMedia["video"] as! Bool)) {
-            secondaryMediaStream.setAudioSupplier(secondaryMedia["audio"] as! Bool ? secondarySubscription : nil)
-            secondaryMediaStream.setVideoSupplier(secondaryMedia["video"] as! Bool ? secondarySubscription : nil)
+            secondaryMediaStream.setAudioSupplier(secondaryMedia["audio"] as! Bool ? session.getWebRtcConnection() : nil)
+            secondaryMediaStream.setVideoSupplier(secondaryMedia["video"] as! Bool ? session.getWebRtcConnection() : nil)
             session.fireOnParticipantSecondaryMediaChanged(self)
         }
     }
 
     func destroy() {
-        subscription.destroy()
-        secondarySubscription.destroy()
+        mediaStream.setAudioSupplier(nil)
+        mediaStream.setVideoSupplier(nil)
+        secondaryMediaStream.setAudioSupplier(nil)
+        secondaryMediaStream.setVideoSupplier(nil)
     }
 
 }
