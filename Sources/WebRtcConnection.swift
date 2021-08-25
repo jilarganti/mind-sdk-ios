@@ -206,6 +206,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
             }
             if (statisticsUpdatingWorkItem == nil) {
+                for transmission in transmissions {
+                    if (transmission.getAudioConsumer() != nil || transmission.getVideoConsumer() != nil) {
+                        let stream = transmission.getAudioConsumer() != nil ? transmission.getAudioConsumer()! : transmission.getVideoConsumer()!
+                        stream.resetStatistics()
+                    }
+                }
                 oldStatistics = nil
                 updateStatistics()
                 statisticsUpdatingWorkItem = session.scheduleOnMainThreadWithFixedDelay({ self.updateStatistics() }, 1000)
@@ -490,6 +496,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             httpPost = nil
         }
         if (oldStatistics != nil) {
+            for transmission in transmissions {
+                if (transmission.getAudioConsumer() != nil || transmission.getVideoConsumer() != nil) {
+                    let stream = transmission.getAudioConsumer() != nil ? transmission.getAudioConsumer()! : transmission.getVideoConsumer()!
+                    stream.resetStatistics()
+                }
+            }
             oldStatistics = nil
             updateStatistics()
         }
@@ -525,6 +537,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         newStatistics["secondaryVideoHeight"] = 0
         newStatistics["secondaryVideoFramesSent"] = 0
         if (oldStatistics == nil) {
+            for transmission in transmissions {
+                if (transmission.getAudioConsumer() != nil || transmission.getVideoConsumer() != nil) {
+                    let stream = transmission.getAudioConsumer() != nil ? transmission.getAudioConsumer()! : transmission.getVideoConsumer()!
+                    stream.updateStatistics(nil, transports, failureTimestamp)
+                }
+            }
             let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
             newStatistics["timestamp"] = currentTimestamp
             oldStatistics = newStatistics
@@ -540,6 +558,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             gettingStatsPromise.then({ report in
                 if (self.pc == PC) {
+                    for transmission in self.transmissions {
+                        if (transmission.getAudioConsumer() != nil || transmission.getVideoConsumer() != nil) {
+                            let stream = transmission.getAudioConsumer() != nil ? transmission.getAudioConsumer()! : transmission.getVideoConsumer()!
+                            stream.updateStatistics(report, self.transports, self.failureTimestamp)
+                        }
+                    }
                     let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
                     newStatistics["timestamp"] = currentTimestamp
                     if (report != nil) {
