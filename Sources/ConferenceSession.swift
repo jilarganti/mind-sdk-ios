@@ -197,7 +197,14 @@ class ConferenceSession {
                             result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't parse JSON : \(data as Optional)"]))
                         }
                     } else {
-                        result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "HTTP response status code: \(response.statusCode)"]))
+                        if (response.statusCode == 404 && self.conference != nil) {
+                            self.executeOnMainThread {
+                                self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
+                                self.processNotifications()
+                            }
+                        } else {
+                            result.reject(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "HTTP response status code: \(response.statusCode)"]))
+                        }
                     }
                 }
             } catch {
