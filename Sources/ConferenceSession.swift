@@ -50,9 +50,8 @@ class ConferenceSession {
     func open() -> Promise<Conference> {
         destroyed = false
         let result = Promise<Conference>.pending()
-        var joined = false
         let recover: ((Error) -> Void) = { error in
-            if (joined) {
+            if (self.conference != nil) {
                 print("Conference session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.notifications.removeAll()
                 self.recoveryWorkItem = self.scheduleOnMainThread({ self.wrc.open() }, self.recoveryDelay * 1000)
@@ -67,22 +66,19 @@ class ConferenceSession {
             self.newHttpGet("/?detailed=true").then({ responseDTO in
                 if self.conference == nil {
                     self.conference = Conference.fromDTO(self, responseDTO)
+                    result.fulfill(self.conference)
                 } else {
                     self.updateEntireModel(responseDTO)
                 }
+                self.processNotifications()
                 self.recoveryDelay = 0
-                if (!joined) {
-                    joined = true
-                    result.fulfill(self.conference)
-                    self.processNotifications()
-                }
             }).catch({ error in
                 recover(error)
             })
         }
         wrc.onMessageReceived = { notification in
             self.notifications.append(notification)
-            if (joined) {
+            if (self.conference != nil) {
                 self.processNotifications()
             }
         }
@@ -93,12 +89,12 @@ class ConferenceSession {
             switch (code) {
                 case 4000:
                     self.notifications.append("{\"type\":\"deleted\",\"location\":\"/\"}")
-                    if (joined) {
+                    if (self.conference != nil) {
                         self.processNotifications()
                     }
                 case 4001:
                     self.notifications.append("{\"type\":\"deleted\",\"location\":\"/participants/me\"}")  // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
-                    if (joined) {
+                    if (self.conference != nil) {
                         self.processNotifications()
                     }
                 default:
