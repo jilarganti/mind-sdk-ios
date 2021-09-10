@@ -172,10 +172,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     }
                 }
             }
-            primaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
-            primaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
-            secondaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
-            secondaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
             dataChannel = pc.createDataChannel("", createDataChannelInit())
             dataChannel.onStateChange = { state in
                 self.session.executeOnMainThread {
@@ -183,9 +179,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         switch state {
                             case .open:
                                 self.dataChannelOpened = true
-                                if (self.transmissions.count > 0) {
-                                    self.pc.onRenegotiationNeeded()
-                                }
+                                self.open()
                                 self.onOpened()
                             case .closed:
                                 if (self.pc != nil) {
@@ -224,6 +218,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
         }
         if (dataChannelOpened) {
+            if (primaryAudioTransceiver == nil) {
+                primaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
+            }
+            if (primaryVideoTransceiver == nil) {
+                primaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
+            }
+            if (secondaryAudioTransceiver == nil) {
+                secondaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
+            }
+            if (secondaryVideoTransceiver == nil) {
+                secondaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
+            }
             if (isSendingPrimaryAudio()) {
                 primaryAudioTransceiver.setDirection(.sendOnly, error: nil)
                 primaryAudioTransceiver.sender.track = primaryAudioBuffer.getTrack()
@@ -910,45 +916,46 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private func fixLocalSdp(_ localSdp: String) -> String {
         var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*", with: "", options: .regularExpression)
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
-        for i in 1..<min(6, localSdpSections.count) {
-            let mid = i - 1
-            if (mid == Int(primaryAudioTransceiver.mid) || mid == Int(primaryVideoTransceiver.mid)) {
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
-            }
-            if (mid == Int(secondaryAudioTransceiver.mid) || mid == Int(secondaryVideoTransceiver.mid)) {
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
-            }
-            if (localSdpSections[i].starts(with: "m=video")) {
-                // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
-                // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
-                // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
-                if (!localSdpSections[i].contains("\r\na=simulcast")) {
-                    localSdpSections[i] = localSdpSections[i] + "a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n"
+        if (dataChannelOpened) {
+            for i in 2..<min(6, localSdpSections.count) {
+                let mid = i - 1
+                if (mid == Int(primaryAudioTransceiver.mid) || mid == Int(primaryVideoTransceiver.mid)) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
                 }
-                // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
-                // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
-                // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
-                // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
-                // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-                // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:send (~?l);(~?m);(~?h)", with: "\r\na=simulcast:send $3;$2;$1", options: .regularExpression)
-            }
-        }
-        for i in  6..<localSdpSections.count {
-            let transmission = transmissions[(i - 6) / 2]
-            if (transmission.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getAudioConsumer().getLabel())", options: .regularExpression)
-            }
-            if (transmission.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getVideoConsumer().getLabel())", options: .regularExpression)
-                // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
-                // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
-                // of the video which we are going to receive.
-                if (transmission.getVideoConsumer().getMaxVideoBitrate() < Int32.max) {
-                    localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(transmission.getVideoConsumer().getMaxVideoBitrate())\r\n"
+                if (mid == Int(secondaryAudioTransceiver.mid) || mid == Int(secondaryVideoTransceiver.mid)) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
+                }
+                if (localSdpSections[i].starts(with: "m=video")) {
+                    // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
+                    // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
+                    // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
+                    if (!localSdpSections[i].contains("\r\na=simulcast")) {
+                        localSdpSections[i] = localSdpSections[i] + "a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n"
+                    }
+                    // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
+                    // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
+                    // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
+                    // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
+                    // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
+                    // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:send (~?l);(~?m);(~?h)", with: "\r\na=simulcast:send $3;$2;$1", options: .regularExpression)
                 }
             }
-
+            for i in  6..<localSdpSections.count {
+                let transmission = transmissions[(i - 6) / 2]
+                if (transmission.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getAudioConsumer().getLabel())", options: .regularExpression)
+                }
+                if (transmission.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getVideoConsumer().getLabel())", options: .regularExpression)
+                    // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
+                    // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
+                    // of the video which we are going to receive.
+                    if (transmission.getVideoConsumer().getMaxVideoBitrate() < Int32.max) {
+                        localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(transmission.getVideoConsumer().getMaxVideoBitrate())\r\n"
+                    }
+                }
+            }
         }
         return localSdpSections.joined()
     }
