@@ -923,11 +923,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         if (dataChannelOpened) {
             for i in 2..<min(6, localSdpSections.count) {
-                let mid = i - 1
-                if (mid == Int(primaryAudioTransceiver.mid) || mid == Int(primaryVideoTransceiver.mid)) {
+                if (i == 2 || i == 3) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
                 }
-                if (mid == Int(secondaryAudioTransceiver.mid) || mid == Int(secondaryVideoTransceiver.mid)) {
+                if (i == 4 || i == 5) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
                 }
                 if (localSdpSections[i].starts(with: "m=video")) {
