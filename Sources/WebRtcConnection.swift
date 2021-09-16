@@ -9,6 +9,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
+    private var localSdp: String!
+    private var remoteSdp: String!
     private var pendingNegotiations: Int32
     private var failureTimestamp: Int64!
     private var httpPost: URLSessionDataTask!
@@ -126,18 +128,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                 onFailed(error)
                                             }
                                         } else {
+                                            self.localSdp = self.fixLocalSdp(description!.sdp)
                                             self.pc.setLocalDescription(description!, completionHandler: { error in
                                                 self.session.executeOnMainThread {
                                                     if (self.pc === PC) {
                                                         if let error = error {
                                                             onFailed(error)
                                                         } else {
-                                                            let localSdp = self.pc.localDescription!.sdp
-                                                            let requestDTO = [ "sdp": self.fixLocalSdp(localSdp) ]
+                                                            let requestDTO = [ "sdp": self.localSdp ]
                                                             self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                                                 DispatchQueue.global(qos: .background).async {
                                                                     if (self.pc === PC) {
-                                                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(responseDTO["sdp"] as! String, localSdp))
+                                                                        self.remoteSdp = responseDTO["sdp"] as? String
+                                                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp))
                                                                         self.pc.setRemoteDescription(description, completionHandler: { error in
                                                                             self.session.executeOnMainThread {
                                                                                 if (self.pc === PC) {
@@ -489,6 +492,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
             DispatchQueue.global(qos: .background).async { pc.close() }
             self.pc = nil
+            localSdp = nil
+            remoteSdp = nil
             primaryAudioTransceiver = nil
             primaryVideoTransceiver = nil
             secondaryAudioTransceiver = nil
