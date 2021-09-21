@@ -568,7 +568,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         } else {
             let PC = pc
             let gettingStatsPromise = Promise<RTCStatisticsReport?>.pending()
-            if (pc == nil) {
+            if (!dataChannelOpened) {
                 gettingStatsPromise.fulfill(nil)
             } else {
                 pc.statistics { report in
