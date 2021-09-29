@@ -975,6 +975,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 if (!localSdpSections[i].contains("\r\na=simulcast")) {
                     remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[hml]|simulcast).*", with: "", options: .regularExpression)
                 }
+                // FIXME: Any attempt to set remote SDP which contains `b=TIAS` line(s) in any `m=video` section (even
+                // if it corresponds to receiving or video) forces WebRTC library to pause (for a while) medium & high
+                // simulcast substreams of all videos which we are sending.
+                remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\nb=TIAS:.*", with: "", options: .regularExpression)
                 // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
                 // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
                 // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
