@@ -17,6 +17,16 @@ microphone.acquire().catch({ error in
 Thread-Safety: all methods of Microphone class can be called on the main thread only. Calling these methods on another
 thread will result in an `Error` or undefined behavior.
 
+## set(muted)
+
+Sets the muted state of the microphone. The muted state of the microphone determines whether the microphone produces an
+actual audio (if it is unmuted) or silence (if it is muted). The muted state can be changed at any moment regardless
+whether the microphone is acquired or not.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;muted – The muted state of the microphone.
+
 ## acquire()
 
 Starts microphone recording. This is an asynchronous operation which assumes acquiring the underlying microphone device

@@ -32,8 +32,29 @@ public class Microphone: MediaStreamAudioSupplier {
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
 
+    private var muted: Bool
+
     init(_ peerConnectionFactory: RTCPeerConnectionFactory) {
         self.peerConnectionFactory = peerConnectionFactory
+        self.muted = false
+    }
+
+    /**
+     * Sets the muted state of the microphone. The muted state of the microphone determines whether the microphone
+     * produces an actual audio (if it is unmuted) or silence (if it is muted). The muted state can be changed at any
+     * moment regardless whether the microphone is acquired or not.
+     *
+     * - Parameter muted: The muted state of the microphone.
+     *
+     * - Tag: Microphone.setMuted
+     */
+    public func set(muted: Bool) {
+        if (self.muted != muted) {
+            self.muted = muted;
+            if (audioTrack != nil) {
+                audioTrack.isEnabled = !muted
+            }
+        }
     }
 
     /**
@@ -56,6 +77,7 @@ public class Microphone: MediaStreamAudioSupplier {
         }
         audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
         audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+        audioTrack.isEnabled = !muted
         fireAudioBuffer()
         return Promise(())
     }
