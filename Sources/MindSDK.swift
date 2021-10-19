@@ -42,9 +42,9 @@ public class MindSDK {
      */
     public static func initialize() {
         if (peerConnectionFactory == nil) {
-            RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled"])
+            RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled", "WebRTC-FlexFEC-03-Advertised": "Disabled", "WebRTC-FlexFEC-03": "Disabled" ])
             RTCInitializeSSL()
-            peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
+            peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: DefaultVideoEncoderFactory(), decoderFactory: DefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
         }
         if (microphone == nil) {
@@ -404,6 +404,22 @@ extension RTCDataChannel: RTCDataChannelDelegate {
 
     public func dataChannel(_ dataChannel: RTCDataChannel, didChangeBufferedAmount amount: UInt64) {
         onBufferedAmountChange(amount)
+    }
+
+}
+
+class DefaultVideoEncoderFactory: RTCDefaultVideoEncoderFactory {
+
+    override func supportedCodecs() -> [RTCVideoCodecInfo] {
+        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name) ]
+    }
+
+}
+
+class DefaultVideoDecoderFactory: RTCDefaultVideoDecoderFactory {
+
+    override func supportedCodecs() -> [RTCVideoCodecInfo] {
+        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name) ]
     }
 
 }

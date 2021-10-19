@@ -3,14 +3,12 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 52;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */; };
 		C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */; };
-		C11B3F0A24D862B7003441D5 /* WebRTC.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C11B3F0924D862B7003441D5 /* WebRTC.framework */; };
-		C11B3F0B24D862B7003441D5 /* WebRTC.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C11B3F0924D862B7003441D5 /* WebRTC.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */; };
 		C15BE53D22F2080B0035CD11 /* ConferenceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52822F2080A0035CD11 /* ConferenceListener.swift */; };
 		C15BE53F22F2080B0035CD11 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15BE52A22F2080A0035CD11 /* Camera.swift */; };
@@ -33,6 +31,8 @@
 		C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */; };
 		C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */; };
 		C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */; };
+		C1B5AE3C271EB80300EC491E /* WebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; };
+		C1B5AE3D271EB80300EC491E /* WebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,13 +47,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		C11B3F0C24D862B8003441D5 /* Embed Frameworks */ = {
+		C1B5AE3E271EB80400EC491E /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				C11B3F0B24D862B7003441D5 /* WebRTC.framework in Embed Frameworks */,
+				C1B5AE3D271EB80300EC491E /* WebRTC.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -63,7 +63,6 @@
 /* Begin PBXFileReference section */
 		C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioStatistics.swift; sourceTree = "<group>"; };
 		C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoStatistics.swift; sourceTree = "<group>"; };
-		C11B3F0924D862B7003441D5 /* WebRTC.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebRTC.framework; path = WebRTC/WebRTC.framework; sourceTree = "<group>"; };
 		C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceLayout.swift; sourceTree = "<group>"; };
 		C15BE52822F2080A0035CD11 /* ConferenceListener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConferenceListener.swift; sourceTree = "<group>"; };
 		C15BE52A22F2080A0035CD11 /* Camera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
@@ -89,6 +88,7 @@
 		C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoConsumer.swift; sourceTree = "<group>"; };
 		C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioBuffer.swift; sourceTree = "<group>"; };
 		C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoBuffer.swift; sourceTree = "<group>"; };
+		C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WebRTC.xcframework; path = WebRTC/WebRTC.xcframework; sourceTree = "<group>"; };
 		C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcConnection.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -97,7 +97,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C11B3F0A24D862B7003441D5 /* WebRTC.framework in Frameworks */,
+				C1B5AE3C271EB80300EC491E /* WebRTC.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -115,7 +115,7 @@
 		C11B3F0824D862B7003441D5 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				C11B3F0924D862B7003441D5 /* WebRTC.framework */,
+				C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -200,7 +200,7 @@
 				C17700F722E86AAA0042291A /* Sources */,
 				C17700F822E86AAA0042291A /* Frameworks */,
 				C17700F922E86AAA0042291A /* Resources */,
-				C11B3F0C24D862B8003441D5 /* Embed Frameworks */,
+				C1B5AE3E271EB80400EC491E /* Embed Frameworks */,
 			);
 			buildRules = (
 			);

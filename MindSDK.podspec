@@ -13,6 +13,6 @@ Pod::Spec.new do |spec|
 
   spec.dependency "PromisesSwift", "~> 2.0.0"
 
-  spec.vendored_frameworks = "WebRTC/WebRTC.framework"
+  spec.vendored_frameworks = "WebRTC/WebRTC.xcframework"
 
 end
