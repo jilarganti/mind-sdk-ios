@@ -40,8 +40,8 @@ instances of [MediaStream](../4.5.0/Reference/MediaStream.md) class.
 # Supported Devices
 
 Our SDK is always compatible with the latest stable version of iOS, but older versions of iOS — down to iOS 11.0,
-inclusively — are supported as well. Mind iOS SDK can run on devices with ARM, ARM64, x86, and x86-64 architectures and
-on the iOS Simulator.
+inclusively — are supported as well. Mind iOS SDK can run on devices with ARM64 architectures and on the iOS simulators
+for x86-64 and ARM64 architectures.
 
 # Example
 
