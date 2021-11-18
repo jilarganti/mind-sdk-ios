@@ -992,14 +992,14 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         return remoteSdpSections.joined()
     }
 
-    private func enableRedForOpus(_ description: String) -> String {
+    private func enableRedForOpus(_ localSdp: String) -> String {
         // FIXME: WebRTC library doesn't activate RED for Opus by default, so we have to activate it explicitly, but
         // since `setCodecPreferences` API isn't available in WebRTC library for iOS, we have to munge the offer SDP
         // and change the order of codecs for all `a=audio` sections such that RED payload appears before Opus payload
         // in SDP. The code is that dump stupid because we know that there only two codecs (RED and Opus) are enabled
         // for transmitting audio in our WebRTC library and WebRTC library uses static payloads for them (`111` for
         // Opus and `63` for RED).
-        return description.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
+        return localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
     }
 
     func hash(into hasher: inout Hasher) {
