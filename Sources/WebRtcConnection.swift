@@ -121,53 +121,60 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         self.pendingNegotiations+=1
                         if (self.pendingNegotiations == 1) {
                             self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                                DispatchQueue.global(qos: .background).async {
+                                self.session.executeOnMainThread {
                                     if (self.pc === PC) {
                                         if let error = error {
                                             self.session.executeOnMainThread {
                                                 onFailed(error)
                                             }
                                         } else {
-                                            let sdp = self.enableRedForOpus(description!.sdp)
-                                            self.localSdp = self.fixLocalSdp(sdp)
-                                            self.pc.setLocalDescription(RTCSessionDescription(type: description!.type, sdp: sdp), completionHandler: { error in
-                                                self.session.executeOnMainThread {
-                                                    if (self.pc === PC) {
-                                                        if let error = error {
-                                                            onFailed(error)
-                                                        } else {
-                                                            let requestDTO = [ "sdp": self.localSdp ]
-                                                            self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                                                                DispatchQueue.global(qos: .background).async {
-                                                                    if (self.pc === PC) {
-                                                                        self.remoteSdp = responseDTO["sdp"] as? String
-                                                                        let description = RTCSessionDescription(type: .answer, sdp: self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp))
-                                                                        self.pc.setRemoteDescription(description, completionHandler: { error in
-                                                                            self.session.executeOnMainThread {
+                                            let localSdp = self.enableRedForOpus(description!.sdp)
+                                            self.localSdp = self.fixLocalSdp(localSdp)
+                                            DispatchQueue.global(qos: .background).async {
+                                                if (self.pc === PC) {
+                                                    self.pc.setLocalDescription(RTCSessionDescription(type: .offer, sdp: localSdp), completionHandler: { error in
+                                                        self.session.executeOnMainThread {
+                                                            if (self.pc === PC) {
+                                                                if let error = error {
+                                                                    onFailed(error)
+                                                                } else {
+                                                                    let requestDTO = [ "sdp": self.localSdp ]
+                                                                    self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                                                                        if (self.pc === PC) {
+                                                                            self.remoteSdp = responseDTO["sdp"] as? String
+                                                                            let remoteSdp = self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp)
+                                                                            let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
+                                                                            DispatchQueue.global(qos: .background).async {
                                                                                 if (self.pc === PC) {
-                                                                                    if let error = error {
-                                                                                        onFailed(error)
-                                                                                    } else {
-                                                                                        self.pendingNegotiations-=1
-                                                                                        if (self.pendingNegotiations > 0) {
-                                                                                            self.pendingNegotiations = 0
-                                                                                            self.pc.onRenegotiationNeeded()
+                                                                                    self.pc.setRemoteDescription(description, completionHandler: { error in
+                                                                                        self.session.executeOnMainThread {
+                                                                                            if (self.pc === PC) {
+                                                                                                if let error = error {
+                                                                                                    onFailed(error)
+                                                                                                } else {
+                                                                                                    self.pendingNegotiations-=1
+                                                                                                    if (self.pendingNegotiations > 0) {
+                                                                                                        self.pendingNegotiations = 0
+                                                                                                        self.pc.onRenegotiationNeeded()
+                                                                                                    }
+                                                                                                }
+                                                                                            }
                                                                                         }
-                                                                                    }
+                                                                                    })
                                                                                 }
                                                                             }
-                                                                        })
-                                                                    }
+                                                                        }
+                                                                    }).catch({ error in
+                                                                        if (self.pc === PC) {
+                                                                            onFailed(error)
+                                                                        }
+                                                                    })
                                                                 }
-                                                            }).catch({ error in
-                                                                if (self.pc === PC) {
-                                                                    onFailed(error)
-                                                                }
-                                                            })
+                                                            }
                                                         }
-                                                    }
+                                                    })
                                                 }
-                                            })
+                                            }
                                         }
                                     }
                                 }
