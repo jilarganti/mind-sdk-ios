@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Promises
 
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
