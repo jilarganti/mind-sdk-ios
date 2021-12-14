@@ -28,6 +28,8 @@ import WebRTC
  */
 public class MindSDK {
 
+    public static let VERSION: String = "4.8.0-SNAPSHOT"
+
     private static var sessions = [Conference: ConferenceSession]()
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!

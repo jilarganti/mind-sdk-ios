@@ -176,7 +176,7 @@ class ConferenceSession {
         let result = Promise<[String: Any]>.pending()
         var request = URLRequest(url: URL(string: url)!, timeoutInterval: ConferenceSession.HTTP_CONNECTION_TIMEOUT_SECONDS)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        request.setValue("Mind iOS SDK " + (Bundle(identifier: "org.cocoapods.MindSDK")?.infoDictionary?["CFBundleShortVersionString"] as! String), forHTTPHeaderField: "Mind-SDK")
+        request.setValue("Mind iOS SDK \(MindSDK.VERSION)", forHTTPHeaderField: "Mind-SDK")
         request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
         request.httpMethod = method
         request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
