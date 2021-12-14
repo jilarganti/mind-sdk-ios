@@ -1,5 +1,7 @@
 xcuserdata
 .DS_Store
+/Package.resolved
+.swiftpm
 /*.xcworkspace
 /Podfile.lock
 /Pods
