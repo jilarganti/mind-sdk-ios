@@ -931,11 +931,22 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         if (dataChannelOpened) {
             for i in 2..<min(6, localSdpSections.count) {
-                if (i == 2 || i == 3) {
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
+                if (i == 2) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryAudioTransceiver.sender.track != nil ? primaryAudioTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
-                if (i == 4 || i == 5) {
+                if (i == 3) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryVideoTransceiver.sender.track != nil ? primaryVideoTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                }
+                if (i == 4) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryAudioTransceiver.sender.track != nil ? secondaryAudioTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                }
+                if (i == 5) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryVideoTransceiver.sender.track != nil ? secondaryVideoTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
                 if (localSdpSections[i].starts(with: "m=video")) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
@@ -954,12 +965,16 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
             }
             for i in  6..<localSdpSections.count {
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:- -", options: .regularExpression)
                 let transmission = transmissions[(i - 6) / 2]
                 if (transmission.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getAudioConsumer().getLabel())", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(transmission.getAudioConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(transmission.getAudioTransceiver().receiver.track!.trackId)", options: .regularExpression)
                 }
                 if (transmission.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(transmission.getVideoConsumer().getLabel())", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(transmission.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(transmission.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression);
                     // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
                     // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
                     // of the video which we are going to receive.
