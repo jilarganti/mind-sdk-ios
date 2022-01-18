@@ -1,6 +1,6 @@
 import WebRTC
 
-class WebRtcTransmission {
+class WebRtcSubscription {
 
     private var audioTransceiver: RTCRtpTransceiver!
     private var videoTransceiver: RTCRtpTransceiver!
