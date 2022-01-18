@@ -16,16 +16,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var httpPost: URLSessionDataTask!
     private var dataChannel: RTCDataChannel!
     private var dataChannelOpened: Bool
-    private var primaryAudioTransceiver: RTCRtpTransceiver!
-    private var primaryVideoTransceiver: RTCRtpTransceiver!
-    private var primaryAudioBuffer: MediaStreamAudioBuffer!
-    private var primaryVideoBuffer: MediaStreamVideoBuffer!
-    private var primaryStream: MediaStream!
-    private var secondaryAudioTransceiver: RTCRtpTransceiver!
-    private var secondaryVideoTransceiver: RTCRtpTransceiver!
-    private var secondaryAudioBuffer: MediaStreamAudioBuffer!
-    private var secondaryVideoBuffer: MediaStreamVideoBuffer!
-    private var secondaryStream: MediaStream!
+    private var primaryPublication: WebRtcPublication
+    private var secondaryPublication: WebRtcPublication
     private var destroyed: Bool = false
 
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
@@ -48,6 +40,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     init(_ session: ConferenceSession) {
         self.session = session
+        self.primaryPublication = WebRtcPublication()
+        self.secondaryPublication = WebRtcPublication()
         self.pendingNegotiations = 0
         self.dataChannelOpened = false
         self.primaryAudioTotalDuration = 0
@@ -229,49 +223,49 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
         }
         if (dataChannelOpened) {
-            if (primaryAudioTransceiver == nil) {
-                primaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
+            if (primaryPublication.getAudioTransceiver() == nil) {
+                primaryPublication.setAudioTransceiver(pc.addTransceiver(of: .audio, init: createAudioTransceiverInit()))
             }
-            if (primaryVideoTransceiver == nil) {
-                primaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
+            if (primaryPublication.getVideoTransceiver() == nil) {
+                primaryPublication.setVideoTransceiver(pc.addTransceiver(of: .video, init: createVideoTransceiverInit()))
             }
-            if (secondaryAudioTransceiver == nil) {
-                secondaryAudioTransceiver = pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())
+            if (secondaryPublication.getAudioTransceiver() == nil) {
+                secondaryPublication.setAudioTransceiver(pc.addTransceiver(of: .audio, init: createAudioTransceiverInit()))
             }
-            if (secondaryVideoTransceiver == nil) {
-                secondaryVideoTransceiver = pc.addTransceiver(of: .video, init: createVideoTransceiverInit())
+            if (secondaryPublication.getVideoTransceiver() == nil) {
+                secondaryPublication.setVideoTransceiver(pc.addTransceiver(of: .video, init: createVideoTransceiverInit()))
             }
             if (isSendingPrimaryAudio()) {
-                primaryAudioTransceiver.setDirection(.sendOnly, error: nil)
-                primaryAudioTransceiver.sender.track = primaryAudioBuffer.getTrack()
-                configureAudioTransceiver(primaryAudioTransceiver, primaryAudioBuffer, primaryStream)
+                primaryPublication.getAudioTransceiver().setDirection(.sendOnly, error: nil)
+                primaryPublication.getAudioTransceiver().sender.track = primaryPublication.getAudioBuffer().getTrack()
+                configureAudioTransceiver(primaryPublication.getAudioTransceiver(), primaryPublication.getAudioBuffer(), primaryPublication.getStream())
             } else {
-                primaryAudioTransceiver.setDirection(.inactive, error: nil)
-                primaryAudioTransceiver.sender.track = nil
+                primaryPublication.getAudioTransceiver().setDirection(.inactive, error: nil)
+                primaryPublication.getAudioTransceiver().sender.track = nil
             }
             if (isSendingPrimaryVideo()) {
-                primaryVideoTransceiver.setDirection(.sendOnly, error: nil)
-                primaryVideoTransceiver.sender.track = primaryVideoBuffer.getTrack()
-                configureVideoTransceiver(primaryVideoTransceiver, primaryVideoBuffer, primaryStream)
+                primaryPublication.getVideoTransceiver().setDirection(.sendOnly, error: nil)
+                primaryPublication.getVideoTransceiver().sender.track = primaryPublication.getVideoBuffer().getTrack()
+                configureVideoTransceiver(primaryPublication.getVideoTransceiver(), primaryPublication.getVideoBuffer(), primaryPublication.getStream())
             } else {
-                primaryVideoTransceiver.setDirection(.inactive, error: nil)
-                primaryVideoTransceiver.sender.track = nil
+                primaryPublication.getVideoTransceiver().setDirection(.inactive, error: nil)
+                primaryPublication.getVideoTransceiver().sender.track = nil
             }
             if (isSendingSecondaryAudio()) {
-                secondaryAudioTransceiver.setDirection(.sendOnly, error: nil)
-                secondaryAudioTransceiver.sender.track = secondaryAudioBuffer.getTrack()
-                configureAudioTransceiver(secondaryAudioTransceiver, secondaryAudioBuffer, secondaryStream)
+                secondaryPublication.getAudioTransceiver().setDirection(.sendOnly, error: nil)
+                secondaryPublication.getAudioTransceiver().sender.track = secondaryPublication.getAudioBuffer().getTrack()
+                configureAudioTransceiver(secondaryPublication.getAudioTransceiver(), secondaryPublication.getAudioBuffer(), secondaryPublication.getStream())
             } else {
-                secondaryAudioTransceiver.setDirection(.inactive, error: nil)
-                secondaryAudioTransceiver.sender.track = nil
+                secondaryPublication.getAudioTransceiver().setDirection(.inactive, error: nil)
+                secondaryPublication.getAudioTransceiver().sender.track = nil
             }
             if (isSendingSecondaryVideo()) {
-                secondaryVideoTransceiver.setDirection(.sendOnly, error: nil)
-                secondaryVideoTransceiver.sender.track = secondaryVideoBuffer.getTrack()
-                configureVideoTransceiver(secondaryVideoTransceiver, secondaryVideoBuffer, secondaryStream)
+                secondaryPublication.getVideoTransceiver().setDirection(.sendOnly, error: nil)
+                secondaryPublication.getVideoTransceiver().sender.track = secondaryPublication.getVideoBuffer().getTrack()
+                configureVideoTransceiver(secondaryPublication.getVideoTransceiver(), secondaryPublication.getVideoBuffer(), secondaryPublication.getStream())
             } else {
-                secondaryVideoTransceiver.setDirection(.inactive, error: nil)
-                secondaryVideoTransceiver.sender.track = nil
+                secondaryPublication.getVideoTransceiver().setDirection(.inactive, error: nil)
+                secondaryPublication.getVideoTransceiver().sender.track = nil
             }
             let inactive = RTCRtpTransceiverInit()
             inactive.direction = .inactive
@@ -310,19 +304,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             statisticsUpdatingWorkItem = nil
         }
         failureTimestamp = nil
-        primaryAudioBuffer = nil
-        primaryVideoBuffer = nil
-        if (primaryStream != nil) {
-            primaryStream.removeAudioConsumer(self)
-            primaryStream.removeVideoConsumer(self)
-            primaryStream = nil
+        primaryPublication.setAudioBuffer(nil)
+        primaryPublication.setVideoBuffer(nil)
+        if (primaryPublication.getStream() != nil) {
+            primaryPublication.getStream().removeAudioConsumer(self)
+            primaryPublication.getStream().removeVideoConsumer(self)
+            primaryPublication.setStream(nil)
         }
-        secondaryAudioBuffer = nil
-        secondaryVideoBuffer = nil
-        if (secondaryStream != nil) {
-            secondaryStream.removeAudioConsumer(self)
-            secondaryStream.removeVideoConsumer(self)
-            secondaryStream = nil
+        secondaryPublication.setAudioBuffer(nil)
+        secondaryPublication.setVideoBuffer(nil)
+        if (secondaryPublication.getStream() != nil) {
+            secondaryPublication.getStream().removeAudioConsumer(self)
+            secondaryPublication.getStream().removeVideoConsumer(self)
+            secondaryPublication.setStream(nil)
         }
         primaryAudioTotalDuration = 0
         primaryAudioTotalRecoveryDuration = 0
@@ -340,19 +334,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     func getPrimaryMediaStream() -> MediaStream! {
-        return primaryStream
+        return primaryPublication.getStream()
     }
 
     func setPrimaryMediaStream(_ primaryStream: MediaStream!) {
         if (destroyed) {
             preconditionFailure("WebRTC connection has been already destroyed")
         }
-        if (self.primaryStream !== primaryStream) {
-            if (self.primaryStream != nil) {
-                self.primaryStream.removeAudioConsumer(self)
-                self.primaryStream.removeVideoConsumer(self)
+        if (primaryPublication.getStream() !== primaryStream) {
+            if (primaryPublication.getStream() != nil) {
+                primaryPublication.getStream().removeAudioConsumer(self)
+                primaryPublication.getStream().removeVideoConsumer(self)
             }
-            self.primaryStream = primaryStream
+            primaryPublication.setStream(primaryStream)
             if (primaryStream != nil) {
                 primaryStream.addAudioConsumer(self, 1.0)
                 primaryStream.addVideoConsumer(self)
@@ -361,27 +355,27 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     func isSendingPrimaryAudio() -> Bool {
-        return primaryAudioBuffer != nil
+        return primaryPublication.getAudioBuffer() != nil
     }
 
     func isSendingPrimaryVideo() -> Bool {
-        return primaryVideoBuffer != nil
+        return primaryPublication.getVideoBuffer() != nil
     }
 
     func getSecondaryMediaStream() -> MediaStream! {
-        return secondaryStream
+        return secondaryPublication.getStream()
     }
 
     func setSecondaryMediaStream(_ secondaryStream: MediaStream!) {
         if (destroyed) {
             preconditionFailure("WebRTC connection has been already destroyed")
         }
-        if (self.secondaryStream !== secondaryStream) {
-            if (self.secondaryStream != nil) {
-                self.secondaryStream.removeAudioConsumer(self)
-                self.secondaryStream.removeVideoConsumer(self)
+        if (secondaryPublication.getStream() !== secondaryStream) {
+            if (secondaryPublication.getStream() != nil) {
+                secondaryPublication.getStream().removeAudioConsumer(self)
+                secondaryPublication.getStream().removeVideoConsumer(self)
             }
-            self.secondaryStream = secondaryStream
+            secondaryPublication.setStream(secondaryStream)
             if (secondaryStream != nil) {
                 secondaryStream.addAudioConsumer(self, 1.0)
                 secondaryStream.addVideoConsumer(self)
@@ -390,24 +384,24 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     func isSendingSecondaryAudio() -> Bool {
-        return secondaryAudioBuffer != nil
+        return secondaryPublication.getAudioBuffer() != nil
     }
 
     func isSendingSecondaryVideo() -> Bool {
-        return secondaryVideoBuffer != nil
+        return secondaryPublication.getVideoBuffer() != nil
     }
 
     func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {
         if (!destroyed) {
-            if (supplier === primaryStream) {
-                if (primaryAudioBuffer !== audioBuffer) {
-                    primaryAudioBuffer = audioBuffer
+            if (supplier === primaryPublication.getStream()) {
+                if (primaryPublication.getAudioBuffer() !== audioBuffer) {
+                    primaryPublication.setAudioBuffer(audioBuffer)
                     open()
                 }
             }
-            if (supplier == secondaryStream) {
-                if (secondaryAudioBuffer !== audioBuffer) {
-                    secondaryAudioBuffer = audioBuffer
+            if (supplier === secondaryPublication.getStream()) {
+                if (secondaryPublication.getAudioBuffer() !== audioBuffer) {
+                    secondaryPublication.setAudioBuffer(audioBuffer)
                     open()
                 }
             }
@@ -416,15 +410,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     func onVideoBuffer(_ videoBuffer: MediaStreamVideoBuffer!, _ supplier: MediaStream) {
         if (!destroyed) {
-            if (supplier === primaryStream) {
-                if (primaryVideoBuffer !== videoBuffer) {
-                    primaryVideoBuffer = videoBuffer
+            if (supplier === primaryPublication.getStream()) {
+                if (primaryPublication.getVideoBuffer() !== videoBuffer) {
+                    primaryPublication.setVideoBuffer(videoBuffer)
                     open()
                 }
             }
-            if (supplier === secondaryStream) {
-                if (secondaryVideoBuffer !== videoBuffer) {
-                    secondaryVideoBuffer = videoBuffer
+            if (supplier === secondaryPublication.getStream()) {
+                if (secondaryPublication.getVideoBuffer() !== videoBuffer) {
+                    secondaryPublication.setVideoBuffer(videoBuffer)
                     open()
                 }
             }
@@ -502,10 +496,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             self.pc = nil
             localSdp = nil
             remoteSdp = nil
-            primaryAudioTransceiver = nil
-            primaryVideoTransceiver = nil
-            secondaryAudioTransceiver = nil
-            secondaryVideoTransceiver = nil
+            primaryPublication.setAudioTransceiver(nil)
+            primaryPublication.setVideoTransceiver(nil)
+            secondaryPublication.setAudioTransceiver(nil)
+            secondaryPublication.setVideoTransceiver(nil)
             for subscription in subscriptions {
                 if (subscription.getAudioConsumer() != nil) {
                     subscription.getAudioConsumer().onAudioBuffer(nil)
@@ -624,31 +618,31 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                         }
                                     }
                                 case "audio-track":
-                                    if (self.isSendingPrimaryAudio() && self.primaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingPrimaryAudio() && self.primaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         primaryAudioTrack = stats
                                     }
-                                    if (self.isSendingSecondaryAudio() && self.secondaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingSecondaryAudio() && self.secondaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         secondaryAudioTrack = stats
                                     }
                                 case "video-track":
-                                    if (self.isSendingPrimaryVideo() && self.primaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingPrimaryVideo() && self.primaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         primaryVideoTrack = stats
                                     }
-                                    if (self.isSendingSecondaryVideo() && self.secondaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingSecondaryVideo() && self.secondaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         secondaryVideoTrack = stats
                                     }
                                 case "audio-media-source":
-                                    if (self.isSendingPrimaryAudio() && self.primaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingPrimaryAudio() && self.primaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         primaryAudioSource = stats
                                     }
-                                    if (self.isSendingSecondaryAudio() && self.secondaryAudioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingSecondaryAudio() && self.secondaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         secondaryAudioSource = stats
                                     }
                                 case "video-media-source":
-                                    if (self.isSendingPrimaryVideo() && self.primaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingPrimaryVideo() && self.primaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         primaryVideoSource = stats
                                     }
-                                    if (self.isSendingSecondaryVideo() && self.secondaryVideoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
+                                    if (self.isSendingSecondaryVideo() && self.secondaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
                                         secondaryVideoSource = stats
                                     }
                                 default:
@@ -843,13 +837,13 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                               self.secondaryVideoTotalFreezesDuration,
                                                                               self.transports)
                     }
-                    if (self.primaryStream != nil) {
-                        self.primaryStream.onAudioStatistics(primaryAudioStatistics)
-                        self.primaryStream.onVideoStatistics(primaryVideoStatistics)
+                    if (self.primaryPublication.getStream() != nil) {
+                        self.primaryPublication.getStream().onAudioStatistics(primaryAudioStatistics)
+                        self.primaryPublication.getStream().onVideoStatistics(primaryVideoStatistics)
                     }
-                    if (self.secondaryStream != nil) {
-                        self.secondaryStream.onAudioStatistics(secondaryAudioStatistics)
-                        self.secondaryStream.onVideoStatistics(secondaryVideoStatistics)
+                    if (self.secondaryPublication.getStream() != nil) {
+                        self.secondaryPublication.getStream().onAudioStatistics(secondaryAudioStatistics)
+                        self.secondaryPublication.getStream().onVideoStatistics(secondaryVideoStatistics)
                     }
                     self.oldStatistics = newStatistics
                 }
@@ -923,7 +917,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         // didn't equal `1.0` the encoder would fail during the reinitialization due to
         // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
         parameters.degradationPreference = RTCDegradationPreference.maintainResolution.rawValue as NSNumber
-        primaryVideoTransceiver.sender.parameters = parameters
+        primaryPublication.getVideoTransceiver().sender.parameters = parameters
     }
 
     private func fixLocalSdp(_ localSdp: String) -> String {
@@ -934,19 +928,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
                 if (i == 2) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryAudioTransceiver.sender.track != nil ? primaryAudioTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getAudioTransceiver().sender.track != nil ? primaryPublication.getAudioTransceiver().sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
                 if (i == 3) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryVideoTransceiver.sender.track != nil ? primaryVideoTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getVideoTransceiver().sender.track != nil ? primaryPublication.getVideoTransceiver().sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
                 if (i == 4) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryAudioTransceiver.sender.track != nil ? secondaryAudioTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getAudioTransceiver().sender.track != nil ? secondaryPublication.getAudioTransceiver().sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
                 if (i == 5) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryVideoTransceiver.sender.track != nil ? secondaryVideoTransceiver.sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getVideoTransceiver().sender.track != nil ? secondaryPublication.getVideoTransceiver().sender.track!.trackId.lowercased() : "-")", options: .regularExpression)
                 }
                 if (localSdpSections[i].starts(with: "m=video")) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
