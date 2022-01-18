@@ -24,16 +24,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var oldStatistics: [String: Int64]!
     private var primaryAudioTotalDuration: Int64
     private var primaryAudioTotalRecoveryDuration: Int64
-    private var primaryAudioTotalSilenceDuration: Int64
     private var primaryVideoTotalDuration: Int64
     private var primaryVideoTotalRecoveryDuration: Int64
-    private var primaryVideoTotalFreezesDuration: Int64
     private var secondaryAudioTotalDuration: Int64
     private var secondaryAudioTotalRecoveryDuration: Int64
-    private var secondaryAudioTotalSilenceDuration: Int64
     private var secondaryVideoTotalDuration: Int64
     private var secondaryVideoTotalRecoveryDuration: Int64
-    private var secondaryVideoTotalFreezesDuration: Int64
     private var transports: [String]
 
     private var subscriptions: [WebRtcSubscription]
@@ -46,16 +42,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.dataChannelOpened = false
         self.primaryAudioTotalDuration = 0
         self.primaryAudioTotalRecoveryDuration = 0
-        self.primaryAudioTotalSilenceDuration = 0
         self.primaryVideoTotalDuration = 0
         self.primaryVideoTotalRecoveryDuration = 0
-        self.primaryVideoTotalFreezesDuration = 0
         self.secondaryAudioTotalDuration = 0
         self.secondaryAudioTotalRecoveryDuration = 0
-        self.secondaryAudioTotalSilenceDuration = 0
         self.secondaryVideoTotalDuration = 0
         self.secondaryVideoTotalRecoveryDuration = 0
-        self.secondaryVideoTotalFreezesDuration = 0
         self.transports = []
         self.subscriptions = []
     }
@@ -320,16 +312,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         }
         primaryAudioTotalDuration = 0
         primaryAudioTotalRecoveryDuration = 0
-        primaryAudioTotalSilenceDuration = 0
         primaryVideoTotalDuration = 0
         primaryVideoTotalRecoveryDuration = 0
-        primaryVideoTotalFreezesDuration = 0
         secondaryAudioTotalDuration = 0
         secondaryAudioTotalRecoveryDuration = 0
-        secondaryAudioTotalSilenceDuration = 0
         secondaryVideoTotalDuration = 0
         secondaryVideoTotalRecoveryDuration = 0
-        secondaryVideoTotalFreezesDuration = 0
         transports.removeAll()
     }
 
@@ -767,10 +755,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         }
                     }
                     let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
-                    var primaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.primaryAudioTotalDuration, self.primaryAudioTotalRecoveryDuration, self.primaryAudioTotalSilenceDuration, self.transports)
-                    var primaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.primaryVideoTotalDuration, self.primaryVideoTotalRecoveryDuration, self.primaryVideoTotalFreezesDuration, self.transports)
-                    var secondaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.secondaryAudioTotalDuration, self.secondaryAudioTotalRecoveryDuration, self.secondaryAudioTotalSilenceDuration, self.transports)
-                    var secondaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.secondaryVideoTotalDuration, self.secondaryVideoTotalRecoveryDuration, self.secondaryVideoTotalFreezesDuration, self.transports)
+                    var primaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.primaryAudioTotalDuration, self.primaryAudioTotalRecoveryDuration, 0, self.transports)
+                    var primaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.primaryVideoTotalDuration, self.primaryVideoTotalRecoveryDuration, 0, self.transports)
+                    var secondaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.secondaryAudioTotalDuration, self.secondaryAudioTotalRecoveryDuration, 0, self.transports)
+                    var secondaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.secondaryVideoTotalDuration, self.secondaryVideoTotalRecoveryDuration, 0, self.transports)
                     if (self.isSendingPrimaryAudio()) {
                         self.primaryAudioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
                         if (self.failureTimestamp != nil) {
@@ -784,7 +772,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                             Double(newStatistics["primaryAudioSamplesSent"]! - self.oldStatistics["primaryAudioSamplesSent"]!) / dT,
                                                                             self.primaryAudioTotalDuration,
                                                                             self.primaryAudioTotalRecoveryDuration,
-                                                                            self.primaryAudioTotalSilenceDuration,
+                                                                            0,
                                                                             self.transports)
                     }
                     if (self.isSendingPrimaryVideo()) {
@@ -801,7 +789,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                             Double(newStatistics["primaryVideoFramesSent"]! - self.oldStatistics["primaryVideoFramesSent"]!) / dT,
                                                                             self.primaryVideoTotalDuration,
                                                                             self.primaryVideoTotalRecoveryDuration,
-                                                                            self.primaryVideoTotalFreezesDuration,
+                                                                            0,
                                                                             self.transports)
                     }
                     if (self.isSendingSecondaryAudio()) {
@@ -817,7 +805,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                               Double(newStatistics["secondaryAudioSamplesSent"]! - self.oldStatistics["secondaryAudioSamplesSent"]!) / dT,
                                                                               self.secondaryAudioTotalDuration,
                                                                               self.secondaryAudioTotalRecoveryDuration,
-                                                                              self.secondaryAudioTotalSilenceDuration,
+                                                                              0,
                                                                               self.transports)
                     }
                     if (self.isSendingSecondaryVideo()) {
@@ -834,7 +822,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                               Double(newStatistics["secondaryVideoFramesSent"]! - self.oldStatistics["secondaryVideoFramesSent"]!) / dT,
                                                                               self.secondaryVideoTotalDuration,
                                                                               self.secondaryVideoTotalRecoveryDuration,
-                                                                              self.secondaryVideoTotalFreezesDuration,
+                                                                              0,
                                                                               self.transports)
                     }
                     if (self.primaryPublication.getStream() != nil) {
