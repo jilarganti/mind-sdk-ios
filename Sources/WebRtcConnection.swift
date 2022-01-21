@@ -22,14 +22,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
     private var oldStatistics: [String: Int64]!
-    private var primaryAudioTotalDuration: Int64
-    private var primaryAudioTotalRecoveryDuration: Int64
-    private var primaryVideoTotalDuration: Int64
-    private var primaryVideoTotalRecoveryDuration: Int64
-    private var secondaryAudioTotalDuration: Int64
-    private var secondaryAudioTotalRecoveryDuration: Int64
-    private var secondaryVideoTotalDuration: Int64
-    private var secondaryVideoTotalRecoveryDuration: Int64
     private var transports: [String]
 
     private var subscriptions: [WebRtcSubscription]
@@ -40,14 +32,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.secondaryPublication = WebRtcPublication()
         self.pendingNegotiations = 0
         self.dataChannelOpened = false
-        self.primaryAudioTotalDuration = 0
-        self.primaryAudioTotalRecoveryDuration = 0
-        self.primaryVideoTotalDuration = 0
-        self.primaryVideoTotalRecoveryDuration = 0
-        self.secondaryAudioTotalDuration = 0
-        self.secondaryAudioTotalRecoveryDuration = 0
-        self.secondaryVideoTotalDuration = 0
-        self.secondaryVideoTotalRecoveryDuration = 0
         self.transports = []
         self.subscriptions = []
     }
@@ -77,22 +61,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         switch (connectionState) {
                             // TODO: We should ignore "connected" which was faired after "disconnected" (i.e. without "failed" or "new")
                             case .connected:
-                                if (self.failureTimestamp != nil) {
-                                    let dT = Int64(Date().timeIntervalSince1970 * 1000) - max(self.failureTimestamp, self.oldStatistics["timestamp"]!)
-                                    if (self.isSendingPrimaryAudio()) {
-                                        self.primaryAudioTotalRecoveryDuration += dT
-                                    }
-                                    if (self.isSendingPrimaryVideo()) {
-                                        self.primaryVideoTotalRecoveryDuration += dT
-                                    }
-                                    if (self.isSendingSecondaryAudio()) {
-                                        self.secondaryAudioTotalRecoveryDuration += dT
-                                    }
-                                    if (self.isSendingSecondaryVideo()) {
-                                        self.secondaryVideoTotalRecoveryDuration += dT
-                                    }
-                                    self.failureTimestamp = nil
-                                }
+                                self.failureTimestamp = nil
                             case .failed:
                                 onFailed(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
                             default:
@@ -203,6 +172,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
             }
             if (statisticsUpdatingWorkItem == nil) {
+                if (primaryPublication.getStream() != nil) {
+                    primaryPublication.getStream().resetStatistics()
+                }
+                if (secondaryPublication.getStream() != nil) {
+                    secondaryPublication.getStream().resetStatistics();
+                }
                 for subscription in subscriptions {
                     if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                         let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
@@ -310,14 +285,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             secondaryPublication.getStream().removeVideoConsumer(self)
             secondaryPublication.setStream(nil)
         }
-        primaryAudioTotalDuration = 0
-        primaryAudioTotalRecoveryDuration = 0
-        primaryVideoTotalDuration = 0
-        primaryVideoTotalRecoveryDuration = 0
-        secondaryAudioTotalDuration = 0
-        secondaryAudioTotalRecoveryDuration = 0
-        secondaryVideoTotalDuration = 0
-        secondaryVideoTotalRecoveryDuration = 0
         transports.removeAll()
     }
 
@@ -505,6 +472,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             httpPost = nil
         }
         if (oldStatistics != nil) {
+            if (primaryPublication.getStream() != nil) {
+                primaryPublication.getStream().resetStatistics()
+            }
+            if (secondaryPublication.getStream() != nil) {
+                secondaryPublication.getStream().resetStatistics()
+            }
             for subscription in subscriptions {
                 if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                     let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
@@ -518,42 +491,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private func updateStatistics() {
         var newStatistics: [String: Int64] = [:]
-        newStatistics["roundTripTime"] = 0
-        newStatistics["primaryAudioBytesSent"] = 0
-        newStatistics["primaryAudioPacketSendDelay"] = 0
-        newStatistics["primaryAudioPacketsSent"] = 0
-        newStatistics["primaryAudioPacketsLost"] = 0
-        newStatistics["primaryAudioLevel"] = 0
-        newStatistics["primaryAudioSamplesSent"] = 0
-        newStatistics["primaryVideoBytesSent"] = 0
-        newStatistics["primaryVideoPacketSendDelay"] = 0
-        newStatistics["primaryVideoPacketsSent"] = 0
-        newStatistics["primaryVideoPacketsLost"] = 0
-        newStatistics["primaryVideoWidth"] = 0
-        newStatistics["primaryVideoHeight"] = 0
-        newStatistics["primaryVideoFramesSent"] = 0
-        newStatistics["secondaryAudioBytesSent"] = 0
-        newStatistics["secondaryAudioPacketSendDelay"] = 0
-        newStatistics["secondaryAudioPacketsSent"] = 0
-        newStatistics["secondaryAudioPacketsLost"] = 0
-        newStatistics["secondaryAudioLevel"] = 0
-        newStatistics["secondaryAudioSamplesSent"] = 0
-        newStatistics["secondaryVideoBytesSent"] = 0
-        newStatistics["secondaryVideoPacketSendDelay"] = 0
-        newStatistics["secondaryVideoPacketsSent"] = 0
-        newStatistics["secondaryVideoPacketsLost"] = 0
-        newStatistics["secondaryVideoWidth"] = 0
-        newStatistics["secondaryVideoHeight"] = 0
-        newStatistics["secondaryVideoFramesSent"] = 0
         if (oldStatistics == nil) {
+            if (primaryPublication.getStream() != nil) {
+                primaryPublication.getStream().updateStatistics(nil, transports, failureTimestamp)
+            }
+            if (secondaryPublication.getStream() != nil) {
+                secondaryPublication.getStream().updateStatistics(nil, transports, failureTimestamp)
+            }
             for subscription in subscriptions {
                 if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                     let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
                     stream.updateStatistics(nil, transports, failureTimestamp)
                 }
             }
-            let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
-            newStatistics["timestamp"] = currentTimestamp
             oldStatistics = newStatistics
         } else {
             let PC = pc
@@ -567,34 +517,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             gettingStatsPromise.then({ report in
                 if (self.pc == PC) {
-                    for subscription in self.subscriptions {
-                        if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
-                            let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                            stream.updateStatistics(report, self.transports, self.failureTimestamp)
-                        }
-                    }
-                    let currentTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
-                    newStatistics["timestamp"] = currentTimestamp
                     if (report != nil) {
                         var selectedCandidatePair: RTCStatistics! = nil
                         var localCandidate: RTCStatistics! = nil
                         var remoteCandidate: RTCStatistics! = nil
-                        var primaryAudioOutboundRtp: RTCStatistics! = nil
-                        var primaryVideoOutboundRtp: RTCStatistics! = nil
-                        var primaryAudioRemoteInboundRtp: RTCStatistics! = nil
-                        var primaryVideoRemoteInboundRtp: RTCStatistics! = nil
-                        var primaryAudioTrack: RTCStatistics! = nil
-                        var primaryVideoTrack: RTCStatistics! = nil
-                        var primaryAudioSource: RTCStatistics! = nil
-                        var primaryVideoSource: RTCStatistics! = nil
-                        var secondaryAudioOutboundRtp: RTCStatistics! = nil
-                        var secondaryVideoOutboundRtp: RTCStatistics! = nil
-                        var secondaryAudioRemoteInboundRtp: RTCStatistics! = nil
-                        var secondaryVideoRemoteInboundRtp: RTCStatistics! = nil
-                        var secondaryAudioTrack: RTCStatistics! = nil
-                        var secondaryVideoTrack: RTCStatistics! = nil
-                        var secondaryAudioSource: RTCStatistics! = nil
-                        var secondaryVideoSource: RTCStatistics! = nil
                         for stats in report!.statistics.values {
                             switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
                                 case "nil-transport":
@@ -604,74 +530,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                             localCandidate = report!.statistics[selectedCandidatePair.values["localCandidateId"] as! String]
                                             remoteCandidate = report!.statistics[selectedCandidatePair.values["remoteCandidateId"] as! String]
                                         }
-                                    }
-                                case "audio-track":
-                                    if (self.isSendingPrimaryAudio() && self.primaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        primaryAudioTrack = stats
-                                    }
-                                    if (self.isSendingSecondaryAudio() && self.secondaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        secondaryAudioTrack = stats
-                                    }
-                                case "video-track":
-                                    if (self.isSendingPrimaryVideo() && self.primaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        primaryVideoTrack = stats
-                                    }
-                                    if (self.isSendingSecondaryVideo() && self.secondaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        secondaryVideoTrack = stats
-                                    }
-                                case "audio-media-source":
-                                    if (self.isSendingPrimaryAudio() && self.primaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        primaryAudioSource = stats
-                                    }
-                                    if (self.isSendingSecondaryAudio() && self.secondaryPublication.getAudioBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        secondaryAudioSource = stats
-                                    }
-                                case "video-media-source":
-                                    if (self.isSendingPrimaryVideo() && self.primaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        primaryVideoSource = stats
-                                    }
-                                    if (self.isSendingSecondaryVideo() && self.secondaryPublication.getVideoBuffer().getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                        secondaryVideoSource = stats
-                                    }
-                                default:
-                                    break
-                            }
-                        }
-                        for stats in report!.statistics.values {
-                            switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
-                                case "audio-outbound-rtp":
-                                    if (self.isSendingPrimaryAudio() && primaryAudioTrack != nil && primaryAudioTrack.id == stats.values["trackId"] as? String) {
-                                        primaryAudioOutboundRtp = stats
-                                    }
-                                    if (self.isSendingSecondaryAudio() && secondaryAudioTrack != nil && secondaryAudioTrack.id == stats.values["trackId"] as? String) {
-                                        secondaryAudioOutboundRtp = stats
-                                    }
-                                case "video-outbound-rtp":
-                                    if (self.isSendingPrimaryVideo() && primaryVideoTrack != nil && primaryVideoTrack.id == stats.values["trackId"] as? String && primaryVideoTrack.values["frameWidth"] == stats.values["frameWidth"] && primaryVideoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
-                                        primaryVideoOutboundRtp = stats
-                                    }
-                                    if (self.isSendingSecondaryVideo() && secondaryVideoTrack != nil && secondaryVideoTrack.id == stats.values["trackId"] as? String && secondaryVideoTrack.values["frameWidth"] == stats.values["frameWidth"] && secondaryVideoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
-                                        secondaryVideoOutboundRtp = stats
-                                    }
-                                default:
-                                    break
-                            }
-                        }
-                        for stats in report!.statistics.values {
-                            switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
-                                case "audio-remote-inbound-rtp":
-                                    if (self.isSendingPrimaryAudio() && primaryAudioOutboundRtp != nil && primaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
-                                        primaryAudioRemoteInboundRtp = stats
-                                    }
-                                    if (self.isSendingSecondaryAudio() && secondaryAudioOutboundRtp != nil && secondaryAudioOutboundRtp.id == stats.values["localId"] as? String) {
-                                        secondaryAudioRemoteInboundRtp = stats
-                                    }
-                                case "video-remote-inbound-rtp":
-                                    if (self.isSendingPrimaryVideo() && primaryVideoOutboundRtp != nil && primaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
-                                        primaryVideoRemoteInboundRtp = stats
-                                    }
-                                    if (self.isSendingSecondaryVideo() && secondaryVideoOutboundRtp != nil && secondaryVideoOutboundRtp.id == stats.values["localId"] as? String) {
-                                        secondaryVideoRemoteInboundRtp = stats
                                     }
                                 default:
                                     break
@@ -685,153 +543,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                     self.transports.removeLast()
                                 }
                             }
-                            newStatistics["roundTripTime"] = Int64(selectedCandidatePair.values["currentRoundTripTime"] as! Double * 1000)
                         }
-                        if (primaryAudioOutboundRtp != nil) {
-                            newStatistics["primaryAudioBytesSent"] = (primaryAudioOutboundRtp.values["bytesSent"] as! Int64)
-                            newStatistics["primaryAudioPacketSendDelay"] = 0 // TODO: Replace with `totalPacketSendDelay` when it is added
-                            newStatistics["primaryAudioPacketsSent"] = (primaryAudioOutboundRtp.values["packetsSent"] as! Int64)
-                        }
-                        if (secondaryAudioOutboundRtp != nil) {
-                            newStatistics["secondaryAudioBytesSent"] = (secondaryAudioOutboundRtp.values["bytesSent"] as! Int64)
-                            newStatistics["secondaryAudioPacketSendDelay"] = 0 // TODO: Replace with `totalPacketSendDelay` when it is added
-                            newStatistics["secondaryAudioPacketsSent"] = (secondaryAudioOutboundRtp.values["packetsSent"] as! Int64)
-                        }
-                        if (primaryAudioRemoteInboundRtp != nil) {
-                            newStatistics["primaryAudioPacketsLost"] = (primaryAudioRemoteInboundRtp.values["packetsLost"] as! Int64)
-                        }
-                        if (secondaryAudioRemoteInboundRtp != nil) {
-                            newStatistics["secondaryAudioPacketsLost"] = (secondaryAudioRemoteInboundRtp.values["packetsLost"] as! Int64)
-                        }
-                        if (primaryAudioSource != nil) {
-                            if (primaryAudioSource.values["audioLevel"] != nil) { // FIXME: During recovery `audioSource` might have no `audioLevel` property
-                                newStatistics["primaryAudioLevel"] = Int64(primaryAudioSource.values["audioLevel"] as! Double * 100)
-                            }
-                            if (primaryAudioSource.values["totalSamplesDuration"] != nil) { // FIXME: During recovery `audioSource` might have no `totalSamplesDuration` property
-                                newStatistics["primaryAudioSamplesSent"] = Int64(primaryAudioSource.values["totalSamplesDuration"] as! Double * 48000)
-                            }
-                        }
-                        if (secondaryAudioSource != nil) {
-                            if (secondaryAudioSource.values["audioLevel"] != nil) { // FIXME: During recovery `audioSource` might have no `audioLevel` property
-                                newStatistics["secondaryAudioLevel"] = Int64(secondaryAudioSource.values["audioLevel"] as! Double * 100)
-                            }
-                            if (secondaryAudioSource.values["totalSamplesDuration"] != nil) { // FIXME: During recovery `audioSource` might have no `totalSamplesDuration` property
-                                newStatistics["secondaryAudioSamplesSent"] = Int64(secondaryAudioSource.values["totalSamplesDuration"] as! Double * 48000)
-                            }
-                        }
-                        if (primaryVideoOutboundRtp != nil) {
-                            newStatistics["primaryVideoBytesSent"] = (primaryVideoOutboundRtp.values["bytesSent"] as! Int64)
-                            newStatistics["primaryVideoPacketSendDelay"] = Int64(primaryVideoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
-                            newStatistics["primaryVideoPacketsSent"] = (primaryVideoOutboundRtp.values["packetsSent"] as! Int64)
-                        }
-                        if (secondaryVideoOutboundRtp != nil) {
-                            newStatistics["secondaryVideoBytesSent"] = (secondaryVideoOutboundRtp.values["bytesSent"] as! Int64)
-                            newStatistics["secondaryVideoPacketSendDelay"] = Int64(secondaryVideoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
-                            newStatistics["secondaryVideoPacketsSent"] = (secondaryVideoOutboundRtp.values["packetsSent"] as! Int64)
-                        }
-                        if (primaryVideoRemoteInboundRtp != nil) {
-                            newStatistics["primaryVideoPacketsLost"] = (primaryVideoRemoteInboundRtp.values["packetsLost"] as! Int64)
-                        }
-                        if (secondaryVideoRemoteInboundRtp != nil) {
-                            newStatistics["secondaryVideoPacketsLost"] = (secondaryVideoRemoteInboundRtp.values["packetsLost"] as! Int64)
-                        }
-                        if (primaryVideoTrack != nil) {
-                            if (primaryVideoTrack.values["frameWidth"] != nil) {
-                                newStatistics["primaryVideoWidth"] = (primaryVideoTrack.values["frameWidth"] as! Int64)
-                            }
-                            if (primaryVideoTrack.values["frameHeight"] != nil) {
-                                newStatistics["primaryVideoHeight"] = (primaryVideoTrack.values["frameHeight"] as! Int64)
-                            }
-                            newStatistics["primaryVideoFramesSent"] = (primaryVideoTrack.values["framesSent"] as! Int64)
-                        }
-                        if (secondaryVideoTrack != nil) {
-                            if (secondaryVideoTrack.values["frameWidth"] != nil) {
-                                newStatistics["secondaryVideoWidth"] = (secondaryVideoTrack.values["frameWidth"] as! Int64)
-                            }
-                            if (secondaryVideoTrack.values["frameHeight"] != nil) {
-                                newStatistics["secondaryVideoHeight"] = (secondaryVideoTrack.values["frameHeight"] as! Int64)
-                            }
-                            newStatistics["secondaryVideoFramesSent"] = (secondaryVideoTrack.values["framesSent"] as! Int64)
-                        }
-                    }
-                    let dT = Double(newStatistics["timestamp"]! - self.oldStatistics["timestamp"]!) / 1000.0
-                    var primaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.primaryAudioTotalDuration, self.primaryAudioTotalRecoveryDuration, 0, self.transports)
-                    var primaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.primaryVideoTotalDuration, self.primaryVideoTotalRecoveryDuration, 0, self.transports)
-                    var secondaryAudioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, self.secondaryAudioTotalDuration, self.secondaryAudioTotalRecoveryDuration, 0, self.transports)
-                    var secondaryVideoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, self.secondaryVideoTotalDuration, self.secondaryVideoTotalRecoveryDuration, 0, self.transports)
-                    if (self.isSendingPrimaryAudio()) {
-                        self.primaryAudioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
-                        if (self.failureTimestamp != nil) {
-                            self.primaryAudioTotalRecoveryDuration += currentTimestamp - max(self.failureTimestamp, self.oldStatistics["timestamp"]!)
-                        }
-                        primaryAudioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
-                                                                            Double(newStatistics["primaryAudioBytesSent"]! - self.oldStatistics["primaryAudioBytesSent"]!) * 8.0 / dT,
-                                                                            Double(newStatistics["primaryAudioPacketSendDelay"]! - self.oldStatistics["primaryAudioPacketSendDelay"]!) * 1.0 / Double(newStatistics["primaryAudioPacketsSent"]! - self.oldStatistics["primaryAudioPacketsSent"]!),
-                                                                            Double(newStatistics["primaryAudioPacketsLost"]! - self.oldStatistics["primaryAudioPacketsLost"]!) * 100.0 / Double(newStatistics["primaryAudioPacketsSent"]! - self.oldStatistics["primaryAudioPacketsSent"]! + newStatistics["primaryAudioPacketsLost"]! - self.oldStatistics["primaryAudioPacketsLost"]!),
-                                                                            Int32(newStatistics["primaryAudioLevel"]!),
-                                                                            Double(newStatistics["primaryAudioSamplesSent"]! - self.oldStatistics["primaryAudioSamplesSent"]!) / dT,
-                                                                            self.primaryAudioTotalDuration,
-                                                                            self.primaryAudioTotalRecoveryDuration,
-                                                                            0,
-                                                                            self.transports)
-                    }
-                    if (self.isSendingPrimaryVideo()) {
-                        self.primaryVideoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
-                        if (self.failureTimestamp != nil) {
-                            self.primaryVideoTotalRecoveryDuration += currentTimestamp - max(self.failureTimestamp, self.oldStatistics["timestamp"]!)
-                        }
-                        primaryVideoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
-                                                                            Double(newStatistics["primaryVideoBytesSent"]! - self.oldStatistics["primaryVideoBytesSent"]!) * 8.0 / dT,
-                                                                            Double(newStatistics["primaryVideoPacketSendDelay"]! - self.oldStatistics["primaryVideoPacketSendDelay"]!) * 1.0 / Double(newStatistics["primaryVideoPacketsSent"]! - self.oldStatistics["primaryVideoPacketsSent"]!),
-                                                                            Double(newStatistics["primaryVideoPacketsLost"]! - self.oldStatistics["primaryVideoPacketsLost"]!) * 100.0 / Double(newStatistics["primaryVideoPacketsSent"]! - self.oldStatistics["primaryVideoPacketsSent"]! + newStatistics["primaryVideoPacketsLost"]! - self.oldStatistics["primaryVideoPacketsLost"]!),
-                                                                            Int32(newStatistics["primaryVideoWidth"]!),
-                                                                            Int32(newStatistics["primaryVideoHeight"]!),
-                                                                            Double(newStatistics["primaryVideoFramesSent"]! - self.oldStatistics["primaryVideoFramesSent"]!) / dT,
-                                                                            self.primaryVideoTotalDuration,
-                                                                            self.primaryVideoTotalRecoveryDuration,
-                                                                            0,
-                                                                            self.transports)
-                    }
-                    if (self.isSendingSecondaryAudio()) {
-                        self.secondaryAudioTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
-                        if (self.failureTimestamp != nil) {
-                            self.secondaryAudioTotalRecoveryDuration += currentTimestamp - max(self.failureTimestamp, self.oldStatistics["timestamp"]!)
-                        }
-                        secondaryAudioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
-                                                                              Double(newStatistics["secondaryAudioBytesSent"]! - self.oldStatistics["secondaryAudioBytesSent"]!) * 8.0 / dT,
-                                                                              Double(newStatistics["secondaryAudioPacketSendDelay"]! - self.oldStatistics["secondaryAudioPacketSendDelay"]!) * 1.0 / Double(newStatistics["secondaryAudioPacketsSent"]! - self.oldStatistics["secondaryAudioPacketsSent"]!),
-                                                                              Double(newStatistics["secondaryAudioPacketsLost"]! - self.oldStatistics["secondaryAudioPacketsLost"]!) * 100.0 / Double(newStatistics["secondaryAudioPacketsSent"]! - self.oldStatistics["secondaryAudioPacketsSent"]! + newStatistics["secondaryAudioPacketsLost"]! - self.oldStatistics["secondaryAudioPacketsLost"]!),
-                                                                              Int32(newStatistics["secondaryAudioLevel"]!),
-                                                                              Double(newStatistics["secondaryAudioSamplesSent"]! - self.oldStatistics["secondaryAudioSamplesSent"]!) / dT,
-                                                                              self.secondaryAudioTotalDuration,
-                                                                              self.secondaryAudioTotalRecoveryDuration,
-                                                                              0,
-                                                                              self.transports)
-                    }
-                    if (self.isSendingSecondaryVideo()) {
-                        self.secondaryVideoTotalDuration += currentTimestamp - self.oldStatistics["timestamp"]!
-                        if (self.failureTimestamp != nil) {
-                            self.secondaryVideoTotalRecoveryDuration += currentTimestamp - max(self.failureTimestamp, self.oldStatistics["timestamp"]!)
-                        }
-                        secondaryVideoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
-                                                                              Double(newStatistics["secondaryVideoBytesSent"]! - self.oldStatistics["secondaryVideoBytesSent"]!) * 8.0 / dT,
-                                                                              Double(newStatistics["secondaryVideoPacketSendDelay"]! - self.oldStatistics["secondaryVideoPacketSendDelay"]!) * 1.0 / Double(newStatistics["secondaryVideoPacketsSent"]! - self.oldStatistics["secondaryVideoPacketsSent"]!),
-                                                                              Double(newStatistics["secondaryVideoPacketsLost"]! - self.oldStatistics["secondaryVideoPacketsLost"]!) * 100.0 / Double(newStatistics["secondaryVideoPacketsSent"]! - self.oldStatistics["secondaryVideoPacketsSent"]! + newStatistics["secondaryVideoPacketsLost"]! - self.oldStatistics["secondaryVideoPacketsLost"]!),
-                                                                              Int32(newStatistics["secondaryVideoWidth"]!),
-                                                                              Int32(newStatistics["secondaryVideoHeight"]!),
-                                                                              Double(newStatistics["secondaryVideoFramesSent"]! - self.oldStatistics["secondaryVideoFramesSent"]!) / dT,
-                                                                              self.secondaryVideoTotalDuration,
-                                                                              self.secondaryVideoTotalRecoveryDuration,
-                                                                              0,
-                                                                              self.transports)
                     }
                     if (self.primaryPublication.getStream() != nil) {
-                        self.primaryPublication.getStream().onAudioStatistics(primaryAudioStatistics)
-                        self.primaryPublication.getStream().onVideoStatistics(primaryVideoStatistics)
+                        self.primaryPublication.getStream().updateStatistics(report, self.transports, self.failureTimestamp);
                     }
                     if (self.secondaryPublication.getStream() != nil) {
-                        self.secondaryPublication.getStream().onAudioStatistics(secondaryAudioStatistics)
-                        self.secondaryPublication.getStream().onVideoStatistics(secondaryVideoStatistics)
+                        self.secondaryPublication.getStream().updateStatistics(report, self.transports, self.failureTimestamp);
+                    }
+                    for subscription in self.subscriptions {
+                        if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
+                            let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
+                            stream.updateStatistics(report, self.transports, self.failureTimestamp)
+                        }
                     }
                     self.oldStatistics = newStatistics
                 }
