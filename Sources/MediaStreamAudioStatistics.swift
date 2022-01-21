@@ -229,7 +229,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
                  delay: \(delay)ms,
                  losses: \(losses)%,
                  level: \(level)%,
-                 rate: \(rate)fps,
+                 rate: \(rate)sps,
                  totalDuration: \(totalDuration / 1000)s,
                  totalRecoveryDuration: \(Double(totalRecoveryDuration) / 1000.0)s,
                  totalSilenceDuration: \(Double(totalSilenceDuration) / 1000.0)s,
