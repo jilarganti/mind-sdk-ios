@@ -72,29 +72,17 @@ public class MediaStream: Hashable {
     private var maxVideoBitrate: Int32
 
     private var oldStatistics: [String: Int64]!
-    private var audioTotalDuration: Int64
-    private var audioTotalRecoveryDuration: Int64
-    private var audioTotalSilenceDuration: Int64
-    private var videoTotalDuration: Int64
-    private var videoTotalRecoveryDuration: Int64
-    private var videoTotalFreezesDuration: Int64
 
     init(_ label: String, _ audioSupplier: MediaStreamAudioSupplier!, _ videoSupplier: MediaStreamVideoSupplier!) {
         self.label = label
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
-        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, [])
-        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, [])
+        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, [])
+        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, [])
         self.audioBuffer = nil
         self.videoBuffer = nil
         self.oldStatistics = nil
         self.maxVideoBitrate = Int32.max
-        self.audioTotalDuration = 0
-        self.audioTotalRecoveryDuration = 0
-        self.audioTotalSilenceDuration = 0
-        self.videoTotalDuration = 0
-        self.videoTotalRecoveryDuration = 0
-        self.videoTotalFreezesDuration = 0
     }
 
     /**
@@ -290,10 +278,10 @@ public class MediaStream: Hashable {
 
     func resetStatistics() {
         oldStatistics = nil
-        updateStatistics(nil, nil, nil)
+        updateStatistics(nil, nil)
     }
 
-    func updateStatistics(_ report: RTCStatisticsReport!, _ transports: [String]!, _ failureTimestamp: Int64!) {
+    func updateStatistics(_ report: RTCStatisticsReport!, _ transports: [String]!) {
         var newStatistics: [String: Int64] = [:]
         newStatistics["roundTripTime"] = 0
         newStatistics["audioBytesSent"] = 0
@@ -476,13 +464,9 @@ public class MediaStream: Hashable {
                 }
             }
             let dT = Double(newStatistics["timestamp"]! - oldStatistics["timestamp"]!) / 1000.0
-            var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, audioTotalDuration, audioTotalRecoveryDuration, audioTotalSilenceDuration, transports)
-            var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, videoTotalDuration, videoTotalRecoveryDuration, videoTotalFreezesDuration, transports)
+            var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, transports)
+            var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, transports)
             if (audioBuffer != nil) {
-                audioTotalDuration += currentTimestamp - oldStatistics["timestamp"]!
-                if (failureTimestamp != nil) {
-                    audioTotalRecoveryDuration += currentTimestamp - max(failureTimestamp, oldStatistics["timestamp"]!)
-                }
                 if (label == "local") { // FIXME: We should use more robust approach for detecting local media streams
                     audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["audioBytesSent"]! - oldStatistics["audioBytesSent"]!) * 8.0 / dT,
@@ -490,60 +474,35 @@ public class MediaStream: Hashable {
                                                                  Double(newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsSent"]! - oldStatistics["audioPacketsSent"]! + newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!),
                                                                  Int32(newStatistics["audioLevel"]!),
                                                                  Double(newStatistics["audioSamplesSent"]! - oldStatistics["audioSamplesSent"]!) / dT,
-                                                                 audioTotalDuration,
-                                                                 audioTotalRecoveryDuration,
-                                                                 0,
                                                                  transports)
                 } else {
-                    let audioSilenceDuration = newStatistics["audioSilenceDuration"]! - oldStatistics["audioSilenceDuration"]!
-                    if (audioSilenceDuration > 100) {
-                        audioTotalSilenceDuration += audioSilenceDuration
-                    }
                     audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["audioBytesReceived"]! - oldStatistics["audioBytesReceived"]!) * 8.0 / dT,
                                                                  Double(newStatistics["audioJitterBufferDelay"]! - oldStatistics["audioJitterBufferDelay"]!) * 1.0 / Double(newStatistics["audioJitterBufferEmittedCount"]! - oldStatistics["audioJitterBufferEmittedCount"]!),
                                                                  Double(newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsReceived"]! - oldStatistics["audioPacketsReceived"]! + newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!),
                                                                  Int32(newStatistics["audioLevel"]!),
                                                                  Double(newStatistics["audioSamplesPlayedOut"]! - oldStatistics["audioSamplesPlayedOut"]!) / dT,
-                                                                 audioTotalDuration,
-                                                                 audioTotalRecoveryDuration,
-                                                                 audioTotalSilenceDuration,
                                                                  transports)
                 }
             }
             if (videoBuffer != nil) {
-                videoTotalDuration += currentTimestamp - oldStatistics["timestamp"]!
-                if (failureTimestamp != nil) {
-                    videoTotalRecoveryDuration += currentTimestamp - max(failureTimestamp, oldStatistics["timestamp"]!)
-                }
                 if (label == "local") { // FIXME: We should use more robust approach for detecting local media streams
-                    let videoRate = Double(newStatistics["videoFramesSent"]! - oldStatistics["videoFramesSent"]!) / dT
                     videoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["videoBytesSent"]! - oldStatistics["videoBytesSent"]!) * 8.0 / dT,
                                                                  Double(newStatistics["videoPacketSendDelay"]! - oldStatistics["videoPacketSendDelay"]!) * 1.0 / Double(newStatistics["videoPacketsSent"]! - oldStatistics["videoPacketsSent"]!),
                                                                  Double(newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsSent"]! - oldStatistics["videoPacketsSent"]! + newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!),
                                                                  Int32(newStatistics["videoWidth"]!),
                                                                  Int32(newStatistics["videoHeight"]!),
-                                                                 videoRate,
-                                                                 videoTotalDuration,
-                                                                 videoTotalRecoveryDuration,
-                                                                 0,
-                                                                transports)
+                                                                 Double(newStatistics["videoFramesSent"]! - oldStatistics["videoFramesSent"]!) / dT,
+                                                                 transports)
                 } else {
-                    let videoRate = Double(newStatistics["videoFramesPlayedOut"]! - oldStatistics["videoFramesPlayedOut"]!) / dT
-                    if (videoRate < 1) {
-                        videoTotalFreezesDuration += currentTimestamp - oldStatistics["timestamp"]!
-                    }
                     videoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["videoBytesReceived"]! - oldStatistics["videoBytesReceived"]!) * 8.0 / dT,
                                                                  Double(newStatistics["videoJitterBufferDelay"]! - oldStatistics["videoJitterBufferDelay"]!) * 1.0 / Double(newStatistics["videoJitterBufferEmittedCount"]! - oldStatistics["videoJitterBufferEmittedCount"]!),
                                                                  Double(newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsReceived"]! - oldStatistics["videoPacketsReceived"]! + newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!),
                                                                  Int32(newStatistics["videoWidth"]!),
                                                                  Int32(newStatistics["videoHeight"]!),
-                                                                 videoRate,
-                                                                 videoTotalDuration,
-                                                                 videoTotalRecoveryDuration,
-                                                                 videoTotalFreezesDuration,
+                                                                 Double(newStatistics["videoFramesPlayedOut"]! - oldStatistics["videoFramesPlayedOut"]!) / dT,
                                                                  transports)
                 }
             }
@@ -558,19 +517,11 @@ public class MediaStream: Hashable {
     }
 
     private func resetAudioStatistics() {
-        audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0,
-                                                     audioStatistics.getTotalDuration(),
-                                                     audioStatistics.getTotalRecoveryDuration(),
-                                                     audioStatistics.getTotalSilenceDuration(),
-                                                     audioStatistics.getTransports())
+        audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, audioStatistics.getTransports())
     }
 
     private func resetVideoStatistics() {
-        videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0,
-                                                     videoStatistics.getTotalDuration(),
-                                                     videoStatistics.getTotalRecoveryDuration(),
-                                                     videoStatistics.getTotalFreezesDuration(),
-                                                     videoStatistics.getTransports())
+        videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, videoStatistics.getTransports())
     }
 
     private func applyVolume() {

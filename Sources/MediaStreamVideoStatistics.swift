@@ -3,11 +3,10 @@ import Foundation
 /**
  * ***
  * MediaStreamVideoStatistics class is used for representing video statistics of a [media
- * stream](x-source-tag://MediaStream). The statistics consists of instant and cumulative measures of the network
- * connection which is currently used for transmitting the video. If no video is transmitted at the moment or if the
- * media stream does not have a video (at all or yet), the values of the cumulative measures do not change and the
- * values of the instant measures are reset to zeros, otherwise the values of all measures are updated about once a
- * second. You can always get the latest video statistics for any media stream with a help of
+ * stream](x-source-tag://MediaStream). The statistics consists of instant measures of the network connection which is
+ * currently used for transmitting the video. If no video is transmitted at the moment or if the media stream does not
+ * have a video at all or yet, the values of all measures are reset to zeros, otherwise the values of all measures are
+ * updated about once a second. You can always get the latest video statistics for any media stream with a help of
  * [getVideoStatistics](x-source-tag://MediaStream.getVideoStatistics) method:
  *
  * ```
@@ -51,13 +50,9 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
     private let height: Int32
     private let rate: Int32
 
-    private let totalDuration: Int64
-    private let totalRecoveryDuration: Int64
-    private let totalFreezesDuration: Int64
-
     private let transports: [String]
 
-    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ width: Int32, _ height: Int32, _ rate: Double, _ totalDuration: Int64, _ totalRecoveryDuration: Int64, _ totalFreezesDuration: Int64, _ transports: [String]) {
+    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ width: Int32, _ height: Int32, _ rate: Double, _ transports: [String]) {
         self.timestamp = Int64(Date().timeIntervalSince1970 * 1000)
         self.rtt = rtt
         self.bitrate = MediaStreamVideoStatistics.integerify(bitrate)
@@ -66,9 +61,6 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
         self.width = width
         self.height = height
         self.rate = MediaStreamVideoStatistics.integerify(rate)
-        self.totalDuration = totalDuration
-        self.totalRecoveryDuration = totalRecoveryDuration
-        self.totalFreezesDuration = totalFreezesDuration
         self.transports = transports
     }
 
@@ -88,7 +80,7 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
     /**
      * Returns the instant round-trip time of the video transmission. The instant round-trip time of the video
      * transmission is an average sum of transmission delays (in milliseconds) of the network connection in both
-     * directions (from the Android device to Mind API and vice versa) during the latest observed second.
+     * directions (from the iOS device to Mind API and vice versa) during the latest observed second.
      *
      * - Returns: The instant round-trip time of the video transmission.
      *
@@ -113,7 +105,7 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
 
     /**
      * Returns the instant delay of the video transmission. The instant delay of the video transmission is an average
-     * number of milliseconds that video frames have spent buffered locally (on the Android device) during the latest
+     * number of milliseconds that video frames have spent buffered locally (on the iOS device) during the latest
      * observed second before (in case of sending a local media stream) or after (in case of receiving a remote media
      * stream) being transmitted over the network connection.
      *
@@ -177,58 +169,22 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
         return rate
     }
 
-    /**
-     * Returns the total duration of the video transmission. The total duration of the video transmission is a total
-     * number of milliseconds during which the video has been (or should have been) transmitted over the network
-     * connection. It also includes the [total duration of forced freezes during the video
-     * transmission](x-source-tag://MediaStreamVideoStatistics.getTotalFreezesDuration).
-     *
-     * - Returns: The total duration of the video transmission.
-     *
-     * - Tag: MediaStreamVideoStatistics.getTotalDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalDuration() -> Int64 {
-        return totalDuration
+        return 0
     }
 
-    /**
-     * Returns the total recovery duration of the video transmission. The total recovery duration of the video
-     * transmission is a number of milliseconds that have been spent on recovering the network connection which is used
-     * for transmitting the video.
-     *
-     * - Returns: The total recovery duration of the video transmission.
-     *
-     * - Tag: MediaStreamVideoStatistics.getTotalRecoveryDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalRecoveryDuration() -> Int64 {
-        return totalRecoveryDuration
+        return 0
     }
 
-    /**
-     * Returns the total duration of forced freezes during the video transmission. The total duration of forced freezes
-     * during the video transmission is a total number of milliseconds during which the video should have been
-     * transmitted but could not because of network congestion or camera malfunction. It also includes the [total
-     * recovery duration of the video transmission](x-source-tag://MediaStreamVideoStatistics.getTotalRecoveryDuration).
-     *
-     * - Returns: The total duration of forced freezes during the video transmission.
-     *
-     * - Tag: MediaStreamVideoStatistics.getTotalFreezesDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalFreezesDuration() -> Int64 {
-        return totalFreezesDuration
+        return 0
     }
 
-    /**
-     * Returns the list of all used transports for the video transmission. A transport for the video transmission is a
-     * string which describes one of the network connections that have been used for transmitting the video over the
-     * network. The string includes a protocol and network addresses of the client and the server. The list is sorted
-     * from the newest to the oldest transport, thereby, the currently used transport is always in the beginning of the
-     * list.
-     *
-     * - Returns: The list of all used transports for the video transmission.
-     *
-     * - Tag: MediaStreamVideoStatistics.getTransports
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTransports() -> [String] {
         return transports
     }
@@ -243,11 +199,7 @@ public class MediaStreamVideoStatistics: CustomStringConvertible {
                  losses: \(losses)%,
                  width: \(width)px,
                  height: \(height)px,
-                 rate: \(rate)fps,
-                 totalDuration: \(totalDuration / 1000)s,
-                 totalRecoveryDuration: \(Double(totalRecoveryDuration) / 1000.0)s,
-                 totalFreezesDuration: \(Double(totalFreezesDuration) / 1000.0)s,
-                 transports: \(transports)
+                 rate: \(rate)fps
                }
                """.replacingOccurrences(of: "\"", with: "")
     }

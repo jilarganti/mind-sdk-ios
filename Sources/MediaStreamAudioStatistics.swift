@@ -3,11 +3,10 @@ import Foundation
 /**
  * ***
  * MediaStreamAudioStatistics class is used for representing audio statistics of a [media
- * stream](x-source-tag://MediaStream). The statistics consists of instant and cumulative measures of the network
- * connection which is currently used for transmitting the audio. If no audio is transmitted at the moment or if the
- * media stream does not have an audio (at all or yet), the values of the cumulative measures do not change and the
- * values of the instant measures are reset to zeros, otherwise the values of all measures are updated about once a
- * second. You can always get the latest audio statistics for any media stream with a help of
+ * stream](x-source-tag://MediaStream). The statistics consists of instant measures of the network connection which is
+ * currently used for transmitting the audio. If no audio is transmitted at the moment or if the media stream does not
+ * have an audio at all or yet, the values of all measures are reset to zeros, otherwise the values of all measures are
+ * updated about once a second. You can always get the latest audio statistics for any media stream with a help of
  * [getAudioStatistics](x-source-tag://MediaStream.getAudioStatistics) method:
  *
  * ```
@@ -50,13 +49,9 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
     private let level: Int32
     private let rate: Int32
 
-    private let totalDuration: Int64
-    private let totalRecoveryDuration: Int64
-    private let totalSilenceDuration: Int64
-
     private let transports: [String]
 
-    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ level: Int32, _ rate: Double, _ totalDuration: Int64, _ totalRecoveryDuration: Int64, _ totalSilenceDuration: Int64, _ transports: [String]) {
+    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ level: Int32, _ rate: Double, _ transports: [String]) {
         self.timestamp = Int64(Date().timeIntervalSince1970 * 1000)
         self.rtt = rtt
         self.bitrate =  MediaStreamAudioStatistics.integerify(bitrate)
@@ -64,9 +59,6 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
         self.losses = MediaStreamAudioStatistics.integerify(losses)
         self.level = level
         self.rate = MediaStreamAudioStatistics.integerify(rate)
-        self.totalDuration = totalDuration
-        self.totalRecoveryDuration = totalRecoveryDuration
-        self.totalSilenceDuration = totalSilenceDuration
         self.transports = transports
     }
 
@@ -86,7 +78,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
     /**
      * Returns the instant round-trip time of the audio transmission. The instant round-trip time of the audio
      * transmission is an average sum of transmission delays (in milliseconds) of the network connection in both
-     * directions (from the Android device to Mind API and vice versa) during the latest observed second.
+     * directions (from the iOS device to Mind API and vice versa) during the latest observed second.
      *
      * - Returns: The instant round-trip time of the audio transmission.
      *
@@ -111,7 +103,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
 
     /**
      * Returns the instant delay of the audio transmission. The instant delay of the audio transmission is an average
-     * number of milliseconds that audio samples have spent buffered locally (on the Android device) during the latest
+     * number of milliseconds that audio samples have spent buffered locally (on the iOS device) during the latest
      * observed second before (in case of sending a local media stream) or after (in case of receiving a remote media
      * stream) being transmitted over the network connection.
      *
@@ -164,58 +156,22 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
         return rate
     }
 
-    /**
-     * Returns the total duration of the audio transmission. The total duration of the audio transmission is a total
-     * number of milliseconds during which the audio has been (or should have been) transmitted over the network
-     * connection. It also includes the [total duration of forced silence during the audio
-     * transmission](x-source-tag://MediaStreamAudioStatistics.getTotalSilenceDuration).
-     *
-     * - Returns: The total duration of the audio transmission.
-     *
-     * - Tag: MediaStreamAudioStatistics.getTotalDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalDuration() -> Int64 {
-        return totalDuration
+        return 0
     }
 
-    /**
-     * Returns the total recovery duration of the audio transmission. The total recovery duration of the audio
-     * transmission is a number of milliseconds that have been spent on recovering the network connection which is used
-     * for transmitting the audio.
-     *
-     * - Returns: The total recovery duration of the audio transmission.
-     *
-     * - Tag: MediaStreamAudioStatistics.getTotalRecoveryDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalRecoveryDuration() -> Int64 {
-        return totalRecoveryDuration
+        return 0
     }
 
-    /**
-     * Returns the total duration of forced silence during the audio transmission. The total duration of forced silence
-     * during the audio transmission is a total number of milliseconds during which the audio should have been
-     * transmitted but could not because of network congestion or microphone malfunction. It also includes the [total
-     * recovery duration of the audio transmission](x-source-tag://MediaStreamAudioStatistics.getTotalRecoveryDuration).
-     *
-     * - Returns: The total duration of forced silence during the audio transmission.
-     *
-     * - Tag: MediaStreamAudioStatistics.getTotalSilenceDuration
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTotalSilenceDuration() -> Int64 {
-        return totalSilenceDuration
+        return 0
     }
 
-    /**
-     * Returns the list of all used transports for the audio transmission. A transport for the audio transmission is a
-     * string which describes one of the network connections that have been used for transmitting the audio over the
-     * network. The string includes a protocol and network addresses of the client and the server. The list is sorted
-     * from the newest to the oldest transport, thereby, the currently used transport is always in the beginning of the
-     * list.
-     *
-     * - Returns: The list of all used transports for the audio transmission.
-     *
-     * - Tag: MediaStreamAudioStatistics.getTransports
-     */
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
     public func getTransports() -> [String] {
         return transports
     }
@@ -229,11 +185,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
                  delay: \(delay)ms,
                  losses: \(losses)%,
                  level: \(level)%,
-                 rate: \(rate)sps,
-                 totalDuration: \(totalDuration / 1000)s,
-                 totalRecoveryDuration: \(Double(totalRecoveryDuration) / 1000.0)s,
-                 totalSilenceDuration: \(Double(totalSilenceDuration) / 1000.0)s,
-                 transports: \(transports)
+                 rate: \(rate)sps
                }
                """.replacingOccurrences(of: "\"", with: "")
 

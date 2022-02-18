@@ -1,11 +1,11 @@
 # `class` MediaStreamAudioStatistics
 
 MediaStreamAudioStatistics class is used for representing audio statistics of a [media stream](MediaStream.md). The
-statistics consists of instant and cumulative measures of the network connection which is currently used for
-transmitting the audio. If no audio is transmitted at the moment or if the media stream does not have an audio (at all
-or yet), the values of the cumulative measures do not change and the values of the instant measures are reset to zeros,
-otherwise the values of all measures are updated about once a second. You can always get the latest audio statistics
-for any media stream with a help of [getAudioStatistics](MediaStream.md#getaudiostatistics) method:
+statistics consists of instant measures of the network connection which is currently used for transmitting the audio.
+If no audio is transmitted at the moment or if the media stream does not have an audio at all or yet, the values of all
+measures are reset to zeros, otherwise the values of all measures are updated about once a second. You can always get
+the latest audio statistics for any media stream with a help of [getAudioStatistics](MediaStream.md#getaudiostatistics)
+method:
 
 ```swift
 // We assume that microphone and camera have been already acquired
@@ -46,7 +46,7 @@ milliseconds that have elapsed between 1 January 1970 00:00:00 UTC and the time 
 ## getRtt()
 
 Returns the instant round-trip time of the audio transmission. The instant round-trip time of the audio transmission is
-an average sum of transmission delays (in milliseconds) of the network connection in both directions (from the Android
+an average sum of transmission delays (in milliseconds) of the network connection in both directions (from the iOS
 device to Mind API and vice versa) during the latest observed second.
 
 **Returns:**
@@ -65,8 +65,8 @@ bits) of all audio packets that have been transmitted over the network connectio
 ## getDelay()
 
 Returns the instant delay of the audio transmission. The instant delay of the audio transmission is an average number
-of milliseconds that audio samples have spent buffered locally (on the Android device) during the latest observed
-second before (in case of sending a local media stream) or after (in case of receiving a remote media stream) being
+of milliseconds that audio samples have spent buffered locally (on the iOS device) during the latest observed second
+before (in case of sending a local media stream) or after (in case of receiving a remote media stream) being
 transmitted over the network connection.
 
 **Returns:**
@@ -103,45 +103,3 @@ second.
 **Returns:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;The instant sample rate of the audio transmission.
-
-## getTotalDuration()
-
-Returns the total duration of the audio transmission. The total duration of the audio transmission is a total number of
-milliseconds during which the audio has been (or should have been) transmitted over the network connection. It also
-includes the [total duration of forced silence during the audio transmission](#gettotalsilenceduration).
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The total duration of the audio transmission.
-
-## getTotalRecoveryDuration()
-
-Returns the total recovery duration of the audio transmission. The total recovery duration of the audio transmission is
-a number of milliseconds that have been spent on recovering the network connection which is used for transmitting the
-audio.
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The total recovery duration of the audio transmission.
-
-## getTotalSilenceDuration()
-
-Returns the total duration of forced silence during the audio transmission. The total duration of forced silence during
-the audio transmission is a total number of milliseconds during which the audio should have been transmitted but could
-not because of network congestion or microphone malfunction. It also includes the [total recovery duration of the audio
-transmission](#gettotalrecoveryduration).
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The total duration of forced silence during the audio transmission.
-
-## getTransports()
-
-Returns the list of all used transports for the audio transmission. A transport for the audio transmission is a string
-which describes one of the network connections that have been used for transmitting the audio over the network. The
-string includes a protocol and network addresses of the client and the server. The list is sorted from the newest to
-the oldest transport, thereby, the currently used transport is always in the beginning of the list.
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The list of all used transports for the audio transmission.

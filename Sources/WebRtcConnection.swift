@@ -12,7 +12,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var localSdp: String!
     private var remoteSdp: String!
     private var pendingNegotiations: Int32
-    private var failureTimestamp: Int64!
     private var httpPost: URLSessionDataTask!
     private var dataChannel: RTCDataChannel!
     private var dataChannelOpened: Bool
@@ -47,9 +46,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     func open() {
         let onFailed: ((Error) -> Void) = { error in
             self.abort()
-            if (self.failureTimestamp == nil) {
-                self.failureTimestamp = Int64(Date().timeIntervalSince1970 * 1000)
-            }
             self.onFailed(error)
         }
         if (pc == nil) {
@@ -59,9 +55,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
                         switch (connectionState) {
-                            // TODO: We should ignore "connected" which was faired after "disconnected" (i.e. without "failed" or "new")
-                            case .connected:
-                                self.failureTimestamp = nil
                             case .failed:
                                 onFailed(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Connection failed"]))
                             default:
@@ -270,7 +263,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             statisticsUpdatingWorkItem.cancel()
             statisticsUpdatingWorkItem = nil
         }
-        failureTimestamp = nil
         primaryPublication.setAudioBuffer(nil)
         primaryPublication.setVideoBuffer(nil)
         if (primaryPublication.getStream() != nil) {
@@ -493,15 +485,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         var newStatistics: [String: Int64] = [:]
         if (oldStatistics == nil) {
             if (primaryPublication.getStream() != nil) {
-                primaryPublication.getStream().updateStatistics(nil, transports, failureTimestamp)
+                primaryPublication.getStream().updateStatistics(nil, transports)
             }
             if (secondaryPublication.getStream() != nil) {
-                secondaryPublication.getStream().updateStatistics(nil, transports, failureTimestamp)
+                secondaryPublication.getStream().updateStatistics(nil, transports)
             }
             for subscription in subscriptions {
                 if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                     let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                    stream.updateStatistics(nil, transports, failureTimestamp)
+                    stream.updateStatistics(nil, transports)
                 }
             }
             oldStatistics = newStatistics
@@ -546,15 +538,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         }
                     }
                     if (self.primaryPublication.getStream() != nil) {
-                        self.primaryPublication.getStream().updateStatistics(report, self.transports, self.failureTimestamp);
+                        self.primaryPublication.getStream().updateStatistics(report, self.transports)
                     }
                     if (self.secondaryPublication.getStream() != nil) {
-                        self.secondaryPublication.getStream().updateStatistics(report, self.transports, self.failureTimestamp);
+                        self.secondaryPublication.getStream().updateStatistics(report, self.transports)
                     }
                     for subscription in self.subscriptions {
                         if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                             let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                            stream.updateStatistics(report, self.transports, self.failureTimestamp)
+                            stream.updateStatistics(report, self.transports)
                         }
                     }
                     self.oldStatistics = newStatistics
@@ -680,7 +672,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
                 if (subscription.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getVideoConsumer().getLabel())", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(subscription.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression);
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(subscription.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression)
                     // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
                     // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
                     // of the video which we are going to receive.
