@@ -457,7 +457,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 subscription.setAudioTransceiver(nil)
                 subscription.setVideoTransceiver(nil)
             }
-
+            subscriptions = subscriptions.filter({ subscription in subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil })
         }
         if (httpPost != nil) {
             httpPost.cancel()
