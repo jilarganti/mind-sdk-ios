@@ -369,6 +369,7 @@ class ConferenceSession {
         } else if (location.starts(with: "/participants/")) {
             if let participant = conference.getParticipantById(String(location["/participants/".endIndex..<location.endIndex])) {
                 conference.removeParticipant(participant)
+                participant.destroy()
             }
         }
     }
