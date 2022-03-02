@@ -11,7 +11,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
     private var localSdp: String!
     private var remoteSdp: String!
-    private var pendingNegotiations: Int32
+    private var negotiationWorkItem: DispatchWorkItem!
+    private var negotiations: Int32
     private var httpPost: URLSessionDataTask!
     private var dataChannel: RTCDataChannel!
     private var dataChannelOpened: Bool
@@ -29,7 +30,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.session = session
         self.primaryPublication = WebRtcPublication()
         self.secondaryPublication = WebRtcPublication()
-        self.pendingNegotiations = 0
+        self.negotiationWorkItem = nil
+        self.negotiations = 0
         self.dataChannelOpened = false
         self.transports = []
         self.subscriptions = []
@@ -65,69 +67,74 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             pc.onRenegotiationNeeded = {
                 self.session.executeOnMainThread {
-                    if (self.pc === PC) {
-                        self.pendingNegotiations+=1
-                        if (self.pendingNegotiations == 1) {
-                            self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
-                                self.session.executeOnMainThread {
-                                    if (self.pc === PC) {
-                                        if let error = error {
-                                            self.session.executeOnMainThread {
-                                                onFailed(error)
-                                            }
-                                        } else {
-                                            let localSdp = self.enableRedForOpus(description!.sdp)
-                                            self.localSdp = self.fixLocalSdp(localSdp)
-                                            DispatchQueue.global(qos: .background).async {
-                                                if (self.pc === PC) {
-                                                    self.pc.setLocalDescription(RTCSessionDescription(type: .offer, sdp: localSdp), completionHandler: { error in
-                                                        self.session.executeOnMainThread {
-                                                            if (self.pc === PC) {
-                                                                if let error = error {
-                                                                    onFailed(error)
-                                                                } else {
-                                                                    let requestDTO = [ "sdp": self.localSdp ]
-                                                                    self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
-                                                                        if (self.pc === PC) {
-                                                                            self.remoteSdp = responseDTO["sdp"] as? String
-                                                                            let remoteSdp = self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp)
-                                                                            let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
-                                                                            DispatchQueue.global(qos: .background).async {
+                    if (self.negotiationWorkItem == nil) {
+                        self.negotiationWorkItem = self.session.scheduleOnMainThread({
+                            if (self.pc === PC) {
+                                self.negotiationWorkItem = nil
+                                self.negotiations+=1
+                                if (self.negotiations == 1) {
+                                    self.pc.offer(for: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), completionHandler: { description, error in
+                                        self.session.executeOnMainThread {
+                                            if (self.pc === PC) {
+                                                if let error = error {
+                                                    self.session.executeOnMainThread {
+                                                        onFailed(error)
+                                                    }
+                                                } else {
+                                                    let localSdp = self.enableRedForOpus(description!.sdp)
+                                                    self.localSdp = self.fixLocalSdp(localSdp)
+                                                    DispatchQueue.global(qos: .background).async {
+                                                        if (self.pc === PC) {
+                                                            self.pc.setLocalDescription(RTCSessionDescription(type: .offer, sdp: localSdp), completionHandler: { error in
+                                                                self.session.executeOnMainThread {
+                                                                    if (self.pc === PC) {
+                                                                        if let error = error {
+                                                                            onFailed(error)
+                                                                        } else {
+                                                                            let requestDTO = [ "sdp": self.localSdp ]
+                                                                            self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                                                                 if (self.pc === PC) {
-                                                                                    self.pc.setRemoteDescription(description, completionHandler: { error in
-                                                                                        self.session.executeOnMainThread {
-                                                                                            if (self.pc === PC) {
-                                                                                                if let error = error {
-                                                                                                    onFailed(error)
-                                                                                                } else {
-                                                                                                    self.pendingNegotiations-=1
-                                                                                                    if (self.pendingNegotiations > 0) {
-                                                                                                        self.pendingNegotiations = 0
-                                                                                                        self.pc.onRenegotiationNeeded()
+                                                                                    self.remoteSdp = responseDTO["sdp"] as? String
+                                                                                    let remoteSdp = self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp)
+                                                                                    let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
+                                                                                    DispatchQueue.global(qos: .background).async {
+                                                                                        if (self.pc === PC) {
+                                                                                            self.pc.setRemoteDescription(description, completionHandler: { error in
+                                                                                                self.session.executeOnMainThread {
+                                                                                                    if (self.pc === PC) {
+                                                                                                        if let error = error {
+                                                                                                            onFailed(error)
+                                                                                                        } else {
+                                                                                                            self.negotiations-=1
+                                                                                                            if (self.negotiations > 0) {
+                                                                                                                self.negotiations = 0
+                                                                                                                self.pc.onRenegotiationNeeded()
+                                                                                                            }
+                                                                                                        }
                                                                                                     }
                                                                                                 }
-                                                                                            }
+                                                                                            })
                                                                                         }
-                                                                                    })
+                                                                                    }
                                                                                 }
-                                                                            }
+                                                                            }).catch({ error in
+                                                                                if (self.pc === PC) {
+                                                                                    onFailed(error)
+                                                                                }
+                                                                            })
                                                                         }
-                                                                    }).catch({ error in
-                                                                        if (self.pc === PC) {
-                                                                            onFailed(error)
-                                                                        }
-                                                                    })
+                                                                    }
                                                                 }
-                                                            }
+                                                            })
                                                         }
-                                                    })
+                                                    }
                                                 }
                                             }
                                         }
-                                    }
+                                    })
                                 }
-                            })
-                        }
+                            }
+                        }, 0)
                     }
                 }
             }
@@ -254,6 +261,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
             }
         }
+        pc.onRenegotiationNeeded()
     }
 
     func close() {
@@ -392,11 +400,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
             let subscription = getSubscription(consumer)
-            // The same video consumer can be passed into this method multiple times only if its "max video bitrate"
-            // have changed, and in such situation we have to trigger "SDP renegotiation" on our own (i.e. manually).
-            if (subscription.getVideoConsumer() == consumer && pc != nil) {
-                pc.onRenegotiationNeeded()
-            }
             subscription.setVideoConsumer(consumer)
             open()
         }
@@ -428,7 +431,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func abort() {
-        pendingNegotiations = 0
+        negotiationWorkItem = nil
+        negotiations = 0
         if (dataChannel != nil) {
             if (destroyed) {
                 dataChannel.close()
