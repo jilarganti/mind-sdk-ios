@@ -431,7 +431,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func abort() {
-        negotiationWorkItem = nil
+        if (negotiationWorkItem != nil) {
+            negotiationWorkItem.cancel()
+            negotiationWorkItem = nil
+        }
         negotiations = 0
         if (dataChannel != nil) {
             if (destroyed) {
