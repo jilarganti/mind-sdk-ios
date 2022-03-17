@@ -4,7 +4,7 @@ class AccidentRegistry {
 
     private var mtids: [String: Int64] = [:]
     private var accidents: [String: Accident] = [:]
-    private var endedAccidents: [Accident] = []
+    private var messages: [String] = []
 
     init() {}
 
@@ -23,7 +23,7 @@ class AccidentRegistry {
                 if (accident.prolong()) {
                     return
                 } else {
-                    endedAccidents.append(accident)
+                    messages.append(String(describing: accident))
                 }
             }
             accidents[mtid] = Accident(mtid)
@@ -33,14 +33,14 @@ class AccidentRegistry {
     func report(_ dataChannel: RTCDataChannel) {
         for (msid, accident) in accidents {
             if (accident.isEnded()) {
-                endedAccidents.append(accident)
+                messages.append(String(describing: accident))
                 accidents.removeValue(forKey: msid)
             }
         }
-        for accident in endedAccidents {
-            dataChannel.sendData(RTCDataBuffer(data: "\(accident)".data(using: .utf8)!, isBinary: false))
+        for message in messages {
+            dataChannel.sendData(RTCDataBuffer(data: message.data(using: .utf8)!, isBinary: false))
         }
-        endedAccidents.removeAll()
+        messages.removeAll()
     }
 
 }
