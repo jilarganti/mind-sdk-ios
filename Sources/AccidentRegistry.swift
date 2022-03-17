@@ -2,21 +2,32 @@ import WebRTC
 
 class AccidentRegistry {
 
+    private var mtids: [String: Int64] = [:]
     private var accidents: [String: Accident] = [:]
     private var endedAccidents: [Accident] = []
 
     init() {}
 
+    func addMtid(_ mtid: String) {
+        mtids[mtid] = Int64(Date().timeIntervalSince1970 * 1000)
+    }
+
+    func removeMtid(_ mtid: String) {
+        mtids.removeValue(forKey: mtid)
+    }
+
     func registerAccident(_ mtid: String) {
-        let accident: Accident! = accidents[mtid]
-        if (accident != nil) {
-            if (accident.prolong()) {
-                return
-            } else {
-                endedAccidents.append(accident)
+        if (mtids[mtid] != nil && Int64(Date().timeIntervalSince1970 * 1000) - mtids[mtid]! > 3000) {
+            let accident: Accident! = accidents[mtid]
+            if (accident != nil) {
+                if (accident.prolong()) {
+                    return
+                } else {
+                    endedAccidents.append(accident)
+                }
             }
+            accidents[mtid] = Accident(mtid)
         }
-        accidents[mtid] = Accident(mtid)
     }
 
     func report(_ dataChannel: RTCDataChannel) {

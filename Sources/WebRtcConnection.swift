@@ -387,6 +387,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(consumer)
+            accidentRegistry.addMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#audio");
             open()
         }
     }
@@ -395,6 +396,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(nil)
+            accidentRegistry.removeMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#audio");
             consumer.onAudioBuffer(nil)
             open()
         }
@@ -404,6 +406,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(consumer)
+            accidentRegistry.addMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#video");
             open()
         }
     }
@@ -412,6 +415,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(nil)
+            accidentRegistry.removeMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#video");
             consumer.onVideoBuffer(nil)
             open()
         }
