@@ -26,6 +26,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private var subscriptions: [WebRtcSubscription]
 
+    private let accidentRegistry: AccidentRegistry
+
     init(_ session: ConferenceSession) {
         self.session = session
         self.primaryPublication = WebRtcPublication()
@@ -35,6 +37,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.dataChannelOpened = false
         self.transports = []
         self.subscriptions = []
+        self.accidentRegistry = AccidentRegistry()
     }
 
     var onOpened: (() -> Void) = {}
@@ -176,7 +179,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     primaryPublication.getStream().resetStatistics()
                 }
                 if (secondaryPublication.getStream() != nil) {
-                    secondaryPublication.getStream().resetStatistics();
+                    secondaryPublication.getStream().resetStatistics()
                 }
                 for subscription in subscriptions {
                     if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
@@ -554,7 +557,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
                             let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
                             stream.updateStatistics(report, self.transports)
+                            if (report != nil) {
+                                if (subscription.getAudioConsumer() != nil && stream.getAudioStatistics().getRate() < 40_000) {
+                                    self.accidentRegistry.registerAccident("\(subscription.getAudioConsumer().getLabel().replacingOccurrences(of: ":", with: "#"))#audio")
+                                }
+                                if (subscription.getVideoConsumer() != nil && stream.getVideoStatistics().getRate() < 1) {
+                                    self.accidentRegistry.registerAccident("\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#"))#video")
+                                }
+                            }
                         }
+                    }
+                    if (self.dataChannel != nil) {
+                        self.accidentRegistry.report(self.dataChannel)
                     }
                     self.oldStatistics = newStatistics
                 }
