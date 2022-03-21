@@ -387,7 +387,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(consumer)
-            accidentRegistry.addMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#audio");
+            accidentRegistry.addMtid("\(consumer.getLabel())#audio");
             open()
         }
     }
@@ -396,7 +396,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(nil)
-            accidentRegistry.removeMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#audio");
+            accidentRegistry.removeMtid("\(consumer.getLabel())#audio");
             consumer.onAudioBuffer(nil)
             open()
         }
@@ -406,7 +406,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(consumer)
-            accidentRegistry.addMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#video");
+            accidentRegistry.addMtid("\(consumer.getLabel())#video");
             open()
         }
     }
@@ -415,7 +415,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(nil)
-            accidentRegistry.removeMtid("\(consumer.getLabel().replacingOccurrences(of: ":", with: "#"))#video");
+            accidentRegistry.removeMtid("\(consumer.getLabel())#video");
             consumer.onVideoBuffer(nil)
             open()
         }
@@ -563,10 +563,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             stream.updateStatistics(report, self.transports)
                             if (report != nil) {
                                 if (subscription.getAudioConsumer() != nil && stream.getAudioStatistics().getRate() < 40_000) {
-                                    self.accidentRegistry.registerAccident("\(subscription.getAudioConsumer().getLabel().replacingOccurrences(of: ":", with: "#"))#audio")
+                                    self.accidentRegistry.registerAccident("\(subscription.getAudioConsumer().getLabel())#audio")
                                 }
                                 if (subscription.getVideoConsumer() != nil && stream.getVideoStatistics().getRate() < 1) {
-                                    self.accidentRegistry.registerAccident("\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#"))#video")
+                                    self.accidentRegistry.registerAccident("\(subscription.getVideoConsumer().getLabel())#video")
                                 }
                             }
                         }
@@ -692,12 +692,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:- -", options: .regularExpression)
                 let subscription = subscriptions[(i - 6) / 2]
                 if (subscription.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getAudioConsumer().getLabel())", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getAudioConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(subscription.getAudioTransceiver().receiver.track!.trackId)", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getAudioConsumer().getLabel().replacingOccurrences(of: "#", with: ":"))", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getAudioConsumer().getLabel()) \(subscription.getAudioTransceiver().receiver.track!.trackId)", options: .regularExpression)
                 }
                 if (subscription.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getVideoConsumer().getLabel())", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: ":", with: "#")) \(subscription.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: "#", with: ":"))", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getVideoConsumer().getLabel()) \(subscription.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression)
                     // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
                     // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
                     // of the video which we are going to receive.

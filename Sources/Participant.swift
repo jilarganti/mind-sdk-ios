@@ -58,8 +58,8 @@ public class Participant {
         self.priority = priority
         self.role = role
         self.layout = layout
-        self.mediaStream = MediaStream(id + ":primary", audio ? session.getWebRtcConnection() : nil, video ? session.getWebRtcConnection() : nil)
-        self.secondaryMediaStream = MediaStream(id + ":secondary", secondaryAudio ? session.getWebRtcConnection() : nil, secondaryVideo ? session.getWebRtcConnection() : nil)
+        self.mediaStream = MediaStream(id + "#primary", audio ? session.getWebRtcConnection() : nil, video ? session.getWebRtcConnection() : nil)
+        self.secondaryMediaStream = MediaStream(id + "#secondary", secondaryAudio ? session.getWebRtcConnection() : nil, secondaryVideo ? session.getWebRtcConnection() : nil)
     }
 
     /**
