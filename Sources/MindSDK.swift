@@ -28,7 +28,7 @@ import WebRTC
  */
 public class MindSDK {
 
-    public static let VERSION: String = "4.15.0"
+    public static let VERSION: String = "4.16.0-SNAPSHOT"
 
     private static var sessions = [Conference: ConferenceSession]()
 
