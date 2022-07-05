@@ -4,7 +4,7 @@ target 'MindSDK' do
 
   use_frameworks!
 
-  pod "PromisesSwift", "~> 2.0.0"
+  pod "PromisesSwift", "~> 2.1.1"
 
   target 'MindSDKTests' do
     inherit! :search_paths
