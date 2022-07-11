@@ -10,12 +10,10 @@ class AccidentRegistry {
 
     func addMtid(_ mtid: String) {
         mtids[mtid] = Int64(Date().timeIntervalSince1970 * 1000)
-        messages.append("1:\(mtid):\(Int64(Date().timeIntervalSince1970 * 1000)):started")
     }
 
     func removeMtid(_ mtid: String) {
         mtids.removeValue(forKey: mtid)
-        messages.append("1:\(mtid):\(Int64(Date().timeIntervalSince1970 * 1000)):stopped")
     }
 
     func registerAccident(_ mtid: String) {
