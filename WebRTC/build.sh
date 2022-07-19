@@ -15,7 +15,7 @@ export PATH="$PWD/build/depot_tools:$PATH"
 cd build/webrtc_ios
 fetch --nohooks webrtc_ios
 cd src
-git checkout branch-heads/4664 # Which corresponds to Chromium 96 <https://chromiumdash.appspot.com/branches>
+git checkout branch-heads/5060 # Which corresponds to Chromium 103 <https://chromiumdash.appspot.com/branches>
 gclient sync -D
 # Disable `telephone-event/*` audio payloads.
 sed -Ei '' 's/dtmf->second = true/dtmf->second = false/' media/engine/webrtc_voice_engine.cc
