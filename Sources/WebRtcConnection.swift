@@ -571,7 +571,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             }
                         }
                     }
-                    if (self.dataChannel != nil) {
+                    if (self.dataChannelOpened) {
                         self.accidentRegistry.report(self.dataChannel)
                     }
                     self.oldStatistics = newStatistics
