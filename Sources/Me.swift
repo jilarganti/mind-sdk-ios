@@ -145,32 +145,12 @@ public class Me: Participant {
         return super.setRole(role)
     }
 
-    /**
-     * Returns the current [layout](x-source-tag://ConferenceLayout) of the local participant. The layout determines
-     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
-     * participant receives.
-     *
-     * - Returns: The current layout of the local participant.
-     *
-     * - Tag: Me.getLayout
-     */
+    @available(*, deprecated)
     public override func getLayout() -> ConferenceLayout {
         return super.getLayout()
     }
 
-    /**
-     * Changes the [layout](x-source-tag://ConferenceLayout) of the local participant. The layout determines
-     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
-     * participant receives. The layout changing is an asynchronous operation, that's why this method returns a
-     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
-     * operation fails).
-     *
-     * - Parameter layout: The new layout for the local participant.
-     *
-     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
-     *
-     * - Tag: Me.setLayout
-     */
+    @available(*, deprecated)
     public override func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
         return super.setLayout(layout)
     }

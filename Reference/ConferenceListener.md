@@ -89,16 +89,6 @@ one of the remote participants who plays a role of a [moderator](ParticipantRole
 
 &nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant whose role was changed.
 
-## onParticipantLayoutChanged(participant)
-
-This method is called when the layout of a remote participant is changed by the server part of your application or by
-one of the remote participants who plays a role of a [moderator](ParticipantRole.md#moderator) or by the participant
-himself.
-
-**Parameters:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant whose layout was changed.
-
 ## onParticipantMediaChanged(participant)
 
 This method is called when a remote participant starts or stops streaming his primary audio or/and video.
@@ -153,15 +143,6 @@ or one of the remote participants who plays a role of a [moderator](ParticipantR
 **Parameters:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;me – The local participant whose role was changed.
-
-## onMeLayoutChanged(me)
-
-This method is called when the layout of the local participant is changed by either the server part of your application
-or one of the remote participants who plays a role of a [moderator](ParticipantRole.md#moderator).
-
-**Parameters:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;me – The local participant whose layout was changed.
 
 ## onMeReceivedMessageFromApplication(me, message)
 

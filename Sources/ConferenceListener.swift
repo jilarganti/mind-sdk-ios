@@ -110,15 +110,7 @@ public protocol ConferenceListener {
      */
     func onParticipantRoleChanged(_ participant: Participant)
 
-    /**
-     * This method is called when the layout of a remote participant is changed by the server part of your application
-     * or by one of the remote participants who plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR)
-     * or by the participant himself.
-     *
-     * - Parameter participant: The remote participant whose layout was changed.
-     *
-     * - Tag: ConferenceListener.onParticipantLayoutChanged
-     */
+    @available(*, deprecated)
     func onParticipantLayoutChanged(_ participant: Participant)
 
     /**
@@ -185,15 +177,7 @@ public protocol ConferenceListener {
      */
     func onMeRoleChanged(_ me: Me)
 
-    /**
-     * This method is called when the layout of the local participant is changed by either the server part of your
-     * application or one of the remote participants who plays a role of a
-     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
-     *
-     * - Parameter me: The local participant whose layout was changed.
-     *
-     * - Tag: ConferenceListener.onMeLayoutChanged
-     */
+    @available(*, deprecated)
     func onMeLayoutChanged(_ me: Me)
 
     /**
@@ -257,9 +241,7 @@ public extension ConferenceListener {
         print("Participant \(participant.getId()) role changed: \(participant.getRole())")
     }
 
-    func onParticipantLayoutChanged(_ participant: Participant) {
-        print("Participant \(participant.getId()) layout changed: \(participant.getLayout())")
-    }
+    func onParticipantLayoutChanged(_ participant: Participant) {}
 
     func onParticipantMediaChanged(_ participant: Participant) {
         print("Participant \(participant.getId()) media changed: \(participant.isStreamingAudio()), \(participant.isStreamingVideo())")
@@ -285,9 +267,7 @@ public extension ConferenceListener {
         print("Me \(me.getId()) role changed: \(me.getRole())")
     }
 
-    func onMeLayoutChanged(_ me: Me) {
-        print("Me \(me.getId()) layout changed: \(me.getLayout())")
-    }
+    func onMeLayoutChanged(_ me: Me) {}
 
     func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
         print("Me \(me.getId()) received message from the application: \(message)")

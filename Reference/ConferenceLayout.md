@@ -7,23 +7,7 @@ modes: conversion or presentation. If none of [presenters](ParticipantRole.md#pr
 [moderators](ParticipantRole.md#moderator) is streaming its secondary video, then the conference considered to be in
 the conversion mode, if at least one of [presenters](ParticipantRole.md#presenter) or
 [moderators](ParticipantRole.md#moderator) is streaming its secondary video, then the conference considered to be in
-the presentation mode.
-
-The recording layout is set during conference creation and cannot be changed afterwards. The layout of conference media
-stream for the local participant can be changed with [setLayout](Me.md#setlayoutlayout) method of [Me](Me.md) class. If
-the local participant is a [moderator](ParticipantRole.md#moderator) than you also can change the layout of conference
-media stream for any remote participants with [setLayout](Participant.md#setlayoutlayout) method of
-[Participant](Participant.md) class.
-
-```swift
-@IBOutlet var conferenceVideo: Video!
-
-...
-
-self.conferenceVideo.setMediaStream(conference.getMediaStream())
-// Make the `conferenceVideo` play the conference media stream in SELECTOR layout
-me.setLayout(ConferenceLayout.SELECTOR)
-```
+the presentation mode. The conference layout is set during conference creation and cannot be changed afterwards.
 
 ## MOSAIC
 

@@ -169,34 +169,15 @@ public class Participant {
         })
     }
 
-    /**
-     * Returns the current [layout](x-source-tag://ConferenceLayout) of the remote participant. The layout determines
-     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
-     * participant receives.
-     *
-     * - Returns: The current layout of the remote participant.
-     *
-     * - Tag: Participant.getLayout
-     */
+    @available(*, deprecated)
     public func getLayout() -> ConferenceLayout {
+        print("MindSDK: " + String(describing: self) + ".getLayout() is deprecated and will be removed in the Mind iOS SDK 5.0.0");
         return layout
     }
 
-    /**
-     * Changes the [layout](x-source-tag://ConferenceLayout) of the remote participant. The layout determines
-     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream) which the
-     * participant receives. The layout changing is an asynchronous operation, that's why this method returns a
-     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
-     * operation fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of
-     * a [moderator](x-source-tag://ParticipantRole.MODERATOR).
-     *
-     * - Parameter layout: The new layout for the remote participant.
-     *
-     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
-     *
-     * - Tag: Participant.setLayout
-     */
+    @available(*, deprecated)
     @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
+        print("MindSDK: " + String(describing: self) + ".setLayout(layout) is deprecated and will be removed in the Mind iOS SDK 5.0.0");
         let requestDTO = [ "layout":  layout.rawValue ]
         return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.layout = layout

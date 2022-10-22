@@ -8,23 +8,8 @@
  * [moderators](x-source-tag://ParticipantRole.MODERATOR) is streaming its secondary video, then the conference
  * considered to be in the conversion mode, if at least one of [presenters](x-source-tag://ParticipantRole.PRESENTER)
  * or [moderators](x-source-tag://ParticipantRole.MODERATOR) is streaming its secondary video, then the conference
- * considered to be in the presentation mode.
- *
- * The recording layout is set during conference creation and cannot be changed afterwards. The layout of conference
- * media stream for the local participant can be changed with [setLayout](x-source-tag://Me.setLayout) method of
- * [Me](x-source-tag://Me) class. If the local participant is a [moderator](x-source-tag://ParticipantRole.MODERATOR)
- * than you also can change the layout of conference media stream for any remote participants with
- * [setLayout](x-source-tag://Participant.setLayout) method of [Participant](x-source-tag://Participant) class.
- *
- * ```
- * @IBOutlet var conferenceVideo: Video!
- *
- * ...
- *
- * self.conferenceVideo.setMediaStream(conference.getMediaStream())
- * // Make the `conferenceVideo` play the conference media stream in SELECTOR layout
- * me.setLayout(ConferenceLayout.SELECTOR)
- * ```
+ * considered to be in the presentation mode. The conference layout is set during conference creation and cannot be
+ * changed afterwards.
  *
  * - Tag: ConferenceLayout
  */

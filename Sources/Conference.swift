@@ -43,7 +43,7 @@ public class Conference: Hashable {
                 participants.append(participant)
             }
         }
-        return Conference(session, dto["id"] as! String, dto["name"] as! String, (dto["recording"] as! [String: Any])["started"] as! Bool, me, participants)
+        return Conference(session, dto["id"] as! String, dto["name"] as! String, ConferenceLayout.fromString(dto["layout"] as! String), (dto["recording"] as! [String: Any])["started"] as! Bool, me, participants)
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
@@ -51,16 +51,18 @@ public class Conference: Hashable {
 
     private var id: String
     private var name: String
+    private var layout: ConferenceLayout
     private var recordingStarted: Bool
     private var me: Me
     private var participants: [Participant]
     private let mediaStream: MediaStream
     private var index: [String: Participant]
 
-    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
+    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ layout: ConferenceLayout, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
         self.session = session
         self.id = id
         self.name = name
+        self.layout = layout
         self.recordingStarted = recordingStarted
         self.me = me
         self.participants = participants
@@ -93,6 +95,19 @@ public class Conference: Hashable {
      */
     public func getName() -> String {
         return name
+    }
+
+    /**
+     * Returns the current [layout](x-source-tag://ConferenceLayout) of the conference. The layout determines
+     * arrangement of videos in [conference media stream](x-source-tag://Conference.getMediaStream)  which the
+     * participants receive, and [recording](x-source-tag://Conference.getRecordingURL).
+     *
+     * - Returns: The current layout of the conference.
+     *
+     * - Tag: Conference.getLayout
+     */
+    public func getLayout() -> ConferenceLayout {
+        return layout
     }
 
     /**
@@ -208,10 +223,10 @@ public class Conference: Hashable {
     }
 
     /**
-     * Returns the [media stream](x-source-tag://MediaStream) of the conference. The returned media stream stream is a
-     * mix of all audios and videos (excluding only audio of the local participant) that participants are streaming at
-     * the moment. The videos in the media stream are arranged using [current layout](x-source-tag://Me.getLayout) of
-     * the [local participant](x-source-tag://Me). You can get and play the media stream of the conference at any time.
+     * Returns the [media stream](x-source-tag://MediaStream) of the conference. The returned media stream is a mix of
+     * all audios and videos (excluding only audio of the local participant) that participants are streaming at the
+     * moment. The videos in the media stream are arranged using [current layout](x-source-tag://Conference.getLayout)
+     * of the conference. You can get and play the media stream of the conference at any time.
      *
      * - Returns: The media steam of the conference.
      *

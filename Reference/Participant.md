@@ -109,31 +109,6 @@ fails). The operation can succeed only if the [local participant](Me.md) plays a
 
 &nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
 
-## getLayout()
-
-Returns the current [layout](ConferenceLayout.md) of the remote participant. The layout determines arrangement of
-videos in [conference media stream](Conference.md#getmediastream) which the participant receives.
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The current layout of the remote participant.
-
-## setLayout(layout)
-
-Changes the [layout](ConferenceLayout.md) of the remote participant. The layout determines arrangement of videos in
-[conference media stream](Conference.md#getmediastream) which the participant receives. The layout changing is an
-asynchronous operation, that's why this method returns a `Promise` that either resolves with no value (if the operation
-succeeds) or rejects with an `Error` (if the operation fails). The operation can succeed only if the [local
-participant](Me.md) plays a role of a [moderator](ParticipantRole.md#moderator).
-
-**Parameters:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;layout – The new layout for the remote participant.
-
-**Returns:**
-
-&nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
-
 ## isStreamingAudio()
 
 Checks whether the remote participant is streaming primary audio (i.e. audio taken from his microphone). If both this
