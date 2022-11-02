@@ -5,7 +5,7 @@ import WebRTC
 class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, MediaStreamAudioSupplier, MediaStreamVideoSupplier, Hashable {
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
-    private let session: ConferenceSession
+    private let session: Session
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
@@ -28,7 +28,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private let accidentRegistry: AccidentRegistry
 
-    init(_ session: ConferenceSession) {
+    init(_ session: Session) {
         self.session = session
         self.primaryPublication = WebRtcPublication()
         self.secondaryPublication = WebRtcPublication()

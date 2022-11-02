@@ -34,14 +34,14 @@ import Promises
  */
 public class Participant {
 
-    class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Participant {
+    class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Participant {
         let media = dto["media"] as! [ String: Any]
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
         return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
-    let session: ConferenceSession
+    let session: Session
 
     private let id: String
     var name: String
@@ -51,7 +51,7 @@ public class Participant {
     private let mediaStream: MediaStream
     private let secondaryMediaStream: MediaStream
 
-    init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
+    init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.session = session
         self.id = id
         self.name = name

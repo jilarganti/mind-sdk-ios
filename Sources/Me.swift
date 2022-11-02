@@ -39,12 +39,12 @@ import Promises
  */
 public class Me: Participant {
 
-    override class func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Me {
+    override class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Me {
         return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
 
     }
 
-    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout) {
+    private init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout) {
         super.init(session, id, name, priority, role, layout, false, false, false, false)
     }
 

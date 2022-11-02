@@ -30,7 +30,7 @@ public class MindSDK {
 
     public static let VERSION: String = "4.17.0-SNAPSHOT"
 
-    private static var sessions = [Conference: ConferenceSession]()
+    private static var sessions = [Conference: Session]()
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var microphone: Microphone!
@@ -120,7 +120,7 @@ public class MindSDK {
             preconditionFailure("Conference URI is malformed")
         }
         class DefaultConferenceListener: ConferenceListener {}
-        let session = ConferenceSession(uri, token, listener ?? DefaultConferenceListener())
+        let session = Session(uri, token, listener ?? DefaultConferenceListener())
         return session.open().then({ conference in
             sessions[conference] = session
         })

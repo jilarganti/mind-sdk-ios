@@ -32,7 +32,7 @@ import Promises
  */
 public class Conference: Hashable {
 
-    static func fromDTO(_ session: ConferenceSession, _ dto: [String: Any]) -> Conference {
+    static func fromDTO(_ session: Session, _ dto: [String: Any]) -> Conference {
         let participantDTOs = dto["participants"] as! [[String: Any]]
         let me = Me.fromDTO(session, participantDTOs[0])
         var participants = [Participant]()
@@ -47,7 +47,7 @@ public class Conference: Hashable {
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
-    private let session: ConferenceSession
+    private let session: Session
 
     private var id: String
     private var name: String
@@ -58,7 +58,7 @@ public class Conference: Hashable {
     private let mediaStream: MediaStream
     private var index: [String: Participant]
 
-    private init(_ session: ConferenceSession, _ id: String, _ name: String, _ layout: ConferenceLayout, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
+    private init(_ session: Session, _ id: String, _ name: String, _ layout: ConferenceLayout, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
         self.session = session
         self.id = id
         self.name = name

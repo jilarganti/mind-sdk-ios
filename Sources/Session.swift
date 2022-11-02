@@ -3,12 +3,12 @@ import UIKit
 import Promises
 
 // Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
-class ConferenceSession {
+class Session {
 
     private static let HTTP_CONNECTION_TIMEOUT_SECONDS: TimeInterval = 10
 
     // Thread-Safety: `currentContext` can be accessed on any thread
-    private let currentContext = DispatchSpecificKey<ConferenceSession>()
+    private let currentContext = DispatchSpecificKey<Session>()
 
     private let uri: String
     private var token: String
@@ -174,7 +174,7 @@ class ConferenceSession {
 
     @discardableResult func newHttpRequest(_ method: String, _ url: String, _ dto: [ String: Any ]!, _ cancellation: ((URLSessionDataTask) -> Void)? = nil) -> Promise<[String: Any]> {
         let result = Promise<[String: Any]>.pending()
-        var request = URLRequest(url: URL(string: url)!, timeoutInterval: ConferenceSession.HTTP_CONNECTION_TIMEOUT_SECONDS)
+        var request = URLRequest(url: URL(string: url)!, timeoutInterval: Session.HTTP_CONNECTION_TIMEOUT_SECONDS)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         request.setValue("Mind iOS SDK \(MindSDK.VERSION)", forHTTPHeaderField: "Mind-SDK")
         request.setValue("\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)", forHTTPHeaderField: "User-Agent")
