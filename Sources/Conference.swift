@@ -4,25 +4,21 @@ import Promises
 /**
  * ***
  * Conference class is used for representing a conferences from point of view of the
- * [local participant](x-source-tag://Me). You can get a representation of the conference only after
- * [joining](x-source-tag://MindSDK.join) it on behalf of one of the participants. Conference class contains methods
- * for getting and setting parameters of the conference, for [starting](x-source-tag://Conference.startRecording) and
- * [stopping](x-source-tag://Conference.stopRecording) conference recording, for getting
- * [local](x-source-tag://Conference.getMe) and [remote](x-source-tag://Conference.getParticipants) participants, and
- * for getting [conference media stream](x-source-tag://Conference.getMediaStream):
+ * [local participant](x-source-tag://Me). You can get a representation of the conference with
+ * [getConference](x-source-tag://Session.getConference) method of [Session](x-source-tag://Session) class. Conference
+ * class contains methods for getting and setting parameters of the conference, for
+ * [starting](x-source-tag://Conference.startRecording) and [stopping](x-source-tag://Conference.stopRecording)
+ * conference recording, for getting [local](x-source-tag://Conference.getMe) and
+ * [remote](x-source-tag://Conference.getParticipants) participants, and for getting
+ * [conference media stream](x-source-tag://Conference.getMediaStream):
  *
  * ```
  * @IBOutlet var conferenceVideo: Video!
  *
  * ...
- *
- * let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
- * let participantToken = "<PARTICIPANT_TOKEN>"
- * let conferenceListener = ConferenceListener()
- * MindSDK.join(conferenceURI, participantToken, conferenceListener).then({ me in
- *     let conferenceStream = conference.getMediaStream()
- *     self.conferenceVideo.setMediaStream(conferenceStream)
- * })
+ * let conference = session.getConference()
+ * let conferenceStream = conference.getMediaStream()
+ * conferenceVideo.setMediaStream(conferenceStream)
  * ```
  *
  * Thread-Safety: all methods of Conference class can be called on the main thread only. Calling these methods on
@@ -283,6 +279,11 @@ public class Conference: Hashable {
 
     public static func == (lhs: Conference, rhs: Conference) -> Bool {
         return lhs === rhs
+    }
+
+    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
+    func getSession() -> Session {
+        return session
     }
 
 }

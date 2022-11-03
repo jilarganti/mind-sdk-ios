@@ -28,14 +28,16 @@ in SFU or MCU mode. The SFU mode assumes that primary and secondary media stream
 — each media stream separately, while in MCU mode audio and video of all participants are mixed inside Mind API
 (according to the desired layout) and received as a single media stream.
 
-Mind iOS SDK allows iOS-applications to participate in conferences on behalf of participants only. Any conference
-(which iOS-application has joined) is represented with an object of [Conference](../4.16.0/Reference/Conference.md)
-class, whereas a participant can be represented as an object of either [Participant](../4.16.0/Reference/Participant.md)
-or [Me](../4.16.0/Reference/Me.md) class. The latter is used for representing participant on behalf of whom
-iOS-application is participating in the conference (aka the local participant), the former — for all other participants
-(aka the remote participants). Messages are represented with standard
-[String](https://developer.apple.com/documentation/swift/string) objects, whereas media streams are represented with
-instances of [MediaStream](../4.16.0/Reference/MediaStream.md) class.
+Mind iOS SDK allows iOS-applications to [join](../4.16.0/reference/MindSDK.md#static-join2uri-token-listener)
+conferences on behalf of participants only. A successful joining attempt results in getting an object of
+[Session](../4.16.0/reference/Session.md) class, which represents a participation session. The conference (which
+iOS-application is participating in) is represented with an object of
+[Conference](../4.16.0/reference/Conference.md) class, whereas participants can be represented as objects of either
+[Participant](../4.16.0/reference/Participant.md) or [Me](../4.16.0/reference/Me.md) class. The latter is used for
+representing the participant on behalf of whom iOS-application is participating in the conference (aka the local
+participant), the former — for all other participants (aka the remote participants). Messages are represented with
+standard [String](https://developer.apple.com/documentation/swift/string) objects, whereas media streams are
+represented with instances of [MediaStream](../4.16.0/reference/MediaStream.md) class.
 
 # Supported Devices
 
@@ -58,15 +60,16 @@ class ConferenceViewController: UIViewController {
         MindSDK.initialize()
         let camera = MindSDK.getCamera()
         let microphone = MindSDK.getMicrophone()
-        let listener = new ConferenceListener();
-        MindSDK.join("<CONFERENCE_URI>", "<PARTICIPANT_TOKEN>", listener).then({ conference in
+        let listener = new SessionListener()
+        MindSDK.join2("<CONFERENCE_URI>", "<PARTICIPANT_TOKEN>", listener).then({ session in
+            let conference = session.getConterence()
             let conferenceStream = conference.getMediaStream()
             self.conferenceVideo.setMediaStream(conferenceStream)
             let me = conference.getMe()
             let myStream = MindSDK.createMediaStream(microphone, camera)
             me.setMediaStream(myStream)
             all(microphone.acquire(), camera.acquire()).catch({ error in
-                print("Can't acquire camera or microphone: \(error)");
+                print("Can't acquire camera or microphone: \(error)")
             })
         })
     }
@@ -109,7 +112,6 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [Camera](../4.16.0/Reference/Camera.md)
   * [Conference](../4.16.0/Reference/Conference.md)
   * [ConferenceLayout](../4.16.0/Reference/ConferenceLayout.md)
-  * [ConferenceListener](../4.16.0/Reference/ConferenceListener.md)
   * [Me](../4.16.0/Reference/Me.md)
   * [MediaStream](../4.16.0/Reference/MediaStream.md)
   * [MediaStreamAudioStatistics](../4.16.0/Reference/MediaStreamAudioStatistics.md)
@@ -120,3 +122,5 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [MindSDK](../4.16.0/Reference/MindSDK.md)
   * [Participant](../4.16.0/Reference/Participant.md)
   * [ParticipantRole](../4.16.0/Reference/ParticipantRole.md)
+  * [Session](../4.16.0/Reference/Session.md)
+  * [SessionListener](../4.16.0/Reference/SessionListener.md)

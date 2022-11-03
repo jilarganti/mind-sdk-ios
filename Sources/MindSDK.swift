@@ -4,7 +4,7 @@ import WebRTC
 /**
  * ***
  * MindSDK class is the entry point of Mind iOS SDK. It contains static methods for
- * [joining](x-source-tag://MindSDK.join) and [leaving](x-source-tag://MindSDK.exit) conferences, for getting
+ * [joining](x-source-tag://MindSDK.join2) and [leaving](x-source-tag://MindSDK.exit2) conferences, for getting
  * [camera](x-source-tag://MindSDK.getCamera) and [microphone](x-source-tag://MindSDK.getMicrophone), and for
  * [creating local media streams](x-source-tag://MindSDK.createMediaStream). But before you can do all this, the SDK
  * should be initialized:
@@ -30,6 +30,7 @@ public class MindSDK {
 
     public static let VERSION: String = "4.17.0-SNAPSHOT"
 
+    @available(*, deprecated, message: "This map should be removed in the Mind iOS SDK 5.0.0")
     private static var sessions = [Conference: Session]()
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
@@ -102,20 +103,35 @@ public class MindSDK {
     }
 
     /**
-     * Joins the conference on behalf of the participant with the specified token. The third argument is a listener
-     * which will be notified about all the changes in the  conference. The joining is an asynchronous operation,
-     * that's why this method returns a `Promise` that either resolves with a [Conference](x-source-tag://Conference)
-     * (if the operation succeeded) or rejects with an `Error` (if the operation failed).
+     * Establishes a participation session (aka joins the conference) on behalf of the participant with the specified
+     * token. The third argument is a listener which will be notified about all the changes in the conference. The
+     * establishment is an asynchronous operation, that's why this method returns a `Promise` that either resolves with
+     # a [participation session](x-source-tag://Session) (if the operation succeeded) or rejects with an
+     * `Error` (if the operation failed).
      *
      * - Parameter uri: The URI of the conference.
      * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
      * - Parameter listener: The listener that should notifications about all the changes in the conference.
      *
-     * - Returns: The promise that either resolves with a {@link Conference} or rejects with an `Error`.
+     * - Returns: The promise that either resolves with a a participation session or rejects with an `Error`.
      *
-     * - Tag: MindSDK.join
+     * - Tag: MindSDK.join2
      */
+    public static func join2(_ uri: String, _ token: String, _ listener: SessionListener!) -> Promise<Session> {
+        class DefaultSessionListener: SessionListener {}
+        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
+            preconditionFailure("Conference URI is malformed")
+        }
+        let session = Session(uri, token, SessionListenerWrapper(listener ?? DefaultSessionListener()))
+        return session.open().then({ conference in
+            sessions[conference] = session
+            return session
+        })
+    }
+
+    @available(*, deprecated, message: "Use MindSDK.join2 instead")
     public static func join(_ uri: String, _ token: String, _ listener: ConferenceListener!) -> Promise<Conference> {
+        print("MindSDK: MindSDK.join is deprecated and will be removed in the Mind iOS SDK 5.0.0")
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
             preconditionFailure("Conference URI is malformed")
         }
@@ -127,15 +143,22 @@ public class MindSDK {
     }
 
     /**
-     * Leaves the conference if it has been [joined](x-source-tag://MindSDK.join). The leaving is an idempotent
-     * synchronous operation. After the leaving the conference object itself and all other objects related to the
-     * conference aren't functional.
+     * Terminates an [established participation session](x-source-tag://MindSDK.join2) (aka leaves the conference). The
+     # termination is an idempotent synchronous operation. The session object itself and all other objects related to
+     # the session are not functional after the leaving.
      *
-     * - Parameter conference: The conference which we are leaving.
+     * - Parameter session: The participation session which should be terminated.
      *
-     * - Tag: MindSDK.exit
+     * - Tag: MindSDK.exit2
      */
+    public static func exit2(_ session: Session) {
+        sessions.removeValue(forKey: session.getConference())
+        session.close()
+    }
+
+    @available(*, deprecated, message: "Use MindSDK.exit2 instead")
     public static func exit(_ conference: Conference) {
+        print("MindSDK: MindSDK.exit is deprecated and will be removed in the Mind iOS SDK 5.0.0")
         if let session = sessions.removeValue(forKey: conference) {
             session.close()
         }
@@ -148,6 +171,85 @@ public class MindSDK {
         let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)!
         pc.delegate = pc
         return pc
+    }
+
+}
+
+@available(*, deprecated)
+class SessionListenerWrapper: ConferenceListener {
+
+    private let listener: SessionListener
+
+    init(_ listener: SessionListener) {
+        self.listener = listener
+    }
+
+    func onConferenceNameChanged(_ conference: Conference) {
+        listener.onConferenceNameChanged(conference)
+    }
+
+    func onConferenceRecordingStarted(_ conference: Conference) {
+        listener.onConferenceRecordingStarted(conference)
+    }
+
+    func onConferenceRecordingStopped(_ conference: Conference) {
+        listener.onConferenceRecordingStopped(conference)
+    }
+
+    func onConferenceEnded(_ conference: Conference) {
+        listener.onConferenceEnded(conference)
+    }
+
+    func onParticipantJoined(_ participant: Participant) {
+        listener.onParticipantJoined(participant)
+    }
+
+    func onParticipantExited(_ participant: Participant) {
+        listener.onParticipantExited(participant)
+    }
+
+    func onParticipantNameChanged(_ participant: Participant) {
+        listener.onParticipantNameChanged(participant)
+    }
+
+    func onParticipantPriorityChanged(_ participant: Participant) {
+        listener.onParticipantPriorityChanged(participant)
+    }
+
+    func onParticipantRoleChanged(_ participant: Participant) {
+        listener.onParticipantRoleChanged(participant)
+    }
+
+    func onParticipantMediaChanged(_ participant: Participant) {
+        listener.onParticipantMediaChanged(participant)
+    }
+
+    func onParticipantSecondaryMediaChanged(_ participant: Participant) {
+        listener.onParticipantSecondaryMediaChanged(participant)
+    }
+
+    func onMeExpelled(_ me: Me) {
+        listener.onMeExpelled(me)
+    }
+
+    func onMeNameChanged(_ me: Me) {
+        listener.onMeNameChanged(me)
+    }
+
+    func onMePriorityChanged(_ me: Me) {
+        listener.onMePriorityChanged(me)
+    }
+
+    func onMeRoleChanged(_ me: Me) {
+        listener.onMeRoleChanged(me)
+    }
+
+    func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
+        listener.onMeReceivedMessageFromApplication(me, message)
+    }
+
+    func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
+        listener.onMeReceivedMessageFromParticipant(me, message, participant)
     }
 
 }

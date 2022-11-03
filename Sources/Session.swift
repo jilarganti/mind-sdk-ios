@@ -2,8 +2,34 @@ import Foundation
 import UIKit
 import Promises
 
-// Thread-Safety: any public method (except `executeOnMainThread`) can be called on the main thread only, `executeOnMainThread` can be called on any thread
-class Session {
+/**
+ * ***
+ * Session class is used for representing a participation session of the [local participant](x-source-tag://Me). You
+ * can get a representation of the participation session only as a result of [joining](x-source-tag://MindSDK.join2) a
+ * conference on behalf of one of the participants. It stays valid till you leave the conference in one of three ways:
+ * [exit the conference at your own will](x-source-tag://MindSDK.exit2),
+ * [being expelled from the conference](x-source-tag://SessionListener.onMeExpelled) or
+ * [witness the end of the conference](x-source-tag://SessionListener.onConferenceEnded). Session class contains only
+ * method for getting the [conference](x-source-tag://Session.getConference):
+ *
+ * ```
+ * @IBOutlet var conferenceVideo: Video!
+ *
+ * ...
+ * let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
+ * let participantToken = "<PARTICIPANT_TOKEN>"
+ * let sessionListener = SessionListener()
+ * MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
+ *     let conference = session.getConference()
+ * })
+ * ```
+ *
+ * Thread-Safety: all public methods of Session class can be called on the main thread only. Calling these methods on
+ * another thread will result in an `Error` or undefined behavior.
+ *
+ *  - Tag: Session
+ */
+public class Session {
 
     private static let HTTP_CONNECTION_TIMEOUT_SECONDS: TimeInterval = 10
 
@@ -30,6 +56,17 @@ class Session {
         self.listener = listener
         self.destroyed = true
         self.notifications = [String]()
+    }
+
+    /**
+     * Returns the [Conference](x-source-tag://Conference).
+     *
+     * - Returns: The conference.
+     *
+     * - Tag: Session.getConference
+     */
+    public func getConference() -> Conference {
+        return conference
     }
 
     func getApplicationId() -> String {
@@ -122,6 +159,7 @@ class Session {
         destroyed = true
     }
 
+    // Thread-Safety: can be called on any thread
     func executeOnMainThread(_ function: @escaping () -> Void) {
         if (Thread.isMainThread) {
             if (!self.destroyed) {
@@ -137,6 +175,7 @@ class Session {
         }
     }
 
+    // Thread-Safety: can be called on any thread
     func scheduleOnMainThread(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
         let item = DispatchWorkItem(block: {
             if (!self.destroyed) {
@@ -147,6 +186,7 @@ class Session {
         return item
     }
 
+    // Thread-Safety: can be called on any thread
     func scheduleOnMainThreadWithFixedDelay(_ function: @escaping () -> Void, _ delayMs: Int) -> DispatchWorkItem {
         let result = DispatchWorkItem(block: {})
         var block: (() -> Void)! = nil
@@ -360,11 +400,11 @@ class Session {
     private func deleteModelItem(_ location: String) {
         if (location == "/") {
             let conference = self.conference!
-            MindSDK.exit(conference)
+            MindSDK.exit2(self)
             fireOnConferenceEnded(conference)
         } else if (location == "/participants/me") { // FIXME: We have to use `me` alias here because we can be expelled from the conference before joining is completed (i.e. before the actual ID of `me` is known)
             let conference = self.conference!
-            MindSDK.exit(conference)
+            MindSDK.exit2(self)
             fireOnMeExpelled(conference.getMe())
         } else if (location.starts(with: "/participants/")) {
             if let participant = conference.getParticipantById(String(location["/participants/".endIndex..<location.endIndex])) {

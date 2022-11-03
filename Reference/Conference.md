@@ -1,8 +1,8 @@
 # `class` Conference
 
 Conference class is used for representing a conferences from point of view of the [local participant](Me.md). You can
-get a representation of the conference only after [joining](MindSDK.md#static-joinuri-token-listener) it on behalf of
-one of the participants. Conference class contains methods for getting and setting parameters of the conference, for
+get a representation of the conference with [getConference](Session.md#getconference) method of [Session](Session.md)
+class. Conference class contains methods for getting and setting parameters of the conference, for
 [starting](#startrecording) and [stopping](#stoprecording) conference recording, for getting [local](#getme) and
 [remote](#getparticipants) participants, and for getting [conference media stream](#getmediastream):
 
@@ -11,13 +11,9 @@ one of the participants. Conference class contains methods for getting and setti
 
 ...
 
-let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
-let participantToken = "<PARTICIPANT_TOKEN>"
-let conferenceListener = ConferenceListener()
-MindSDK.join(conferenceURI, participantToken, conferenceListener).then({ me in
-    let conferenceStream = conference.getMediaStream()
-    self.conferenceVideo.setMediaStream(conferenceStream)
-})
+let conference = session.getConference()
+let conferenceStream = conference.getMediaStream()
+conferenceVideo.setMediaStream(conferenceStream)
 ```
 
 Thread-Safety: all methods of Conference class can be called on the main thread only. Calling these methods on another

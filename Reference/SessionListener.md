@@ -1,11 +1,11 @@
-# `class` ConferenceListener 
+# `class` SessionListener
 
-ConferenceListener can be used for getting notifications of all changes in the [Conference](Conference.md) made by the
+SessionListener can be used for getting notifications of all changes in the [Conference](Conference.md) made by the
 server part of your application and remote participants. For example, if one of the remote participants who played a
 role of a [moderator](ParticipantRole.md#moderator) changed the name of the conference, then
 [onConferenceNameChanged](#onconferencenamechangedconference) method of the listener would be called.
 
-Thread-Safety: all methods of ConferenceListener class are always called on the main thread.
+Thread-Safety: all methods of SessionListener class are always called on the main thread.
 
 ## onConferenceNameChanged(conference)
 
@@ -38,7 +38,7 @@ application or one of the remote participants who plays a role of a [moderator](
 
 This method is called when the conference is ended by the server part of your application. By the time of calling the
 conference object itself and all other objects related to the conference aren't functional (like after a call of
-[exit](MindSDK.md#static-exitconference) method of [MindSDK](MindSDK.md) class).
+[exit](MindSDK.md#static-exit2session) method of [MindSDK](MindSDK.md) class).
 
 **Parameters:**
 
@@ -111,7 +111,7 @@ This method is called when a remote participant starts or stops streaming his se
 
 This method is called when the local participant is expelled from the conference by the server part of your
 application. By the time of calling the conference object itself and all other objects related to the conference aren't
-functional (like after a call of [exit](MindSDK.md#static-exitconference) method of [MindSDK](MindSDK.md) class).
+functional (like after a call of [exit](MindSDK.md#static-exit2session) method of [MindSDK](MindSDK.md) class).
 
 **Parameters:**
 
