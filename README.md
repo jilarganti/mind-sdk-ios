@@ -62,7 +62,7 @@ class ConferenceViewController: UIViewController {
         let microphone = MindSDK.getMicrophone()
         let listener = new SessionListener()
         MindSDK.join2("<CONFERENCE_URI>", "<PARTICIPANT_TOKEN>", listener).then({ session in
-            let conference = session.getConterence()
+            let conference = session.getConference()
             let conferenceStream = conference.getMediaStream()
             self.conferenceVideo.setMediaStream(conferenceStream)
             let me = conference.getMe()
