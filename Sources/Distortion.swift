@@ -1,6 +1,6 @@
 import Foundation
 
-class Accident: CustomStringConvertible {
+class Distortion: CustomStringConvertible {
 
     private let mtid: String
     private let timestamp: Int64
@@ -8,7 +8,7 @@ class Accident: CustomStringConvertible {
 
     init(_ mtid: String) {
         self.mtid = mtid
-        self.timestamp = Int64(Date().timeIntervalSince1970 * 1000) - 1000 // An accident is always reported with one-second delay
+        self.timestamp = Int64(Date().timeIntervalSince1970 * 1000) - 1000 // A distortion is always reported with one-second delay
         self.duration = 1000
     }
 

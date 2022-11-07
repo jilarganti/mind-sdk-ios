@@ -1,9 +1,9 @@
 import WebRTC
 
-class AccidentRegistry {
+class DistortionRegistry {
 
     private var mtids: [String: Int64] = [:]
-    private var accidents: [String: Accident] = [:]
+    private var distortions: [String: Distortion] = [:]
     private var messages: [String] = []
 
     init() {}
@@ -16,25 +16,25 @@ class AccidentRegistry {
         mtids.removeValue(forKey: mtid)
     }
 
-    func registerAccident(_ mtid: String) {
+    func registerDistortion(_ mtid: String) {
         if (mtids[mtid] != nil && Int64(Date().timeIntervalSince1970 * 1000) - mtids[mtid]! > 3000) {
-            let accident: Accident! = accidents[mtid]
-            if (accident != nil) {
-                if (accident.prolong()) {
+            let distortion: Distortion! = distortions[mtid]
+            if (distortion != nil) {
+                if (distortion.prolong()) {
                     return
                 } else {
-                    messages.append(String(describing: accident))
+                    messages.append(String(describing: distortion))
                 }
             }
-            accidents[mtid] = Accident(mtid)
+            distortions[mtid] = Distortion(mtid)
         }
     }
 
     func report(_ dataChannel: RTCDataChannel) {
-        for (msid, accident) in accidents {
-            if (accident.isEnded()) {
-                messages.append(String(describing: accident))
-                accidents.removeValue(forKey: msid)
+        for (msid, distortion) in distortions {
+            if (distortion.isEnded()) {
+                messages.append(String(describing: distortion))
+                distortions.removeValue(forKey: msid)
             }
         }
         for message in messages {

@@ -26,7 +26,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private var subscriptions: [WebRtcSubscription]
 
-    private let accidentRegistry: AccidentRegistry
+    private let distortionRegistry: DistortionRegistry
 
     init(_ session: Session) {
         self.session = session
@@ -37,7 +37,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.dataChannelOpened = false
         self.transports = []
         self.subscriptions = []
-        self.accidentRegistry = AccidentRegistry()
+        self.distortionRegistry = DistortionRegistry()
     }
 
     var onOpened: (() -> Void) = {}
@@ -387,7 +387,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(consumer)
-            accidentRegistry.addMtid("\(consumer.getLabel())#audio");
+            distortionRegistry.addMtid("\(consumer.getLabel())#audio");
             open()
         }
     }
@@ -396,7 +396,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setAudioConsumer(nil)
-            accidentRegistry.removeMtid("\(consumer.getLabel())#audio");
+            distortionRegistry.removeMtid("\(consumer.getLabel())#audio");
             consumer.onAudioBuffer(nil)
             open()
         }
@@ -406,7 +406,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(consumer)
-            accidentRegistry.addMtid("\(consumer.getLabel())#video");
+            distortionRegistry.addMtid("\(consumer.getLabel())#video");
             open()
         }
     }
@@ -415,7 +415,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (!destroyed) {
             let subscription = getSubscription(consumer)
             subscription.setVideoConsumer(nil)
-            accidentRegistry.removeMtid("\(consumer.getLabel())#video");
+            distortionRegistry.removeMtid("\(consumer.getLabel())#video");
             consumer.onVideoBuffer(nil)
             open()
         }
@@ -563,16 +563,16 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             stream.updateStatistics(report, self.transports)
                             if (report != nil) {
                                 if (subscription.getAudioConsumer() != nil && stream.getAudioStatistics().getRate() < 40_000) {
-                                    self.accidentRegistry.registerAccident("\(subscription.getAudioConsumer().getLabel())#audio")
+                                    self.distortionRegistry.registerDistortion("\(subscription.getAudioConsumer().getLabel())#audio")
                                 }
                                 if (subscription.getVideoConsumer() != nil && stream.getVideoStatistics().getRate() < 1) {
-                                    self.accidentRegistry.registerAccident("\(subscription.getVideoConsumer().getLabel())#video")
+                                    self.distortionRegistry.registerDistortion("\(subscription.getVideoConsumer().getLabel())#video")
                                 }
                             }
                         }
                     }
                     if (self.dataChannelOpened) {
-                        self.accidentRegistry.report(self.dataChannel)
+                        self.distortionRegistry.report(self.dataChannel)
                     }
                     self.oldStatistics = newStatistics
                 }
