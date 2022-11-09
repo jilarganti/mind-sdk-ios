@@ -128,8 +128,8 @@ public class MediaStream: Hashable {
 
     /**
      * Returns the latest [audio statistics](x-source-tag://MediaStreamAudioStatistics) of the media stream. The
-     * statistics consists of instant and cumulative measures of the network connection which is currently used for
-     * transmitting the audio of the media stream.
+     * statistics consists of instant measures of the network connection which is currently used for transmitting the
+     * audio of the media stream.
      *
      * - Returns: The latest audio statistics of the media stream.
      *
@@ -141,8 +141,8 @@ public class MediaStream: Hashable {
 
     /**
      * Returns the latest [video statistics](x-source-tag://MediaStreamVideoStatistics) of the media stream. The
-     * statistics consists of instant and cumulative measures of the network connection which is currently used for
-     * transmitting the video of the media stream.
+     * statistics consists of instant measures of the network connection which is currently used for transmitting the
+     * video of the media stream.
      *
      * - Returns: The latest video statistics of the media stream.
      *

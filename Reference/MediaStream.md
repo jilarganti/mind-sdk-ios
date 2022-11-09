@@ -78,8 +78,7 @@ is unlimited.
 ## getAudioStatistics()
 
 Returns the latest [audio statistics](MediaStreamAudioStatistics.md) of the media stream. The statistics consists of
-instant and cumulative measures of the network connection which is currently used for transmitting the audio of the
-media stream.
+instant measures of the network connection which is currently used for transmitting the audio of the media stream.
 
 **Returns:**
 
@@ -88,8 +87,7 @@ media stream.
 ## getVideoStatistics()
 
 Returns the latest [video statistics](MediaStreamVideoStatistics.md) of the media stream. The statistics consists of
-instant and cumulative measures of the network connection which is currently used for transmitting the video of the
-media stream.
+instant measures of the network connection which is currently used for transmitting the video of the media stream.
 
 **Returns:**
 
