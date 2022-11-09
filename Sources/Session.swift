@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import Promises
+import WebRTC
 
 /**
  * ***
@@ -50,12 +51,15 @@ public class Session {
 
     private var notifications: [String]
 
+    private var statistics: SessionStatistics
+
     init(_ uri: String, _ token: String, _ listener: ConferenceListener) {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.token = token
         self.listener = listener
         self.destroyed = true
         self.notifications = [String]()
+        self.statistics = SessionStatistics("none", "none", 0, "none", 0)
     }
 
     /**
@@ -67,6 +71,18 @@ public class Session {
      */
     public func getConference() -> Conference {
         return conference
+    }
+
+    /**
+     * Returns the latest [statistics](x-source-tag://SessionStatistics) of the session. The statistics consists of
+     * instant measures of the underlying network connection of the session.
+     *
+     * - Returns: The latest statistics of the session.
+     *
+     * - Tag: Session.getStatistics
+     */
+    public func getStatistics() -> SessionStatistics {
+        return statistics
     }
 
     func getApplicationId() -> String {
@@ -144,6 +160,7 @@ public class Session {
     }
 
     func close() {
+        statistics = SessionStatistics("none", "none", 0, "none", 0)
         if (recoveryWorkItem != nil) {
             recoveryWorkItem.cancel()
             recoveryWorkItem = nil
@@ -331,6 +348,36 @@ public class Session {
 
     func fireOnMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
         listener.onMeReceivedMessageFromParticipant(me, message, participant)
+    }
+
+    func updateStatistics(_ report: RTCStatisticsReport!) {
+        if (report != nil) {
+            var selectedCandidatePair: RTCStatistics! = nil
+            var localCandidate: RTCStatistics! = nil
+            var remoteCandidate: RTCStatistics! = nil
+            for stats in report!.statistics.values {
+                switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                    case "nil-transport":
+                        if (stats.values["selectedCandidatePairId"] != nil) {
+                            selectedCandidatePair = report!.statistics[stats.values["selectedCandidatePairId"] as! String]
+                            if (selectedCandidatePair != nil) {
+                                localCandidate = report!.statistics[selectedCandidatePair.values["localCandidateId"] as! String]
+                                remoteCandidate = report!.statistics[selectedCandidatePair.values["remoteCandidateId"] as! String]
+                            }
+                        }
+                    default:
+                        break
+                }
+            }
+            if (selectedCandidatePair != nil && localCandidate != nil && remoteCandidate != nil) {
+                self.statistics = SessionStatistics(localCandidate.values["protocol"] as! String,
+                                                    localCandidate.values["ip"] as! String,
+                                                    localCandidate.values["port"] as! UInt16,
+                                                    remoteCandidate.values["ip"] as! String,
+                                                    remoteCandidate.values["port"] as! UInt16)
+            }
+        }
+
     }
 
     private func updateEntireModel(_ dto: [String: Any]) {

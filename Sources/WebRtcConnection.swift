@@ -496,8 +496,9 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func updateStatistics() {
-        var newStatistics: [String: Int64] = [:]
+        let newStatistics: [String: Int64] = [:]
         if (oldStatistics == nil) {
+            session.updateStatistics(nil)
             if (primaryPublication.getStream() != nil) {
                 primaryPublication.getStream().updateStatistics(nil, transports)
             }
@@ -523,6 +524,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             gettingStatsPromise.then({ report in
                 if (self.pc == PC) {
+                    // TODO: This `if` should be removed in the Mind iOS SDK 5.0.0.
                     if (report != nil) {
                         var selectedCandidatePair: RTCStatistics! = nil
                         var localCandidate: RTCStatistics! = nil
@@ -551,6 +553,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             }
                         }
                     }
+                    self.session.updateStatistics(report);
                     if (self.primaryPublication.getStream() != nil) {
                         self.primaryPublication.getStream().updateStatistics(report, self.transports)
                     }

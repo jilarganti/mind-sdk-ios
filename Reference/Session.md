@@ -24,3 +24,12 @@ Returns the [conference](Conference.md).
 **Returns:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;The conference.
+
+## getStatistics()
+
+Returns the latest [statistics](SessionStatistics.md) of the session. The statistics consists of instant measures of
+the underlying network connection of the session.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The latest statistics of the session
