@@ -225,14 +225,6 @@ public class MediaStream: Hashable {
         }
     }
 
-    func onAudioStatistics(_ audioStatistics: MediaStreamAudioStatistics) {
-        self.audioStatistics = audioStatistics
-    }
-
-    func onVideoStatistics(_ videoStatistics: MediaStreamVideoStatistics) {
-        self.videoStatistics = videoStatistics
-    }
-
     func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
         if (audioConsumers.updateValue(volume, forKey: consumer as! AnyHashable) == nil) {
             if (audioConsumers.count == 1 && audioSupplier != nil) {
@@ -507,10 +499,10 @@ public class MediaStream: Hashable {
                 }
             }
             if (audioSupplier != nil && audioConsumers.count > 0) {
-                onAudioStatistics(audioStatistics)
+                self.audioStatistics = audioStatistics
             }
             if (videoSupplier != nil && videoConsumers.count > 0) {
-                onVideoStatistics(videoStatistics)
+                self.videoStatistics = videoStatistics
             }
             oldStatistics = newStatistics
         }
