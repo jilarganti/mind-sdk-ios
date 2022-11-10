@@ -10,8 +10,9 @@ import WebRTC
  * conference on behalf of one of the participants. It stays valid till you leave the conference in one of three ways:
  * [exit the conference at your own will](x-source-tag://MindSDK.exit2),
  * [being expelled from the conference](x-source-tag://SessionListener.onMeExpelled) or
- * [witness the end of the conference](x-source-tag://SessionListener.onConferenceEnded). Session class contains only
- * method for getting the [conference](x-source-tag://Session.getConference):
+ * [witness the end of the conference](x-source-tag://SessionListener.onConferenceEnded). Session class contains
+ * methods for getting the [conference](x-source-tag://Session.getConference) and
+ * [session statistics](x-source-tag://Session.getStatistics):
  *
  * ```
  * @IBOutlet var conferenceVideo: Video!
@@ -22,6 +23,7 @@ import WebRTC
  * let sessionListener = SessionListener()
  * MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
  *     let conference = session.getConference()
+ *     let sessionStatistics = session.getStatistics()
  * })
  * ```
  *
