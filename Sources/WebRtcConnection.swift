@@ -632,17 +632,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         }
         for i in 0..<parameters.encodings.count {
             parameters.encodings[i].isActive = false
-            parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, parameters.encodings.count - 1 - i) as NSNumber
+            parameters.encodings[i].scaleResolutionDownBy = 1
             parameters.encodings[i].maxBitrateBps = 0
         }
         var totalMaxBitrate: Decimal = 0
-        for i in (0..<videoBuffer.getAdaptivity()).reversed() {
-            let maxBitrate = Decimal(videoBuffer.getBitrate()) / p * pow(4, videoBuffer.getAdaptivity() - 1 - i)
+        for i in 0..<videoBuffer.getAdaptivity() {
+            let maxBitrate = Decimal(videoBuffer.getBitrate()) / p * pow(4, i)
             totalMaxBitrate += maxBitrate
-            if (i == videoBuffer.getAdaptivity() - 1 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
-                let j = parameters.encodings.count - 1 - i
-                parameters.encodings[j].isActive = true
-                parameters.encodings[j].maxBitrateBps = maxBitrate as NSNumber
+            if (i == 0 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
+                parameters.encodings[i].isActive = true
+                parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
+                parameters.encodings[i].maxBitrateBps = maxBitrate as NSNumber
             }
         }
         // FIXME: In case of CPU overloading we prefer VP8 encoder to maintain resolution because otherwise if `scale`
