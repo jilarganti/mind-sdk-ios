@@ -590,24 +590,24 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func createVideoTransceiverInit() -> RTCRtpTransceiverInit {
-        let highRtpEncodingParameters = RTCRtpEncodingParameters()
-        highRtpEncodingParameters.rid = "h"
-        highRtpEncodingParameters.isActive = false
-        highRtpEncodingParameters.scaleResolutionDownBy = 1.0
-        highRtpEncodingParameters.bitratePriority = 1.0
-        highRtpEncodingParameters.networkPriority = .low
-        let mediumRtpEncodingParameters = RTCRtpEncodingParameters()
-        mediumRtpEncodingParameters.rid = "m"
-        mediumRtpEncodingParameters.isActive = false
-        mediumRtpEncodingParameters.scaleResolutionDownBy = 2.0
-        mediumRtpEncodingParameters.bitratePriority = 1.0
-        mediumRtpEncodingParameters.networkPriority = .low
         let lowRtpEncodingParameters = RTCRtpEncodingParameters()
         lowRtpEncodingParameters.rid = "l"
         lowRtpEncodingParameters.isActive = false
         lowRtpEncodingParameters.scaleResolutionDownBy = 4.0
         lowRtpEncodingParameters.bitratePriority = 1.0
         lowRtpEncodingParameters.networkPriority = .low
+        let mediumRtpEncodingParameters = RTCRtpEncodingParameters()
+        mediumRtpEncodingParameters.rid = "m"
+        mediumRtpEncodingParameters.isActive = false
+        mediumRtpEncodingParameters.scaleResolutionDownBy = 2.0
+        mediumRtpEncodingParameters.bitratePriority = 1.0
+        mediumRtpEncodingParameters.networkPriority = .low
+        let highRtpEncodingParameters = RTCRtpEncodingParameters()
+        highRtpEncodingParameters.rid = "h"
+        highRtpEncodingParameters.isActive = false
+        highRtpEncodingParameters.scaleResolutionDownBy = 1.0
+        highRtpEncodingParameters.bitratePriority = 1.0
+        highRtpEncodingParameters.networkPriority = .low
         let videoTransceiverInit = RTCRtpTransceiverInit()
         videoTransceiverInit.direction = .inactive
         videoTransceiverInit.sendEncodings = [ lowRtpEncodingParameters, mediumRtpEncodingParameters, highRtpEncodingParameters ]
@@ -679,15 +679,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
                     // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
                     if (!localSdpSections[i].contains("\r\na=simulcast")) {
-                        localSdpSections[i] = localSdpSections[i] + "a=rid:h send\r\na=rid:m send\r\na=rid:l send\r\na=simulcast:send h;~m;~l\r\n"
+                        localSdpSections[i] = localSdpSections[i] + "a=rid:l send\r\na=rid:m send\r\na=rid:h send\r\na=simulcast:send ~l;~m;h\r\n"
                     }
-                    // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
-                    // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
-                    // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
-                    // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
-                    // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-                    // That's why we have to reverse RIDs in local SDP before sending it to Mind API.
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:send (~?l);(~?m);(~?h)", with: "\r\na=simulcast:send $3;$2;$1", options: .regularExpression)
                 }
             }
             for i in  6..<localSdpSections.count {
@@ -722,19 +715,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
                 // have to remove all simulcast attributes from the answer SDP, if they were added to the offer SDP.
                 if (!localSdpSections[i].contains("\r\na=simulcast")) {
-                    remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[hml]|simulcast).*", with: "", options: .regularExpression)
+                    remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[lmh]|simulcast).*", with: "", options: .regularExpression)
                 }
                 // FIXME: Any attempt to set remote SDP which contains `b=TIAS` line(s) in any `m=video` section (even
                 // if it corresponds to receiving or video) forces WebRTC library to pause (for a while) medium & high
                 // simulcast substreams of all videos which we are sending.
                 remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\nb=TIAS:.*", with: "", options: .regularExpression)
-                // FIXME: According to <https://tools.ietf.org/html/draft-ietf-mmusic-sdp-simulcast-14#section-5.2>
-                // RIDs in `a=simulcast` attribute should be listed in order of preference (from the most preferred to
-                // the least preferred), but WebRTC library supports only reverse order and any attempt to use the
-                // order described in the RFC, would end up with a failure of VP8 encoder during initialization due to
-                // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-                // That's why we have to reverse RIDs in remote SDP after receiving it from Mind API.
-                remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=simulcast:recv (~?h);(~?m);(~?l)", with: "\r\na=simulcast:recv $3;$2;$1", options: .regularExpression)
             }
         }
         return remoteSdpSections.joined()
