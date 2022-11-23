@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */; };
 		C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */; };
+		C115B24F292D129200C984BC /* CameraFacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C115B24E292D129200C984BC /* CameraFacing.swift */; };
 		C13C578327E242D900A17B6E /* DistortionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13C578227E242D900A17B6E /* DistortionRegistry.swift */; };
 		C13C578527E242F000A17B6E /* Distortion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13C578427E242F000A17B6E /* Distortion.swift */; };
 		C1439E6B2913BC7800548B88 /* SessionListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1439E6A2913BC7800548B88 /* SessionListener.swift */; };
@@ -68,6 +69,7 @@
 /* Begin PBXFileReference section */
 		C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioStatistics.swift; sourceTree = "<group>"; };
 		C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoStatistics.swift; sourceTree = "<group>"; };
+		C115B24E292D129200C984BC /* CameraFacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFacing.swift; sourceTree = "<group>"; };
 		C13C578227E242D900A17B6E /* DistortionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistortionRegistry.swift; sourceTree = "<group>"; };
 		C13C578427E242F000A17B6E /* Distortion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Distortion.swift; sourceTree = "<group>"; };
 		C1439E6A2913BC7800548B88 /* SessionListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListener.swift; sourceTree = "<group>"; };
@@ -154,6 +156,7 @@
 			children = (
 				C176BEA924AC929400A0AB46 /* Audio.swift */,
 				C15BE52A22F2080A0035CD11 /* Camera.swift */,
+				C115B24E292D129200C984BC /* CameraFacing.swift */,
 				C15BE53A22F2080B0035CD11 /* Conference.swift */,
 				C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */,
 				C15BE52822F2080A0035CD11 /* ConferenceListener.swift */,
@@ -311,6 +314,7 @@
 				C13C578527E242F000A17B6E /* Distortion.swift in Sources */,
 				C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */,
 				C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */,
+				C115B24F292D129200C984BC /* CameraFacing.swift in Sources */,
 				C1439E6B2913BC7800548B88 /* SessionListener.swift in Sources */,
 				C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */,
 				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,

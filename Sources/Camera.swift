@@ -12,11 +12,11 @@ import Promises
  *
  * ```
  * let camera = MindSDK.getCamera()
+ * camera.set(facing: .USER)
  * camera.set(width: 1280, height: 720)
  * camera.set(fps: 25)
  * camera.set(bitrate: 2500000)
  * camera.set(adaptivity: 3)
- * camera.set(facing: .front)
  * let myStream = MindSDK.createMediaStream(nil, camera)
  * me.setMediaStream(myStream)
  * camera.acquire().catch({ error in
@@ -39,7 +39,7 @@ public class Camera: MediaStreamVideoSupplier {
     private var cameraCapturer: RTCCameraVideoCapturer!
     private var videoTrack: RTCVideoTrack!
 
-    private var facing: AVCaptureDevice.Position = .front
+    private var facing: CameraFacing = .USER
     private var width: Int32 = 640
     private var height: Int32 = 360
     private var fps: Int = 30
@@ -59,10 +59,7 @@ public class Camera: MediaStreamVideoSupplier {
      *
      * - Tag: Camera.setFacing
      */
-    public func set(facing: AVCaptureDevice.Position) {
-        if (facing == .unspecified) {
-            preconditionFailure("Invalid facing value: \(facing)")
-        }
+    public func set(facing: CameraFacing) {
         if (self.facing != facing) {
             self.facing = facing
             if (videoTrack != nil) {
@@ -71,6 +68,15 @@ public class Camera: MediaStreamVideoSupplier {
                 fireVideoBuffer()
             }
         }
+    }
+
+    @available(*, deprecated, message: "Use Camera.set(CameraFacing) instead")
+    public func set(facing: AVCaptureDevice.Position) {
+        print("MindSDK: Camera.set(AVCaptureDevice.Position) is deprecated and will be removed in the Mind iOS SDK 5.0.0")
+        if (facing == .unspecified) {
+            preconditionFailure("Invalid facing value: \(facing)")
+        }
+        set(facing: facing == .front ? .USER : .ENVIRONMENT)
     }
 
     /**
@@ -244,7 +250,7 @@ public class Camera: MediaStreamVideoSupplier {
     private func getCamera() -> AVCaptureDevice {
         let cameras = RTCCameraVideoCapturer.captureDevices()
         for camera in cameras {
-            if camera.position == facing {
+            if camera.position == (facing == .USER ? .front : .back) {
                 return camera
             }
         }

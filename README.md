@@ -110,6 +110,7 @@ disable Bitcode in `Build Settings` of your project, or rebuild the library with
 This is an index of all components (classes, protocols and enumerations) of Mind iOS SDK.
 
   * [Camera](../4.17.0/Reference/Camera.md)
+  * [CameraFacing](../4.17.0/Reference/CameraFacing.md)
   * [Conference](../4.17.0/Reference/Conference.md)
   * [ConferenceLayout](../4.17.0/Reference/ConferenceLayout.md)
   * [Me](../4.17.0/Reference/Me.md)

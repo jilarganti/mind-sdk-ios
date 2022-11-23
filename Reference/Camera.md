@@ -8,11 +8,11 @@ source of video for local [MediaStream](MediaStream.md).
 
 ```swift
 let camera = MindSDK.getCamera()
+camera.set(facing: .USER)
 camera.set(width: 1280, height: 720)
 camera.set(fps: 25)
 camera.set(bitrate: 2500000)
 camera.set(adaptivity: 3)
-camera.set(facing: .front)
 let myStream = MindSDK.createMediaStream(nil, camera)
 me.setMediaStream(myStream)
 camera.acquire().catch({ error in
@@ -25,8 +25,10 @@ thread will result in an `Error` or undefined behavior.
  
 ## set(facing)
 
-Sets the facing of the camera. The facing of the camera is an actual camera device which the camera should use for
-capturing video. The facing can be changed at any moment regardless whether the camera is acquired or not.
+Sets the facing of the camera. The facing of the camera is a direction which the camera can be pointed to. Front and
+back cameras on smartphones (and other mobile devices) are usually combined into a single multi-facing camera which is
+represented with a single instance of `Camera` class. The facing of any multi-facing camera can be changed at any
+moment regardless whether the camera is acquired or not.
 
 **Parameters:**
 
