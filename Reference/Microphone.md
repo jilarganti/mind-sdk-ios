@@ -43,4 +43,4 @@ started, this method returns already resolved `Promise`.
 
 Stops microphone recording. This is a synchronous operation which assumes revoking the previously distributed
 microphone's audio and releasing the underlying microphone device. The stopping is idempotent: the method does nothing
-if the microphone is not acquired.
+if the microphone is not acquired, but it would fail if it was called in the middle of acquisition.

@@ -38,6 +38,7 @@ public class Camera: MediaStreamVideoSupplier {
     private var videoSource: RTCVideoSource!
     private var cameraCapturer: RTCCameraVideoCapturer!
     private var videoTrack: RTCVideoTrack!
+    private var acquiringPromise: Promise<Void>!
 
     private var facing: CameraFacing = .USER
     private var width: Int32 = 640
@@ -191,29 +192,32 @@ public class Camera: MediaStreamVideoSupplier {
      * - Tag: Camera.acquire
      */
     public func acquire() -> Promise<Void> {
-        if (videoTrack != nil) {
-            return Promise(())
+        if (acquiringPromise == nil) {
+            if (AVCaptureDevice.authorizationStatus(for: .video) != .authorized) {
+                return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire camera: permission denied"]))
+            }
+            videoSource = peerConnectionFactory.videoSource()
+            cameraCapturer = RTCCameraVideoCapturer(delegate: videoSource)
+            let captureFormat = chooseCaptureFormat();
+            cameraCapturer.startCapture(with: getCamera(), format: captureFormat, fps: fps)
+            videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
+            fireVideoBuffer()
+            acquiringPromise = Promise(())
         }
-        if (AVCaptureDevice.authorizationStatus(for: .video) != .authorized) {
-            return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire camera: permission denied"]))
-        }
-        videoSource = peerConnectionFactory.videoSource()
-        cameraCapturer = RTCCameraVideoCapturer(delegate: videoSource)
-        let captureFormat = chooseCaptureFormat();
-        cameraCapturer.startCapture(with: getCamera(), format: captureFormat, fps: fps)
-        videoTrack = peerConnectionFactory.videoTrack(with: videoSource, trackId: UUID().uuidString)
-        fireVideoBuffer()
-        return Promise(())
+        return acquiringPromise
     }
 
     /**
      * Stops camera capturing. This is a synchronous operation which assumes revoking the previously distributed
      * camera's video and releasing the underlying camera device. The stopping is idempotent: the method does nothing
-     * if the camera is not acquired.
+     * if the camera is not acquired, but it would fail if it was called in the middle of acquisition.
      *
      * - Tag: Camera.release
      */
     public func release() {
+        if (acquiringPromise != nil && videoTrack == nil) {
+            preconditionFailure("Can't release camera in the middle of acquisition")
+        }
         if (videoTrack != nil) {
             for consumer in consumers {
                 consumer.onVideoBuffer(nil)
@@ -224,6 +228,7 @@ public class Camera: MediaStreamVideoSupplier {
             videoSource = nil
             scale = 1.0
         }
+        acquiringPromise = nil
     }
 
     public func addVideoConsumer(_ consumer: MediaStream) {

@@ -31,6 +31,7 @@ public class Microphone: MediaStreamAudioSupplier {
 
     private var audioSource: RTCAudioSource!
     private var audioTrack: RTCAudioTrack!
+    private var acquiringPromise: Promise<Void>!
 
     private var muted: Bool
 
@@ -50,7 +51,7 @@ public class Microphone: MediaStreamAudioSupplier {
      */
     public func set(muted: Bool) {
         if (self.muted != muted) {
-            self.muted = muted;
+            self.muted = muted
             if (audioTrack != nil) {
                 audioTrack.isEnabled = !muted
             }
@@ -69,27 +70,30 @@ public class Microphone: MediaStreamAudioSupplier {
      * - Tag: Microphone.acquire
      */
     public func acquire() -> Promise<Void> {
-        if (audioTrack != nil) {
-            return Promise(())
+        if (acquiringPromise == nil) {
+            if (AVAudioSession.sharedInstance().recordPermission != .granted) {
+                return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
+            }
+            audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
+            audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
+            audioTrack.isEnabled = !muted
+            fireAudioBuffer()
+            acquiringPromise = Promise(())
         }
-        if (AVAudioSession.sharedInstance().recordPermission != .granted) {
-            return Promise(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Can't acquire microphone: permission denied"]))
-        }
-        audioSource = peerConnectionFactory.audioSource(with: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil))
-        audioTrack = peerConnectionFactory.audioTrack(with: audioSource, trackId: UUID().uuidString)
-        audioTrack.isEnabled = !muted
-        fireAudioBuffer()
-        return Promise(())
+        return acquiringPromise
     }
 
     /**
      * Stops microphone recording. This is a synchronous operation which assumes revoking the previously distributed
      * microphone's audio and releasing the underlying microphone device. The stopping is idempotent: the method does
-     * nothing if the microphone is not acquired.
+     * nothing if the microphone is not acquired, but it would fail if it was called in the middle of acquisition.
      *
      * - Tag: Microphone.release
      */
     public func release() {
+        if (acquiringPromise != nil && audioTrack == nil) {
+            preconditionFailure("Can't release microphone in the middle of acquisition")
+        }
         if (audioTrack != nil) {
             for consumer in consumers {
                 consumer.onAudioBuffer(nil)
@@ -97,6 +101,7 @@ public class Microphone: MediaStreamAudioSupplier {
             audioTrack = nil
             audioSource = nil
         }
+        acquiringPromise = nil
     }
 
     public func addAudioConsumer(_ consumer: MediaStream) {
