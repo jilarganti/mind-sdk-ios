@@ -28,16 +28,16 @@ in SFU or MCU mode. The SFU mode assumes that primary and secondary media stream
 — each media stream separately, while in MCU mode audio and video of all participants are mixed inside Mind API
 (according to the desired layout) and received as a single media stream.
 
-Mind iOS SDK allows iOS-applications to [join](../4.18.0/reference/MindSDK.md#static-join2uri-token-listener)
+Mind iOS SDK allows iOS-applications to [join](../4.19.0/reference/MindSDK.md#static-join2uri-token-listener)
 conferences on behalf of participants only. A successful joining attempt results in getting an object of
-[Session](../4.18.0/reference/Session.md) class, which represents a participation session. The conference (which
+[Session](../4.19.0/reference/Session.md) class, which represents a participation session. The conference (which
 iOS-application is participating in) is represented with an object of
-[Conference](../4.18.0/reference/Conference.md) class, whereas participants can be represented as objects of either
-[Participant](../4.18.0/reference/Participant.md) or [Me](../4.16.0/reference/Me.md) class. The latter is used for
+[Conference](../4.19.0/reference/Conference.md) class, whereas participants can be represented as objects of either
+[Participant](../4.19.0/reference/Participant.md) or [Me](../4.16.0/reference/Me.md) class. The latter is used for
 representing the participant on behalf of whom iOS-application is participating in the conference (aka the local
 participant), the former — for all other participants (aka the remote participants). Messages are represented with
 standard [String](https://developer.apple.com/documentation/swift/string) objects, whereas media streams are
-represented with instances of [MediaStream](../4.18.0/reference/MediaStream.md) class.
+represented with instances of [MediaStream](../4.19.0/reference/MediaStream.md) class.
 
 # Supported Devices
 
@@ -90,7 +90,7 @@ your application, just add the following lines to `target` section in `Podfile`:
 ```config
 use_frameworks!
 
-pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '4.18.0'
+pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '4.19.0'
 
 post_install do |installer|
     installer.pods_project.targets.each do |target|
@@ -109,21 +109,21 @@ disable Bitcode in `Build Settings` of your project, or rebuild the library with
 
 This is an index of all components (classes, protocols and enumerations) of Mind iOS SDK.
 
-  * [Camera](../4.18.0/Reference/Camera.md)
-  * [CameraFacing](../4.18.0/Reference/CameraFacing.md)
-  * [Conference](../4.18.0/Reference/Conference.md)
-  * [ConferenceLayout](../4.18.0/Reference/ConferenceLayout.md)
-  * [Me](../4.18.0/Reference/Me.md)
-  * [MediaStream](../4.18.0/Reference/MediaStream.md)
-  * [MediaStreamAudioConsumer](../4.18.0/reference/MediaStreamAudioConsumer.md)
-  * [MediaStreamAudioStatistics](../4.18.0/Reference/MediaStreamAudioStatistics.md)
-  * [MediaStreamAudioSupplier](../4.18.0/Reference/MediaStreamAudioSupplier.md)
-  * [MediaStreamVideoConsumer](../4.18.0/reference/MediaStreamVideoConsumer.md)
-  * [MediaStreamVideoStatistics](../4.18.0/Reference/MediaStreamVideoStatistics.md)
-  * [MediaStreamVideoSupplier](../4.18.0/Reference/MediaStreamVideoSupplier.md)
-  * [Microphone](../4.18.0/Reference/Microphone.md)
-  * [MindSDK](../4.18.0/Reference/MindSDK.md)
-  * [Participant](../4.18.0/Reference/Participant.md)
-  * [ParticipantRole](../4.18.0/Reference/ParticipantRole.md)
-  * [Session](../4.18.0/Reference/Session.md)
-  * [SessionListener](../4.18.0/Reference/SessionListener.md)
+  * [Camera](../4.19.0/Reference/Camera.md)
+  * [CameraFacing](../4.19.0/Reference/CameraFacing.md)
+  * [Conference](../4.19.0/Reference/Conference.md)
+  * [ConferenceLayout](../4.19.0/Reference/ConferenceLayout.md)
+  * [Me](../4.19.0/Reference/Me.md)
+  * [MediaStream](../4.19.0/Reference/MediaStream.md)
+  * [MediaStreamAudioConsumer](../4.19.0/reference/MediaStreamAudioConsumer.md)
+  * [MediaStreamAudioStatistics](../4.19.0/Reference/MediaStreamAudioStatistics.md)
+  * [MediaStreamAudioSupplier](../4.19.0/Reference/MediaStreamAudioSupplier.md)
+  * [MediaStreamVideoConsumer](../4.19.0/reference/MediaStreamVideoConsumer.md)
+  * [MediaStreamVideoStatistics](../4.19.0/Reference/MediaStreamVideoStatistics.md)
+  * [MediaStreamVideoSupplier](../4.19.0/Reference/MediaStreamVideoSupplier.md)
+  * [Microphone](../4.19.0/Reference/Microphone.md)
+  * [MindSDK](../4.19.0/Reference/MindSDK.md)
+  * [Participant](../4.19.0/Reference/Participant.md)
+  * [ParticipantRole](../4.19.0/Reference/ParticipantRole.md)
+  * [Session](../4.19.0/Reference/Session.md)
+  * [SessionListener](../4.19.0/Reference/SessionListener.md)
