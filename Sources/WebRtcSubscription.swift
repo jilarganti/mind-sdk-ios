@@ -2,41 +2,32 @@ import WebRTC
 
 class WebRtcSubscription {
 
-    private var audioTransceiver: RTCRtpTransceiver!
-    private var videoTransceiver: RTCRtpTransceiver!
-    private var audioConsumer: MediaStream!
-    private var videoConsumer: MediaStream!
+    private let type: RTCRtpMediaType
+    private var transceiver: RTCRtpTransceiver!
+    private var consumer: MediaStream!
 
-    func getAudioTransceiver() -> RTCRtpTransceiver! {
-        return audioTransceiver
+    init(_ type: RTCRtpMediaType) {
+        self.type = type
     }
 
-    func setAudioTransceiver(_ audioTransceiver: RTCRtpTransceiver!) {
-        self.audioTransceiver = audioTransceiver
+    func getType() -> RTCRtpMediaType {
+        return type
     }
 
-    func getVideoTransceiver() -> RTCRtpTransceiver! {
-        return videoTransceiver
+    func getTransceiver() -> RTCRtpTransceiver! {
+        return transceiver
     }
 
-    func setVideoTransceiver(_ videoTransceiver: RTCRtpTransceiver!) {
-        self.videoTransceiver = videoTransceiver
+    func setTransceiver(_ transceiver: RTCRtpTransceiver!) {
+        self.transceiver = transceiver
     }
 
-    func getAudioConsumer() -> MediaStream! {
-        return audioConsumer
+    func getConsumer() -> MediaStream! {
+        return consumer
     }
 
-    func setAudioConsumer(_ audioConsumer: MediaStream!) {
-        self.audioConsumer = audioConsumer
-    }
-
-    func getVideoConsumer() -> MediaStream! {
-        return videoConsumer
-    }
-
-    func setVideoConsumer(_ videoConsumer: MediaStream!) {
-        self.videoConsumer = videoConsumer
+    func setConsumer(_ consumer: MediaStream!) {
+        self.consumer = consumer
     }
 
 }

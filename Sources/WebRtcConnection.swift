@@ -181,11 +181,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 if (secondaryPublication.getStream() != nil) {
                     secondaryPublication.getStream().resetStatistics()
                 }
-                for subscription in subscriptions {
-                    if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
-                        let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                        stream.resetStatistics()
-                    }
+                for stream in Set(subscriptions.filter({ subscription in subscription.getConsumer() != nil }).map({ subscription in subscription.getConsumer()!})) {
+                    stream.resetStatistics()
                 }
                 oldStatistics = nil
                 updateStatistics()
@@ -240,27 +237,20 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             let inactive = RTCRtpTransceiverInit()
             inactive.direction = .inactive
             for subscription in subscriptions {
-                if (subscription.getAudioTransceiver() == nil) {
-                    subscription.setAudioTransceiver(pc.addTransceiver(of: .audio, init: inactive))
+                if (subscription.getTransceiver() == nil) {
+                    subscription.setTransceiver(pc.addTransceiver(of: subscription.getType(), init: inactive))
                 }
-                if (subscription.getVideoTransceiver() == nil) {
-                    subscription.setVideoTransceiver(pc.addTransceiver(of: .video, init: inactive))
-                }
-                if (subscription.getAudioConsumer() != nil) {
-                    if (subscription.getAudioTransceiver().direction != .recvOnly) {
-                        subscription.getAudioTransceiver().setDirection(.recvOnly, error: nil)
-                        subscription.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(subscription.getAudioTransceiver().receiver.track as! RTCAudioTrack, true))
+                if (subscription.getConsumer() != nil) {
+                    if (subscription.getTransceiver().direction != .recvOnly) {
+                        subscription.getTransceiver().setDirection(.recvOnly, error: nil)
+                        if (subscription.getType() == .audio) {
+                            subscription.getConsumer().onAudioBuffer(MediaStreamAudioBuffer(subscription.getTransceiver().receiver.track as! RTCAudioTrack, true))
+                        } else { // subscription.getType() == .video
+                            subscription.getConsumer().onVideoBuffer(MediaStreamVideoBuffer(subscription.getTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
+                        }
                     }
                 } else {
-                    subscription.getAudioTransceiver().setDirection(.inactive, error: nil)
-                }
-                if (subscription.getVideoConsumer() != nil) {
-                    if (subscription.getVideoTransceiver().direction != .recvOnly) {
-                        subscription.getVideoTransceiver().setDirection(.recvOnly, error: nil)
-                        subscription.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(subscription.getVideoTransceiver().receiver.track as! RTCVideoTrack, true, Int.max, 1, 1.0))
-                    }
-                } else {
-                    subscription.getVideoTransceiver().setDirection(.inactive, error: nil)
+                    subscription.getTransceiver().setDirection(.inactive, error: nil)
                 }
             }
         }
@@ -385,8 +375,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     func addAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            let subscription = getSubscription(consumer)
-            subscription.setAudioConsumer(consumer)
+            let subscription = getSubscription(.audio, consumer)
+            subscription.setConsumer(consumer)
             distortionRegistry.addMtid("\(consumer.getLabel())#audio");
             open()
         }
@@ -394,8 +384,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     func removeAudioConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            let subscription = getSubscription(consumer)
-            subscription.setAudioConsumer(nil)
+            let subscription = getSubscription(.audio, consumer)
+            subscription.setConsumer(nil)
             distortionRegistry.removeMtid("\(consumer.getLabel())#audio");
             consumer.onAudioBuffer(nil)
             open()
@@ -404,8 +394,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     func addVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            let subscription = getSubscription(consumer)
-            subscription.setVideoConsumer(consumer)
+            let subscription = getSubscription(.video, consumer)
+            subscription.setConsumer(consumer)
             distortionRegistry.addMtid("\(consumer.getLabel())#video");
             open()
         }
@@ -413,26 +403,26 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     func removeVideoConsumer(_ consumer: MediaStream) {
         if (!destroyed) {
-            let subscription = getSubscription(consumer)
-            subscription.setVideoConsumer(nil)
+            let subscription = getSubscription(.video, consumer)
+            subscription.setConsumer(nil)
             distortionRegistry.removeMtid("\(consumer.getLabel())#video");
             consumer.onVideoBuffer(nil)
             open()
         }
     }
 
-    private func getSubscription(_ stream: MediaStream!) -> WebRtcSubscription {
+    private func getSubscription(_ type: RTCRtpMediaType,_ stream: MediaStream!) -> WebRtcSubscription {
         for subscription in subscriptions {
-            if (subscription.getAudioConsumer() === stream || subscription.getVideoConsumer() === stream) {
+            if (subscription.getType() == type && subscription.getConsumer() === stream) {
                 return subscription
             }
         }
         for subscription in subscriptions {
-            if (subscription.getAudioConsumer() == nil && subscription.getVideoConsumer() == nil) {
+            if (subscription.getType() == type && subscription.getConsumer() == nil) {
                 return subscription
             }
         }
-        let subscription = WebRtcSubscription()
+        let subscription = WebRtcSubscription(type)
         subscriptions.append(subscription)
         return subscription
     }
@@ -462,16 +452,16 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             secondaryPublication.setAudioTransceiver(nil)
             secondaryPublication.setVideoTransceiver(nil)
             for subscription in subscriptions {
-                if (subscription.getAudioConsumer() != nil) {
-                    subscription.getAudioConsumer().onAudioBuffer(nil)
+                if (subscription.getConsumer() != nil) {
+                    if (subscription.getType() == .audio) {
+                        subscription.getConsumer().onAudioBuffer(nil)
+                    } else { // subscription.getType() == .video
+                        subscription.getConsumer().onVideoBuffer(nil)
+                    }
                 }
-                if (subscription.getVideoConsumer() != nil) {
-                    subscription.getVideoConsumer().onVideoBuffer(nil)
-                }
-                subscription.setAudioTransceiver(nil)
-                subscription.setVideoTransceiver(nil)
+                subscription.setTransceiver(nil)
             }
-            subscriptions = subscriptions.filter({ subscription in subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil })
+            subscriptions = subscriptions.filter({ subscription in subscription.getConsumer() != nil })
         }
         if (httpPost != nil) {
             httpPost.cancel()
@@ -484,11 +474,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (secondaryPublication.getStream() != nil) {
                 secondaryPublication.getStream().resetStatistics()
             }
-            for subscription in subscriptions {
-                if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
-                    let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                    stream.resetStatistics()
-                }
+            for stream in Set(subscriptions.filter({ subscription in subscription.getConsumer() != nil }).map({ subscription in subscription.getConsumer()!})) {
+                stream.resetStatistics()
             }
             oldStatistics = nil
             updateStatistics()
@@ -505,11 +492,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (secondaryPublication.getStream() != nil) {
                 secondaryPublication.getStream().updateStatistics(nil, transports)
             }
-            for subscription in subscriptions {
-                if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
-                    let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                    stream.updateStatistics(nil, transports)
-                }
+            for stream in Set(subscriptions.filter({ subscription in subscription.getConsumer() != nil }).map({ subscription in subscription.getConsumer()!})) {
+                stream.updateStatistics(nil, transports)
             }
             oldStatistics = newStatistics
         } else {
@@ -560,16 +544,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     if (self.secondaryPublication.getStream() != nil) {
                         self.secondaryPublication.getStream().updateStatistics(report, self.transports)
                     }
-                    for subscription in self.subscriptions {
-                        if (subscription.getAudioConsumer() != nil || subscription.getVideoConsumer() != nil) {
-                            let stream = subscription.getAudioConsumer() != nil ? subscription.getAudioConsumer()! : subscription.getVideoConsumer()!
-                            stream.updateStatistics(report, self.transports)
-                            if (report != nil) {
-                                if (subscription.getAudioConsumer() != nil && stream.getAudioStatistics().getRate() < 40_000) {
-                                    self.distortionRegistry.registerDistortion("\(subscription.getAudioConsumer().getLabel())#audio")
+                    for stream in Set(self.subscriptions.filter({ subscription in subscription.getConsumer() != nil }).map({ subscription in subscription.getConsumer()!})) {
+                        stream.updateStatistics(report, self.transports)
+                    }
+                    if (report != nil) {
+                        for subscription in self.subscriptions {
+                            if (subscription.getConsumer() != nil) {
+                                if (subscription.getType() == .audio && subscription.getConsumer().getAudioStatistics().getRate() < 40_000) {
+                                    self.distortionRegistry.registerDistortion("\(subscription.getConsumer().getLabel())#audio")
                                 }
-                                if (subscription.getVideoConsumer() != nil && stream.getVideoStatistics().getRate() < 1) {
-                                    self.distortionRegistry.registerDistortion("\(subscription.getVideoConsumer().getLabel())#video")
+                                if (subscription.getType() == .video && subscription.getConsumer().getVideoStatistics().getRate() < 1) {
+                                    self.distortionRegistry.registerDistortion("\(subscription.getConsumer().getLabel())#video")
                                 }
                             }
                         }
@@ -686,19 +671,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             for i in  6..<localSdpSections.count {
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:- -", options: .regularExpression)
-                let subscription = subscriptions[(i - 6) / 2]
-                if (subscription.getAudioConsumer() != nil && localSdpSections[i].starts(with: "m=audio")) {
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getAudioConsumer().getLabel().replacingOccurrences(of: "#", with: ":"))", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getAudioConsumer().getLabel()) \(subscription.getAudioTransceiver().receiver.track!.trackId)", options: .regularExpression)
-                }
-                if (subscription.getVideoConsumer() != nil && localSdpSections[i].starts(with: "m=video")) {
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getVideoConsumer().getLabel().replacingOccurrences(of: "#", with: ":"))", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getVideoConsumer().getLabel()) \(subscription.getVideoTransceiver().receiver.track!.trackId)", options: .regularExpression)
+                let subscription = subscriptions[i - 6]
+                if (subscription.getConsumer() != nil) {
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:\(subscription.getConsumer().getLabel().replacingOccurrences(of: "#", with: ":"))", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "\r\na=msid:\(subscription.getConsumer().getLabel()) \(subscription.getTransceiver().receiver.track!.trackId)", options: .regularExpression)
                     // FIXME: Since WebRTC provides no API for choosing maximum bitrate of the receiving video, we have to
                     // munge the offer SDP and add `b=TIAS` attribute for video section manually to set the maximum bitrate
                     // of the video which we are going to receive.
-                    if (subscription.getVideoConsumer().getMaxVideoBitrate() < Int32.max) {
-                        localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(subscription.getVideoConsumer().getMaxVideoBitrate())\r\n"
+                    if (subscription.getType() == .video && subscription.getConsumer().getMaxVideoBitrate() < Int32.max) {
+                        localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(subscription.getConsumer().getMaxVideoBitrate())\r\n"
                     }
                 }
             }
