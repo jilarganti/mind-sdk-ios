@@ -28,7 +28,7 @@ import WebRTC
  */
 public class MindSDK {
 
-    public static let VERSION: String = "4.20.0"
+    public static let VERSION: String = "4.21.0-SNAPSHOT"
 
     @available(*, deprecated, message: "This map should be removed in the Mind iOS SDK 5.0.0")
     private static var sessions = [Conference: Session]()
