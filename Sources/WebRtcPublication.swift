@@ -2,25 +2,25 @@ import WebRTC
 
 class WebRtcPublication {
 
-    private var audioTransceiver: RTCRtpTransceiver!
-    private var videoTransceiver: RTCRtpTransceiver!
+    private var audioTransceiver: WebRtcTransceiver!
+    private var videoTransceiver: WebRtcTransceiver!
     private var audioBuffer: MediaStreamAudioBuffer!
     private var videoBuffer: MediaStreamVideoBuffer!
     private var stream: MediaStream!
 
-    func getAudioTransceiver() -> RTCRtpTransceiver! {
+    func getAudioTransceiver() -> WebRtcTransceiver! {
         return audioTransceiver
     }
 
-    func setAudioTransceiver(_ audioTransceiver: RTCRtpTransceiver!) {
+    func setAudioTransceiver(_ audioTransceiver: WebRtcTransceiver!) {
         self.audioTransceiver = audioTransceiver
     }
 
-    func getVideoTransceiver() -> RTCRtpTransceiver! {
+    func getVideoTransceiver() -> WebRtcTransceiver! {
         return videoTransceiver
     }
 
-    func setVideoTransceiver(_ videoTransceiver: RTCRtpTransceiver!) {
+    func setVideoTransceiver(_ videoTransceiver: WebRtcTransceiver!) {
         self.videoTransceiver = videoTransceiver
     }
 

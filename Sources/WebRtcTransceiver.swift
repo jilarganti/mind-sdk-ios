@@ -32,8 +32,20 @@ class WebRtcTransceiver {
         return transceiver.receiver.track
     }
 
+    func getSendingTrack() -> RTCMediaStreamTrack! {
+        return transceiver.sender.track
+    }
+
     func setSendingTrack(_ track: RTCMediaStreamTrack!) {
         transceiver.sender.track = track
+    }
+
+    func getSendingParameters() -> RTCRtpParameters {
+        return transceiver.sender.parameters
+    }
+
+    func setSendingParameters(_ parameters: RTCRtpParameters) {
+        transceiver.sender.parameters = parameters
     }
 
 }
