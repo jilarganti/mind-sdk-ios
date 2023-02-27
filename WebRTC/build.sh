@@ -15,7 +15,7 @@ export PATH="$PWD/build/depot_tools:$PATH"
 cd build/webrtc_ios
 fetch --nohooks webrtc_ios
 cd src
-git checkout branch-heads/5060 # Which corresponds to Chromium 103 <https://chromiumdash.appspot.com/branches>
+git checkout branch-heads/5481 # Which corresponds to Chromium 110 <https://chromiumdash.appspot.com/branches>
 gclient sync -D
 # Disable `telephone-event/*` audio payloads.
 sed -Ei '' 's/dtmf->second = true/dtmf->second = false/' media/engine/webrtc_voice_engine.cc
@@ -24,6 +24,8 @@ sed -Ei '' 's/<AudioEncoderMultiChannelOpus>,/<AudioEncoderMultiChannelOpus>>();
 sed -Ei '' 's/<AudioDecoderMultiChannelOpus>,/<AudioDecoderMultiChannelOpus>>();/; /AudioDecoderIsac|AudioDecoderG722|AudioDecoderIlbc|AudioDecoderG711/d' api/audio_codecs/builtin_audio_decoder_factory.cc
 # Build `WebRTC.xcframework` without debug symbols.
 sed -Ei '' '/dsym_full_path/d' ./tools_webrtc/ios/build_ios_libs.py
+# Enable support of VP9 video codec.
+sed -Ei '' 's/ *LIBVPX_BUILD_VP9 *= *False/LIBVPX_BUILD_VP9 = True/' ./tools_webrtc/ios/build_ios_libs.py
 ./tools_webrtc/ios/build_ios_libs.py
 rm -rf "$WEBRTC_DIRECTORY/WebRTC.xcframework"
 cp -a out_ios_libs/WebRTC.xcframework "$WEBRTC_DIRECTORY/"
