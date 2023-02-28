@@ -521,8 +521,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             gettingStatsPromise.then({ report in
                 if (self.pc == PC) {
-                    // TODO: This `if` should be removed in the Mind iOS SDK 5.0.0.
+                    var sessionReport: [String: RTCStatistics] = [:]
+                    var streamReportMap: [MediaStream: [String: RTCStatistics]]  = [:]
                     if (report != nil) {
+                        if (self.primaryPublication.getStream() != nil) {
+                            streamReportMap[self.primaryPublication.getStream()] = [:]
+                        }
+                        if (self.secondaryPublication.getStream() != nil) {
+                            streamReportMap[self.secondaryPublication.getStream()] = [:]
+                        }
+                        for stream in self.subscriptions.keys {
+                            streamReportMap[stream] = [:]
+                        }
                         var selectedCandidatePair: RTCStatistics! = nil
                         var localCandidate: RTCStatistics! = nil
                         var remoteCandidate: RTCStatistics! = nil
@@ -536,10 +546,34 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                             remoteCandidate = report!.statistics[selectedCandidatePair.values["remoteCandidateId"] as! String]
                                         }
                                     }
+                                case "audio-media-source",
+                                     "video-media-source",
+                                     "audio-outbound-rtp",
+                                     "video-outbound-rtp",
+                                     "audio-remote-inbound-rtp",
+                                     "video-remote-inbound-rtp",
+                                     "audio-inbound-rtp",
+                                     "video-inbound-rtp":
+                                    let stream = self.getMediaStreamForStats(stats, report!)
+                                    if (stream != nil) {
+                                        streamReportMap[stream!]![stats.id] = stats
+                                    }
+                                    break
                                 default:
                                     break
                             }
                         }
+                        if (selectedCandidatePair != nil) {
+                            sessionReport[selectedCandidatePair.id] = selectedCandidatePair
+                            sessionReport[localCandidate.id] = localCandidate
+                            sessionReport[remoteCandidate.id] = remoteCandidate
+                            for var stats in streamReportMap.values {
+                                stats[selectedCandidatePair.id] = selectedCandidatePair
+                                stats[localCandidate.id] = localCandidate // TODO: This line should be removed in the Mind iOS SDK 5.0.0.
+                                stats[remoteCandidate.id] = remoteCandidate // TODO: This line should be removed in the Mind iOS SDK 5.0.0.
+                            }
+                        }
+                        // TODO: This `if` should be removed in the Mind iOS SDK 5.0.0.
                         if (selectedCandidatePair != nil && localCandidate != nil && remoteCandidate != nil) {
                             let transport = "\(localCandidate.values["protocol"]!) \(localCandidate.values["ip"]!) \(localCandidate.values["port"]!) \(remoteCandidate.values["ip"]!) \(remoteCandidate.values["port"]!)"
                             if (self.transports.count == 0 || self.transports.first != transport) {
@@ -550,15 +584,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             }
                         }
                     }
-                    self.session.updateStatistics(report)
+                    self.session.updateStatistics(sessionReport)
                     if (self.primaryPublication.getStream() != nil) {
-                        self.primaryPublication.getStream().updateStatistics(report, self.transports)
+                        self.primaryPublication.getStream().updateStatistics(streamReportMap[self.primaryPublication.getStream()], self.transports)
                     }
                     if (self.secondaryPublication.getStream() != nil) {
-                        self.secondaryPublication.getStream().updateStatistics(report, self.transports)
+                        self.secondaryPublication.getStream().updateStatistics(streamReportMap[self.secondaryPublication.getStream()], self.transports)
                     }
                     for stream in self.subscriptions.keys {
-                        stream.updateStatistics(report, self.transports)
+                        stream.updateStatistics(streamReportMap[stream], self.transports)
                     }
                     if (report != nil) {
                         for subscription in self.subscriptions.values {
@@ -577,6 +611,53 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 }
             })
         }
+    }
+
+    private func getMediaStreamForStats(_ stats: RTCStatistics, _ report: RTCStatisticsReport ) -> MediaStream! {
+        let mid: String! = stats.values["mid"] as? String
+        if (mid != nil) { // if the stats has an associated `mid` (e.g. `inbound-rtp` and `outbound-rtp`)
+            let sdpSectionIndex = Int(mid)! + 1
+            for publication in [ primaryPublication, secondaryPublication ] {
+                if (publication.getAudioTransceiver() != nil && publication.getAudioTransceiver().getSdpSectionIndex() == sdpSectionIndex) {
+                    return publication.getStream()
+                }
+                if (publication.getVideoTransceiver() != nil && publication.getVideoTransceiver().getSdpSectionIndex() == sdpSectionIndex) {
+                    return publication.getStream()
+                }
+            }
+            for subscription in subscriptions.values {
+                if (subscription.getAudioTransceiver() != nil && subscription.getAudioTransceiver().getSdpSectionIndex() == sdpSectionIndex) {
+                    return subscription.getAudioConsumer()
+                }
+                if (subscription.getVideoTransceiver() != nil && subscription.getVideoTransceiver().getSdpSectionIndex() == sdpSectionIndex) {
+                    return subscription.getVideoConsumer()
+                }
+            }
+        }
+        let trackIdentifier: String! = stats.values["trackIdentifier"] as? String
+        if (trackIdentifier != nil) { // if the stats doesn't have an associated `mid` (i.e. `media-source`)
+            for publication in [ primaryPublication, secondaryPublication ] {
+                if (publication.getAudioTransceiver() != nil && publication.getAudioTransceiver().getSendingTrack() != nil && publication.getAudioTransceiver().getSendingTrack().trackId == trackIdentifier) {
+                    return publication.getStream()
+                }
+                if (publication.getVideoTransceiver() != nil && publication.getVideoTransceiver().getSendingTrack() != nil && publication.getVideoTransceiver().getSendingTrack().trackId == trackIdentifier) {
+                    return publication.getStream()
+                }
+            }
+            for subscription in subscriptions.values {
+                if (subscription.getAudioTransceiver() != nil && subscription.getAudioTransceiver().getReceivingTrack() != nil && subscription.getAudioTransceiver().getReceivingTrack().trackId == trackIdentifier) {
+                    return subscription.getAudioConsumer()
+                }
+                if (subscription.getVideoTransceiver() != nil && subscription.getVideoTransceiver().getReceivingTrack() != nil && subscription.getVideoTransceiver().getReceivingTrack().trackId == trackIdentifier) {
+                    return subscription.getVideoConsumer()
+                }
+            }
+        }
+        let localId: String! = stats.values["localId"] as? String
+        if (localId != nil) { // if the stats has only reference to another stats through `localId` (e.g. any `remote-inbound-rtp` stats has only a reference to corresponding `outbound-rtp` stats)
+            return getMediaStreamForStats(report.statistics[localId]!, report)
+        }
+        return nil
     }
 
     private func acquireTransceiver(_ mediaType: RTCRtpMediaType) -> WebRtcTransceiver {

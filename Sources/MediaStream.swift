@@ -273,7 +273,7 @@ public class MediaStream: Hashable {
         updateStatistics(nil, nil)
     }
 
-    func updateStatistics(_ report: RTCStatisticsReport!, _ transports: [String]!) {
+    func updateStatistics(_ report: [String : RTCStatistics]!, _ transports: [String]!) {
         var newStatistics: [String: Int64] = [:]
         newStatistics["roundTripTime"] = 0
         newStatistics["audioBytesSent"] = 0
@@ -309,80 +309,34 @@ public class MediaStream: Hashable {
             newStatistics["timestamp"] = currentTimestamp
             if (report != nil) {
                 var selectedCandidatePair: RTCStatistics! = nil
-                var audioTrack: RTCStatistics! = nil
-                var videoTrack: RTCStatistics! = nil
                 var audioSource: RTCStatistics! = nil
                 var videoSource: RTCStatistics! = nil
                 var audioOutboundRtp: RTCStatistics! = nil
-                var videoOutboundRtp: RTCStatistics! = nil
+                var videoOutboundRtps: [RTCStatistics] = []
                 var audioRemoteInboundRtp: RTCStatistics! = nil
-                var videoRemoteInboundRtp: RTCStatistics! = nil
+                var videoRemoteInboundRtps: [RTCStatistics] = []
                 var audioInboundRtp: RTCStatistics! = nil
                 var videoInboundRtp: RTCStatistics! = nil
-                for stats in report!.statistics.values {
+                for stats in report!.values {
                     switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
-                        case "nil-transport":
-                            if (stats.values["selectedCandidatePairId"] != nil) {
-                                selectedCandidatePair = report!.statistics[stats.values["selectedCandidatePairId"] as! String]
-                            }
-                        case "audio-track":
-                            if (audioBuffer != nil && audioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                audioTrack = stats
-                            }
-                        case "video-track":
-                            if (videoBuffer != nil && videoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                videoTrack = stats
-                            }
+                        case "nil-candidate-pair":
+                            selectedCandidatePair = stats
                         case "audio-media-source":
-                            if (audioBuffer != nil && audioBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                audioSource = stats
-                            }
+                            audioSource = stats
                         case "video-media-source":
-                            if (videoBuffer != nil && videoBuffer.getTrack().trackId == stats.values["trackIdentifier"] as! String) {
-                                videoSource = stats
-                            }
-                        default:
-                            break
-                    }
-                }
-                for stats in report!.statistics.values {
-                    switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                            videoSource = stats
                         case "audio-outbound-rtp":
-                            if (audioBuffer != nil && audioTrack != nil && audioTrack.id == stats.values["trackId"] as? String) {
-                                audioOutboundRtp = stats
-                            }
+                            audioOutboundRtp = stats
                         case "video-outbound-rtp":
-                            if (videoBuffer != nil && videoTrack != nil && videoTrack.id == stats.values["trackId"] as? String && videoTrack.values["frameWidth"] == stats.values["frameWidth"] && videoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
-                                videoOutboundRtp = stats
-                            }
-                        default:
-                            break
-                    }
-                }
-                for stats in report!.statistics.values {
-                    switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                            videoOutboundRtps.append(stats)
                         case "audio-remote-inbound-rtp":
-                            if (audioBuffer != nil && audioOutboundRtp != nil && audioOutboundRtp.id == stats.values["localId"] as? String) {
-                                audioRemoteInboundRtp = stats
-                            }
+                            audioRemoteInboundRtp = stats
                         case "video-remote-inbound-rtp":
-                            if (videoBuffer != nil && videoOutboundRtp != nil && videoOutboundRtp.id == stats.values["localId"] as? String) {
-                                videoRemoteInboundRtp = stats
-                            }
-                        default:
-                            break
-                    }
-                }
-                for stats in report!.statistics.values {
-                    switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
+                            videoRemoteInboundRtps.append(stats)
                         case "audio-inbound-rtp":
-                            if (audioBuffer != nil && audioTrack != nil && audioTrack.id == stats.values["trackId"] as? String) {
-                                audioInboundRtp = stats
-                            }
+                            audioInboundRtp = stats
                         case "video-inbound-rtp":
-                            if (videoBuffer != nil && videoTrack != nil && videoTrack.id == stats.values["trackId"] as? String && videoTrack.values["frameWidth"] == stats.values["frameWidth"] && videoTrack.values["frameHeight"] == stats.values["frameHeight"]) {
-                                videoInboundRtp = stats
-                            }
+                            videoInboundRtp = stats
                         default:
                             break
                     }
@@ -407,51 +361,51 @@ public class MediaStream: Hashable {
                             newStatistics["audioSamplesSent"] = Int64(audioSource.values["totalSamplesDuration"] as! Double * 48000)
                         }
                     }
-                    if (videoOutboundRtp != nil) {
-                        newStatistics["videoBytesSent"] = (videoOutboundRtp.values["bytesSent"] as! Int64)
-                        newStatistics["videoPacketSendDelay"] = Int64(videoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
-                        newStatistics["videoPacketsSent"] = (videoOutboundRtp.values["packetsSent"] as! Int64)
-                    }
-                    if (videoRemoteInboundRtp != nil) {
-                        newStatistics["videoPacketsLost"] = (videoRemoteInboundRtp.values["packetsLost"] as! Int64)
-                    }
-                    if (videoTrack != nil) {
-                        if (videoTrack.values["frameWidth"] != nil) {
-                            newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
+                    for i in 0..<videoOutboundRtps.count {
+                        let videoOutboundRtp = videoOutboundRtps[i]
+                        newStatistics["videoBytesSent"] = newStatistics["videoBytesSent"]! + (videoOutboundRtp.values["bytesSent"] as! Int64)
+                        newStatistics["videoPacketSendDelay"] = newStatistics["videoPacketSendDelay"]! + Int64(videoOutboundRtp.values["totalPacketSendDelay"] as! Double * 1000)
+                        newStatistics["videoPacketsSent"] = newStatistics["videoPacketsSent"]! + (videoOutboundRtp.values["packetsSent"] as! Int64)
+                        newStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"] = (videoOutboundRtp.values["framesSent"] as! Int64)
+                        if (oldStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"] == nil) {
+                            oldStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"] = 0
                         }
-                        if (videoTrack.values["frameHeight"] != nil) {
-                            newStatistics["videoHeight"] = (videoTrack.values["frameHeight"] as! Int64)
+                        if (newStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"]! - oldStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"]! > 0) {
+                            if (videoOutboundRtp.values["frameWidth"] != nil && videoOutboundRtp.values["frameHeight"] != nil && newStatistics["videoWidth"]! < (videoOutboundRtp.values["frameWidth"] as! Int64) && newStatistics["videoHeight"]! < (videoOutboundRtp.values["frameHeight"] as! Int64)) {
+                                newStatistics["videoWidth"] = (videoOutboundRtp.values["frameWidth"] as! Int64)
+                                newStatistics["videoHeight"] = (videoOutboundRtp.values["frameHeight"] as! Int64)
+                                newStatistics["videoFramesSent"] = newStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"]
+                                oldStatistics["videoFramesSent"] = oldStatistics["videoFramesSent\(videoOutboundRtp.values["ssrc"]!)"]
+                            }
                         }
-                        newStatistics["videoFramesSent"] = (videoTrack.values["framesSent"] as! Int64)
                     }
-                } else {
+                    for videoRemoteInboundRtp in videoRemoteInboundRtps {
+                        newStatistics["videoPacketsLost"] = newStatistics["videoPacketsLost"]! + (videoRemoteInboundRtp.values["packetsLost"] as! Int64)
+                    }
+                } else { // label != "local"
                     if (audioInboundRtp != nil) {
                         newStatistics["audioBytesReceived"] = (audioInboundRtp.values["bytesReceived"] as! Int64)
                         newStatistics["audioPacketsReceived"] = (audioInboundRtp.values["packetsReceived"] as! Int64)
                         newStatistics["audioPacketsLost"] = (audioInboundRtp.values["packetsLost"] as! Int64)
-                    }
-                    if (audioTrack != nil) {
-                        newStatistics["audioJitterBufferDelay"] = Int64(audioTrack.values["jitterBufferDelay"] as! Double * 1000)
-                        newStatistics["audioJitterBufferEmittedCount"] = (audioTrack.values["jitterBufferEmittedCount"] as! Int64)
-                        newStatistics["audioLevel"] = Int64((audioTrack.values["audioLevel"] as? Double ?? 0) * 100.0) // FIXME: There could be no `audioLevel` in the firsts reports, so we use `?? 0`
-                        newStatistics["audioSamplesPlayedOut"] = (audioTrack.values["totalSamplesReceived"] as! Int64) - (audioTrack.values["concealedSamples"] as! Int64)
-                        newStatistics["audioSilenceDuration"] = audioTrack.values["silentConcealedSamples"] as! Int64 / 48
+                        newStatistics["audioJitterBufferDelay"] = Int64(audioInboundRtp.values["jitterBufferDelay"] as! Double * 1000)
+                        newStatistics["audioJitterBufferEmittedCount"] = (audioInboundRtp.values["jitterBufferEmittedCount"] as! Int64)
+                        newStatistics["audioLevel"] = Int64((audioInboundRtp.values["audioLevel"] as? Double ?? 0) * 100.0) // FIXME: There could be no `audioLevel` in the firsts reports, so we use `?? 0`
+                        newStatistics["audioSamplesPlayedOut"] = (audioInboundRtp.values["totalSamplesReceived"] as! Int64) - (audioInboundRtp.values["concealedSamples"] as! Int64)
+                        newStatistics["audioSilenceDuration"] = audioInboundRtp.values["silentConcealedSamples"] as! Int64 / 48
                     }
                     if (videoInboundRtp != nil) {
                         newStatistics["videoBytesReceived"] = (videoInboundRtp.values["bytesReceived"] as! Int64)
                         newStatistics["videoPacketsReceived"] = (videoInboundRtp.values["packetsReceived"] as! Int64)
                         newStatistics["videoPacketsLost"] = (videoInboundRtp.values["packetsLost"] as! Int64)
-                    }
-                    if (videoTrack != nil) {
-                        newStatistics["videoJitterBufferDelay"] = Int64(videoTrack.values["jitterBufferDelay"] as! Double * 1000)
-                        newStatistics["videoJitterBufferEmittedCount"] = (videoTrack.values["jitterBufferEmittedCount"] as! Int64)
-                        if (videoTrack.values["frameWidth"] != nil) {
-                            newStatistics["videoWidth"] = (videoTrack.values["frameWidth"] as! Int64)
+                        newStatistics["videoJitterBufferDelay"] = Int64(videoInboundRtp.values["jitterBufferDelay"] as! Double * 1000)
+                        newStatistics["videoJitterBufferEmittedCount"] = (videoInboundRtp.values["jitterBufferEmittedCount"] as! Int64)
+                        if (videoInboundRtp.values["frameWidth"] != nil) {
+                            newStatistics["videoWidth"] = (videoInboundRtp.values["frameWidth"] as! Int64)
                         }
-                        if (videoTrack.values["frameHeight"] != nil) {
-                            newStatistics["videoHeight"] = (videoTrack.values["frameHeight"] as! Int64)
+                        if (videoInboundRtp.values["frameHeight"] != nil) {
+                            newStatistics["videoHeight"] = (videoInboundRtp.values["frameHeight"] as! Int64)
                         }
-                        newStatistics["videoFramesPlayedOut"] = (videoTrack.values["framesReceived"] as! Int64) - (videoTrack.values["framesDropped"] as! Int64)
+                        newStatistics["videoFramesPlayedOut"] = (videoInboundRtp.values["framesReceived"] as! Int64) - (videoInboundRtp.values["framesDropped"] as! Int64)
                     }
                 }
             }
