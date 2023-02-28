@@ -22,7 +22,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
     private var oldStatistics: [String: Int64]!
-    private var transports: [String]
 
     private var webRtcTransceiverLastSdpSectionIndex: Int = 1
     private var inactiveAudioTransceivers: [WebRtcTransceiver] = []
@@ -39,7 +38,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         self.negotiationWorkItem = nil
         self.negotiations = 0
         self.dataChannelOpened = false
-        self.transports = []
         self.distortionRegistry = DistortionRegistry()
     }
 
@@ -291,7 +289,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             secondaryPublication.setStream(nil)
         }
         subscriptions.removeAll()
-        transports.removeAll()
     }
 
     func getPrimaryMediaStream() -> MediaStream! {
@@ -500,13 +497,13 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (oldStatistics == nil) {
             session.updateStatistics(nil)
             if (primaryPublication.getStream() != nil) {
-                primaryPublication.getStream().updateStatistics(nil, transports)
+                primaryPublication.getStream().updateStatistics(nil)
             }
             if (secondaryPublication.getStream() != nil) {
-                secondaryPublication.getStream().updateStatistics(nil, transports)
+                secondaryPublication.getStream().updateStatistics(nil)
             }
             for stream in subscriptions.keys {
-                stream.updateStatistics(nil, transports)
+                stream.updateStatistics(nil)
             }
             oldStatistics = newStatistics
         } else {
@@ -569,30 +566,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             sessionReport[remoteCandidate.id] = remoteCandidate
                             for var stats in streamReportMap.values {
                                 stats[selectedCandidatePair.id] = selectedCandidatePair
-                                stats[localCandidate.id] = localCandidate // TODO: This line should be removed in the Mind iOS SDK 5.0.0.
-                                stats[remoteCandidate.id] = remoteCandidate // TODO: This line should be removed in the Mind iOS SDK 5.0.0.
-                            }
-                        }
-                        // TODO: This `if` should be removed in the Mind iOS SDK 5.0.0.
-                        if (selectedCandidatePair != nil && localCandidate != nil && remoteCandidate != nil) {
-                            let transport = "\(localCandidate.values["protocol"]!) \(localCandidate.values["ip"]!) \(localCandidate.values["port"]!) \(remoteCandidate.values["ip"]!) \(remoteCandidate.values["port"]!)"
-                            if (self.transports.count == 0 || self.transports.first != transport) {
-                                self.transports.insert(transport, at: 0)
-                                if (self.transports.count > 5) {
-                                    self.transports.removeLast()
-                                }
                             }
                         }
                     }
                     self.session.updateStatistics(sessionReport)
                     if (self.primaryPublication.getStream() != nil) {
-                        self.primaryPublication.getStream().updateStatistics(streamReportMap[self.primaryPublication.getStream()], self.transports)
+                        self.primaryPublication.getStream().updateStatistics(streamReportMap[self.primaryPublication.getStream()])
                     }
                     if (self.secondaryPublication.getStream() != nil) {
-                        self.secondaryPublication.getStream().updateStatistics(streamReportMap[self.secondaryPublication.getStream()], self.transports)
+                        self.secondaryPublication.getStream().updateStatistics(streamReportMap[self.secondaryPublication.getStream()])
                     }
                     for stream in self.subscriptions.keys {
-                        stream.updateStatistics(streamReportMap[stream], self.transports)
+                        stream.updateStatistics(streamReportMap[stream])
                     }
                     if (report != nil) {
                         for subscription in self.subscriptions.values {

@@ -41,7 +41,7 @@ public class Session {
 
     private let uri: String
     private var token: String
-    private let listener: ConferenceListener
+    private let listener: SessionListener
 
     private var destroyed: Bool!
 
@@ -55,7 +55,7 @@ public class Session {
 
     private var statistics: SessionStatistics
 
-    init(_ uri: String, _ token: String, _ listener: ConferenceListener) {
+    init(_ uri: String, _ token: String, _ listener: SessionListener) {
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.token = token
         self.listener = listener
@@ -103,9 +103,9 @@ public class Session {
         return wrc
     }
 
-    func open() -> Promise<Conference> {
+    func open() -> Promise<Session> {
         destroyed = false
-        let result = Promise<Conference>.pending()
+        let result = Promise<Session>.pending()
         let recover: ((Error) -> Void) = { error in
             if (self.conference != nil) {
                 print("Conference session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
@@ -122,7 +122,7 @@ public class Session {
             self.newHttpGet("/?detailed=true").then({ responseDTO in
                 if self.conference == nil {
                     self.conference = Conference.fromDTO(self, responseDTO)
-                    result.fulfill(self.conference)
+                    result.fulfill(self)
                 } else {
                     self.updateEntireModel(responseDTO)
                 }
@@ -312,10 +312,6 @@ public class Session {
         listener.onParticipantRoleChanged(participant)
     }
 
-    func fireOnParticipantLayoutChanged(_ participant: Participant) {
-        listener.onParticipantLayoutChanged(participant)
-    }
-
     func fireOnParticipantMediaChanged(_ participant: Participant) {
         listener.onParticipantMediaChanged(participant)
     }
@@ -338,10 +334,6 @@ public class Session {
 
     func fireOnMeRoleChanged(_ me: Me) {
         listener.onMeRoleChanged(me)
-    }
-
-    func fireOnMeLayoutChanged(_ me: Me) {
-        listener.onMeLayoutChanged(me)
     }
 
     func fireOnMeReceivedMessageFromApplication(_ me: Me, _ message: String) {

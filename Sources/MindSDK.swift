@@ -28,10 +28,7 @@ import WebRTC
  */
 public class MindSDK {
 
-    public static let VERSION: String = "4.22.0-SNAPSHOT"
-
-    @available(*, deprecated, message: "This map should be removed in the Mind iOS SDK 5.0.0")
-    private static var sessions = [Conference: Session]()
+    public static let VERSION: String = "5.0.0-SNAPSHOT"
 
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var microphone: Microphone!
@@ -122,24 +119,7 @@ public class MindSDK {
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
             preconditionFailure("Conference URI is malformed")
         }
-        let session = Session(uri, token, SessionListenerWrapper(listener ?? DefaultSessionListener()))
-        return session.open().then({ conference in
-            sessions[conference] = session
-            return session
-        })
-    }
-
-    @available(*, deprecated, message: "Use MindSDK.join2 instead")
-    public static func join(_ uri: String, _ token: String, _ listener: ConferenceListener!) -> Promise<Conference> {
-        print("MindSDK: MindSDK.join is deprecated and will be removed in the Mind iOS SDK 5.0.0")
-        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
-            preconditionFailure("Conference URI is malformed")
-        }
-        class DefaultConferenceListener: ConferenceListener {}
-        let session = Session(uri, token, listener ?? DefaultConferenceListener())
-        return session.open().then({ conference in
-            sessions[conference] = session
-        })
+        return Session(uri, token, listener ?? DefaultSessionListener()).open()
     }
 
     /**
@@ -152,16 +132,7 @@ public class MindSDK {
      * - Tag: MindSDK.exit2
      */
     public static func exit2(_ session: Session) {
-        sessions.removeValue(forKey: session.getConference())
         session.close()
-    }
-
-    @available(*, deprecated, message: "Use MindSDK.exit2 instead")
-    public static func exit(_ conference: Conference) {
-        print("MindSDK: MindSDK.exit is deprecated and will be removed in the Mind iOS SDK 5.0.0")
-        if let session = sessions.removeValue(forKey: conference) {
-            session.close()
-        }
     }
 
     static func createPeerConnection() -> RTCPeerConnection {
@@ -171,85 +142,6 @@ public class MindSDK {
         let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)!
         pc.delegate = pc
         return pc
-    }
-
-}
-
-@available(*, deprecated)
-class SessionListenerWrapper: ConferenceListener {
-
-    private let listener: SessionListener
-
-    init(_ listener: SessionListener) {
-        self.listener = listener
-    }
-
-    func onConferenceNameChanged(_ conference: Conference) {
-        listener.onConferenceNameChanged(conference)
-    }
-
-    func onConferenceRecordingStarted(_ conference: Conference) {
-        listener.onConferenceRecordingStarted(conference)
-    }
-
-    func onConferenceRecordingStopped(_ conference: Conference) {
-        listener.onConferenceRecordingStopped(conference)
-    }
-
-    func onConferenceEnded(_ conference: Conference) {
-        listener.onConferenceEnded(conference)
-    }
-
-    func onParticipantJoined(_ participant: Participant) {
-        listener.onParticipantJoined(participant)
-    }
-
-    func onParticipantExited(_ participant: Participant) {
-        listener.onParticipantExited(participant)
-    }
-
-    func onParticipantNameChanged(_ participant: Participant) {
-        listener.onParticipantNameChanged(participant)
-    }
-
-    func onParticipantPriorityChanged(_ participant: Participant) {
-        listener.onParticipantPriorityChanged(participant)
-    }
-
-    func onParticipantRoleChanged(_ participant: Participant) {
-        listener.onParticipantRoleChanged(participant)
-    }
-
-    func onParticipantMediaChanged(_ participant: Participant) {
-        listener.onParticipantMediaChanged(participant)
-    }
-
-    func onParticipantSecondaryMediaChanged(_ participant: Participant) {
-        listener.onParticipantSecondaryMediaChanged(participant)
-    }
-
-    func onMeExpelled(_ me: Me) {
-        listener.onMeExpelled(me)
-    }
-
-    func onMeNameChanged(_ me: Me) {
-        listener.onMeNameChanged(me)
-    }
-
-    func onMePriorityChanged(_ me: Me) {
-        listener.onMePriorityChanged(me)
-    }
-
-    func onMeRoleChanged(_ me: Me) {
-        listener.onMeRoleChanged(me)
-    }
-
-    func onMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
-        listener.onMeReceivedMessageFromApplication(me, message)
-    }
-
-    func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
-        listener.onMeReceivedMessageFromParticipant(me, message, participant)
     }
 
 }

@@ -37,7 +37,7 @@ public class Participant {
     class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Participant {
         let media = dto["media"] as! [ String: Any]
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
+        return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
@@ -47,17 +47,15 @@ public class Participant {
     var name: String
     var priority: Double
     var role: ParticipantRole
-    var layout: ConferenceLayout
     private let mediaStream: MediaStream
     private let secondaryMediaStream: MediaStream
 
-    init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
+    init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.session = session
         self.id = id
         self.name = name
         self.priority = priority
         self.role = role
-        self.layout = layout
         self.mediaStream = MediaStream(id + "#primary", audio ? session.getWebRtcConnection() : nil, video ? session.getWebRtcConnection() : nil)
         self.secondaryMediaStream = MediaStream(id + "#secondary", secondaryAudio ? session.getWebRtcConnection() : nil, secondaryVideo ? session.getWebRtcConnection() : nil)
     }
@@ -169,21 +167,6 @@ public class Participant {
         })
     }
 
-    @available(*, deprecated)
-    public func getLayout() -> ConferenceLayout {
-        print("MindSDK: " + String(describing: self) + ".getLayout() is deprecated and will be removed in the Mind iOS SDK 5.0.0");
-        return layout
-    }
-
-    @available(*, deprecated)
-    @discardableResult public func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
-        print("MindSDK: " + String(describing: self) + ".setLayout(layout) is deprecated and will be removed in the Mind iOS SDK 5.0.0");
-        let requestDTO = [ "layout":  layout.rawValue ]
-        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
-            self.layout = layout
-        })
-    }
-
     /**
      * Checks whether the remote participant is streaming primary audio (i.e. audio taken from his microphone). If both
      * this method and [isStreamingVideo](x-source-tag://Participant.isStreamingVideo) return `false` then the
@@ -281,11 +264,6 @@ public class Participant {
         if (self.role != role) {
             self.role = role
             session.fireOnParticipantRoleChanged(self)
-        }
-        let layout = ConferenceLayout.fromString(dto["layout"] as! String)
-        if (self.layout != layout) {
-            self.layout = layout
-            session.fireOnParticipantLayoutChanged(self)
         }
         let media = dto["media"] as! [String: Any]
         if (mediaStream.hasAudioSupplier() != (media["audio"] as! Bool) || mediaStream.hasVideoSupplier() != (media["video"] as! Bool)) {

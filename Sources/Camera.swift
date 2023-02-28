@@ -71,15 +71,6 @@ public class Camera: MediaStreamVideoSupplier {
         }
     }
 
-    @available(*, deprecated, message: "Use Camera.set(CameraFacing) instead")
-    public func set(facing: AVCaptureDevice.Position) {
-        print("MindSDK: Camera.set(AVCaptureDevice.Position) is deprecated and will be removed in the Mind iOS SDK 5.0.0")
-        if (facing == .unspecified) {
-            preconditionFailure("Invalid facing value: \(facing)")
-        }
-        set(facing: facing == .front ? .USER : .ENVIRONMENT)
-    }
-
     /**
      * Sets the resolution of the camera. The resolution of the camera is a resolution which the camera should capture
      * the video in. The video from the camera can be transmitted over the network in

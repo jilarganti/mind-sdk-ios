@@ -77,8 +77,8 @@ public class MediaStream: Hashable {
         self.label = label
         self.audioSupplier = audioSupplier
         self.videoSupplier = videoSupplier
-        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, [])
-        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, [])
+        self.audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0)
+        self.videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0)
         self.audioBuffer = nil
         self.videoBuffer = nil
         self.oldStatistics = nil
@@ -270,10 +270,10 @@ public class MediaStream: Hashable {
 
     func resetStatistics() {
         oldStatistics = nil
-        updateStatistics(nil, nil)
+        updateStatistics(nil)
     }
 
-    func updateStatistics(_ report: [String : RTCStatistics]!, _ transports: [String]!) {
+    func updateStatistics(_ report: [String : RTCStatistics]!) {
         var newStatistics: [String: Int64] = [:]
         newStatistics["roundTripTime"] = 0
         newStatistics["audioBytesSent"] = 0
@@ -410,8 +410,8 @@ public class MediaStream: Hashable {
                 }
             }
             let dT = Double(newStatistics["timestamp"]! - oldStatistics["timestamp"]!) / 1000.0
-            var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, transports)
-            var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, transports)
+            var audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0)
+            var videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0)
             if (audioBuffer != nil) {
                 if (label == "local") { // FIXME: We should use more robust approach for detecting local media streams
                     audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
@@ -419,16 +419,14 @@ public class MediaStream: Hashable {
                                                                  Double(newStatistics["audioPacketSendDelay"]! - oldStatistics["audioPacketSendDelay"]!) * 1.0 / Double(newStatistics["audioPacketsSent"]! - oldStatistics["audioPacketsSent"]!),
                                                                  Double(newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsSent"]! - oldStatistics["audioPacketsSent"]! + newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!),
                                                                  Int32(newStatistics["audioLevel"]!),
-                                                                 Double(newStatistics["audioSamplesSent"]! - oldStatistics["audioSamplesSent"]!) / dT,
-                                                                 transports)
+                                                                 Double(newStatistics["audioSamplesSent"]! - oldStatistics["audioSamplesSent"]!) / dT)
                 } else {
                     audioStatistics = MediaStreamAudioStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["audioBytesReceived"]! - oldStatistics["audioBytesReceived"]!) * 8.0 / dT,
                                                                  Double(newStatistics["audioJitterBufferDelay"]! - oldStatistics["audioJitterBufferDelay"]!) * 1.0 / Double(newStatistics["audioJitterBufferEmittedCount"]! - oldStatistics["audioJitterBufferEmittedCount"]!),
                                                                  Double(newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!) * 100.0 / Double(newStatistics["audioPacketsReceived"]! - oldStatistics["audioPacketsReceived"]! + newStatistics["audioPacketsLost"]! - oldStatistics["audioPacketsLost"]!),
                                                                  Int32(newStatistics["audioLevel"]!),
-                                                                 Double(newStatistics["audioSamplesPlayedOut"]! - oldStatistics["audioSamplesPlayedOut"]!) / dT,
-                                                                 transports)
+                                                                 Double(newStatistics["audioSamplesPlayedOut"]! - oldStatistics["audioSamplesPlayedOut"]!) / dT)
                 }
             }
             if (videoBuffer != nil) {
@@ -439,8 +437,7 @@ public class MediaStream: Hashable {
                                                                  Double(newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsSent"]! - oldStatistics["videoPacketsSent"]! + newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!),
                                                                  Int32(newStatistics["videoWidth"]!),
                                                                  Int32(newStatistics["videoHeight"]!),
-                                                                 Double(newStatistics["videoFramesSent"]! - oldStatistics["videoFramesSent"]!) / dT,
-                                                                 transports)
+                                                                 Double(newStatistics["videoFramesSent"]! - oldStatistics["videoFramesSent"]!) / dT)
                 } else {
                     videoStatistics = MediaStreamVideoStatistics(Int32(newStatistics["roundTripTime"]!),
                                                                  Double(newStatistics["videoBytesReceived"]! - oldStatistics["videoBytesReceived"]!) * 8.0 / dT,
@@ -448,8 +445,7 @@ public class MediaStream: Hashable {
                                                                  Double(newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!) * 100.0 / Double(newStatistics["videoPacketsReceived"]! - oldStatistics["videoPacketsReceived"]! + newStatistics["videoPacketsLost"]! - oldStatistics["videoPacketsLost"]!),
                                                                  Int32(newStatistics["videoWidth"]!),
                                                                  Int32(newStatistics["videoHeight"]!),
-                                                                 Double(newStatistics["videoFramesPlayedOut"]! - oldStatistics["videoFramesPlayedOut"]!) / dT,
-                                                                 transports)
+                                                                 Double(newStatistics["videoFramesPlayedOut"]! - oldStatistics["videoFramesPlayedOut"]!) / dT)
                 }
             }
             if (audioSupplier != nil && audioConsumers.count > 0) {
@@ -463,11 +459,11 @@ public class MediaStream: Hashable {
     }
 
     private func resetAudioStatistics() {
-        audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0, audioStatistics.getTransports())
+        audioStatistics = MediaStreamAudioStatistics(0, 0, 0, 0, 0, 0)
     }
 
     private func resetVideoStatistics() {
-        videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0, videoStatistics.getTransports())
+        videoStatistics = MediaStreamVideoStatistics(0, 0, 0, 0, 0, 0, 0)
     }
 
     private func applyVolume() {

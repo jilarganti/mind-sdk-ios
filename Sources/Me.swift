@@ -40,12 +40,12 @@ import Promises
 public class Me: Participant {
 
     override class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Me {
-        return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), ConferenceLayout.fromString(dto["layout"] as! String))
+        return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String))
 
     }
 
-    private init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ layout: ConferenceLayout) {
-        super.init(session, id, name, priority, role, layout, false, false, false, false)
+    private init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole) {
+        super.init(session, id, name, priority, role, false, false, false, false)
     }
 
     /**
@@ -143,16 +143,6 @@ public class Me: Participant {
      */
     public override func setRole(_ role: ParticipantRole) -> Promise<Void> {
         return super.setRole(role)
-    }
-
-    @available(*, deprecated)
-    public override func getLayout() -> ConferenceLayout {
-        return super.getLayout()
-    }
-
-    @available(*, deprecated)
-    public override func setLayout(_ layout: ConferenceLayout) -> Promise<Void> {
-        return super.setLayout(layout)
     }
 
     /**
@@ -330,11 +320,6 @@ public class Me: Participant {
         if (self.role != role) {
             self.role = role
             session.fireOnMeRoleChanged(self)
-        }
-        let layout = ConferenceLayout.fromString(dto["layout"] as! String)
-        if (self.layout != layout) {
-            self.layout = layout
-            session.fireOnMeLayoutChanged(self)
         }
     }
 

@@ -281,9 +281,4 @@ public class Conference: Hashable {
         return lhs === rhs
     }
 
-    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
-    func getSession() -> Session {
-        return session
-    }
-
 }

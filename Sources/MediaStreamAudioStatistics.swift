@@ -49,9 +49,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
     private let level: Int32
     private let rate: Int32
 
-    private let transports: [String]
-
-    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ level: Int32, _ rate: Double, _ transports: [String]) {
+    init(_ rtt: Int32, _ bitrate: Double, _ delay: Double, _ losses: Double, _ level: Int32, _ rate: Double) {
         self.timestamp = Int64(Date().timeIntervalSince1970 * 1000)
         self.rtt = rtt
         self.bitrate =  MediaStreamAudioStatistics.integerify(bitrate)
@@ -59,7 +57,6 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
         self.losses = MediaStreamAudioStatistics.integerify(losses)
         self.level = level
         self.rate = MediaStreamAudioStatistics.integerify(rate)
-        self.transports = transports
     }
 
     /**
@@ -154,26 +151,6 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
      */
     public func getRate() -> Int32 {
         return rate
-    }
-
-    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
-    public func getTotalDuration() -> Int64 {
-        return 0
-    }
-
-    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
-    public func getTotalRecoveryDuration() -> Int64 {
-        return 0
-    }
-
-    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
-    public func getTotalSilenceDuration() -> Int64 {
-        return 0
-    }
-
-    @available(*, deprecated, message: "This method is deprecated, and it will be removed in the Mind iOS SDK 5.0.0")
-    public func getTransports() -> [String] {
-        return transports
     }
 
     public var description: String {
