@@ -273,7 +273,7 @@ public class MediaStream: Hashable {
         updateStatistics(nil)
     }
 
-    func updateStatistics(_ report: [String : RTCStatistics]!) {
+    func updateStatistics(_ report: [RTCStatistics]!) {
         var newStatistics: [String: Int64] = [:]
         newStatistics["roundTripTime"] = 0
         newStatistics["audioBytesSent"] = 0
@@ -317,7 +317,7 @@ public class MediaStream: Hashable {
                 var videoRemoteInboundRtps: [RTCStatistics] = []
                 var audioInboundRtp: RTCStatistics! = nil
                 var videoInboundRtp: RTCStatistics! = nil
-                for stats in report!.values {
+                for stats in report! {
                     switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
                         case "nil-candidate-pair":
                             selectedCandidatePair = stats

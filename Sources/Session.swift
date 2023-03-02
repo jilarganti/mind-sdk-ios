@@ -344,17 +344,19 @@ public class Session {
         listener.onMeReceivedMessageFromParticipant(me, message, participant)
     }
 
-    func updateStatistics(_ report: [String : RTCStatistics]!) {
+    func updateStatistics(_ report: [RTCStatistics]!) {
         if (report != nil) {
             var selectedCandidatePair: RTCStatistics! = nil
             var localCandidate: RTCStatistics! = nil
             var remoteCandidate: RTCStatistics! = nil
-            for stats in report!.values {
-                switch ("\(stats.values["kind"] as? String ?? "nil")-\(stats.type)") {
-                    case "nil-candidate-pair":
+            for stats in report! {
+                switch (stats.type) {
+                    case "candidate-pair":
                         selectedCandidatePair = stats
-                        localCandidate = report![selectedCandidatePair.values["localCandidateId"] as! String]
-                        remoteCandidate = report![selectedCandidatePair.values["remoteCandidateId"] as! String]
+                    case "local-candidate":
+                        localCandidate = stats
+                    case "remote-candidate":
+                        remoteCandidate = stats
                     default:
                         break
                 }

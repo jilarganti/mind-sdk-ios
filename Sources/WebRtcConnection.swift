@@ -518,17 +518,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             gettingStatsPromise.then({ report in
                 if (self.pc == PC) {
-                    var sessionReport: [String: RTCStatistics] = [:]
-                    var streamReportMap: [MediaStream: [String: RTCStatistics]]  = [:]
+                    var sessionReport: [RTCStatistics] = []
+                    var streamReportMap: [MediaStream: [RTCStatistics]]  = [:]
                     if (report != nil) {
                         if (self.primaryPublication.getStream() != nil) {
-                            streamReportMap[self.primaryPublication.getStream()] = [:]
+                            streamReportMap[self.primaryPublication.getStream()] = []
                         }
                         if (self.secondaryPublication.getStream() != nil) {
-                            streamReportMap[self.secondaryPublication.getStream()] = [:]
+                            streamReportMap[self.secondaryPublication.getStream()] = []
                         }
                         for stream in self.subscriptions.keys {
-                            streamReportMap[stream] = [:]
+                            streamReportMap[stream] = []
                         }
                         var selectedCandidatePair: RTCStatistics! = nil
                         var localCandidate: RTCStatistics! = nil
@@ -553,7 +553,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                      "video-inbound-rtp":
                                     let stream = self.getMediaStreamForStats(stats, report!)
                                     if (stream != nil) {
-                                        streamReportMap[stream!]![stats.id] = stats
+                                        streamReportMap[stream!]!.append(stats)
                                     }
                                     break
                                 default:
@@ -561,11 +561,11 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             }
                         }
                         if (selectedCandidatePair != nil) {
-                            sessionReport[selectedCandidatePair.id] = selectedCandidatePair
-                            sessionReport[localCandidate.id] = localCandidate
-                            sessionReport[remoteCandidate.id] = remoteCandidate
+                            sessionReport.append(selectedCandidatePair)
+                            sessionReport.append(localCandidate)
+                            sessionReport.append(remoteCandidate)
                             for var stats in streamReportMap.values {
-                                stats[selectedCandidatePair.id] = selectedCandidatePair
+                                stats.append(selectedCandidatePair)
                             }
                         }
                     }
