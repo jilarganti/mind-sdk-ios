@@ -801,6 +801,16 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             let localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
             for i in  0..<remoteSdpSections.count {
                 if (remoteSdpSections[i].starts(with: "m=video")) {
+                    // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
+                    // add simulcast attributes to video sections which are initialized in `inactive` state, but if we
+                    // added simulcast attributes to the offer SDP in our own (in `fixLocalSdp` method), it turned out
+                    // that in such cases we have to remove all simulcast attributes from the answer SDP, otherwise the
+                    // video from the camera will not being transmitted if it was switched on at very beginning (at
+                    // least we encountered that problem in Mind Android and iOS SDKs which both uses the same WebRTC
+                    // library).
+                    if (!localSdpSections[i].contains("\r\na=simulcast")) {
+                        remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[lmh]|simulcast).*", with: "", options: .regularExpression)
+                    }
                     // FIXME: Any attempt to set remote SDP which contains `b=TIAS` line(s) in any `m=video` section (even
                     // if it corresponds to receiving or video) forces WebRTC library to pause (for a while) medium & high
                     // simulcast substreams of all videos which we are sending.
