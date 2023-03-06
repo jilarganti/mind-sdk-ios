@@ -123,7 +123,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                                 }
                                                                             }).catch({ error in
                                                                                 if (self.pc === PC) {
-                                                                                    onFailed(error)
+                                                                                    if (self.dataChannelOpened && (error as NSError).code == NSURLErrorTimedOut) {
+                                                                                        self.negotiations = 0
+                                                                                        self.pc.onRenegotiationNeeded()
+                                                                                    } else {
+                                                                                        onFailed(error)
+                                                                                    }
                                                                                 }
                                                                             })
                                                                         }
