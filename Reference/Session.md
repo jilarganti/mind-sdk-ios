@@ -5,26 +5,36 @@ representation of the participation session only as a result of [joining](MindSD
 conference on behalf of one of the participants. It stays valid till you leave the conference in one of three ways:
 [exit the conference at your own will](MindSDK.md#static-exit2session), [being expelled from the
 conference](SessionListener.md#onmeexpelledme) or [witness the end of the
-conference](SessionListener.md#onconferenceendedconference). Session class contains methods for getting the
-[conference](Session.md#getconference) and [session statistics](Session.md#getstatistics):
+conference](SessionListener.md#onconferenceendedconference). Session class contains methods for getting
+[state](Session.md#getstate) and [statistics](Session.md#getstatistics) of the participation session, and a method for
+getting the [conference](Session.md#getconference) which the [local participant](Me.md) is participating in:
 
 ```swift
 let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
 let participantToken = "<PARTICIPANT_TOKEN>"
 let sessionListener = SessionListener()
 MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
-    let conference = session.getConference()
+    let sessionState = session.getState()
     let sessionStatistics = session.getStatistics()
+    let conference = session.getConference()
 })
 ```
 
-## getConference()
+## getId()
 
-Returns the [conference](Conference.md).
+Returns the ID of the session. The ID is unique and never changes.
 
 **Returns:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;The conference.
+&nbsp;&nbsp;&nbsp;&nbsp;The ID of the session.
+
+## getState()
+
+Returns the current [state](SessionState.md) of the session.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current state of the session.
 
 ## getStatistics()
 
@@ -34,3 +44,11 @@ the underlying network connection of the session.
 **Returns:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;The latest statistics of the session
+
+## getConference()
+
+Returns the [conference](Conference.md).
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The conference.

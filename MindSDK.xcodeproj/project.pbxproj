@@ -10,6 +10,7 @@
 		C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */; };
 		C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */; };
 		C115B24F292D129200C984BC /* CameraFacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C115B24E292D129200C984BC /* CameraFacing.swift */; };
+		C125436729B9D8AA009308B0 /* SessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C125436629B9D8AA009308B0 /* SessionState.swift */; };
 		C13C578327E242D900A17B6E /* DistortionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13C578227E242D900A17B6E /* DistortionRegistry.swift */; };
 		C13C578527E242F000A17B6E /* Distortion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13C578427E242F000A17B6E /* Distortion.swift */; };
 		C1439E6B2913BC7800548B88 /* SessionListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1439E6A2913BC7800548B88 /* SessionListener.swift */; };
@@ -70,6 +71,7 @@
 		C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioStatistics.swift; sourceTree = "<group>"; };
 		C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoStatistics.swift; sourceTree = "<group>"; };
 		C115B24E292D129200C984BC /* CameraFacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFacing.swift; sourceTree = "<group>"; };
+		C125436629B9D8AA009308B0 /* SessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionState.swift; sourceTree = "<group>"; };
 		C13C578227E242D900A17B6E /* DistortionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistortionRegistry.swift; sourceTree = "<group>"; };
 		C13C578427E242F000A17B6E /* Distortion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Distortion.swift; sourceTree = "<group>"; };
 		C1439E6A2913BC7800548B88 /* SessionListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListener.swift; sourceTree = "<group>"; };
@@ -177,6 +179,7 @@
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
 				C15BE53222F2080B0035CD11 /* Session.swift */,
 				C1439E6A2913BC7800548B88 /* SessionListener.swift */,
+				C125436629B9D8AA009308B0 /* SessionState.swift */,
 				C1CC8010291B9AD800A7A3AC /* SessionStatistics.swift */,
 				C15BE52F22F2080A0035CD11 /* Video.swift */,
 				C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */,
@@ -312,6 +315,7 @@
 				C15BE54322F2080B0035CD11 /* MindSDK.swift in Sources */,
 				C14D2A962797178F0055A6B9 /* WebRtcPublication.swift in Sources */,
 				C13C578527E242F000A17B6E /* Distortion.swift in Sources */,
+				C125436729B9D8AA009308B0 /* SessionState.swift in Sources */,
 				C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */,
 				C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */,
 				C115B24F292D129200C984BC /* CameraFacing.swift in Sources */,

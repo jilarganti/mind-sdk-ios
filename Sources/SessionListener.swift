@@ -16,6 +16,15 @@ import Foundation
 public protocol SessionListener {
 
     /**
+     * This method is called when the state of the session is changed.
+     *
+     * - Parameter session: The session whose state was changed.
+     *
+     * - Tag: SessionListener.onSessionStateChanged
+     */
+    func onSessionStateChanged(_ session: Session)
+
+    /**
      * This method is called when the name of the conference is changed by either the server part of your application
      * or one of the remote participants who plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
@@ -198,6 +207,10 @@ public protocol SessionListener {
 }
 
 public extension SessionListener {
+
+    func onSessionStateChanged(_ session: Session) {
+        print("Session \(session.getId()) state changed: \(session.getState())")
+    }
 
     func onConferenceNameChanged(_ conference: Conference) {
         print("Conference \(conference.getId()) name changed: " + conference.getName())

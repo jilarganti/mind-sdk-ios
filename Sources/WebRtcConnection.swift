@@ -18,6 +18,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var dataChannelOpened: Bool
     private var primaryPublication: WebRtcPublication
     private var secondaryPublication: WebRtcPublication
+    private var lagging: Bool = false
     private var destroyed: Bool = false
 
     private var statisticsUpdatingWorkItem: DispatchWorkItem!
@@ -44,6 +45,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     var onOpened: (() -> Void) = {}
 
     var onMessageReceived: ((String) -> Void) = { message in }
+
+    var onStartedLagging: (() -> Void) = {}
+
+    var onStoppedLagging: (() -> Void) = {}
 
     var onFailed: ((Error) -> Void) = { error in }
 
@@ -113,6 +118,11 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                                                             if (self.negotiations > 0) {
                                                                                                                 self.negotiations = 0
                                                                                                                 self.pc.onRenegotiationNeeded()
+                                                                                                            } else {
+                                                                                                                if (self.lagging) {
+                                                                                                                    self.lagging = false
+                                                                                                                    self.onStoppedLagging()
+                                                                                                                }
                                                                                                             }
                                                                                                         }
                                                                                                     }
@@ -124,6 +134,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                             }).catch({ error in
                                                                                 if (self.pc === PC) {
                                                                                     if (self.dataChannelOpened && (error as NSError).code == NSURLErrorTimedOut) {
+                                                                                        if (!self.lagging) {
+                                                                                            self.lagging = true
+                                                                                            self.onStartedLagging()
+                                                                                        }
                                                                                         self.negotiations = 0
                                                                                         self.pc.onRenegotiationNeeded()
                                                                                     } else {
@@ -482,6 +496,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             httpPost.cancel()
             httpPost = nil
         }
+        lagging = false
         if (oldStatistics != nil) {
             if (primaryPublication.getStream() != nil) {
                 primaryPublication.getStream().resetStatistics()

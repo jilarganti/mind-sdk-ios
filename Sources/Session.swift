@@ -11,8 +11,9 @@ import WebRTC
  * [exit the conference at your own will](x-source-tag://MindSDK.exit2),
  * [being expelled from the conference](x-source-tag://SessionListener.onMeExpelled) or
  * [witness the end of the conference](x-source-tag://SessionListener.onConferenceEnded). Session class contains
- * methods for getting the [conference](x-source-tag://Session.getConference) and
- * [session statistics](x-source-tag://Session.getStatistics):
+ * methods for getting [state](x-source-tag://Session.getState) and [statistics](x-source-tag://Session.getStatistics)
+ * of the participation session, and a method for getting the [conference](x-source-tag://Session.getConference) which
+ * the [local participant](x-source-tag://Me) is participating in:
  *
  * ```
  * @IBOutlet var conferenceVideo: Video!
@@ -22,8 +23,9 @@ import WebRTC
  * let participantToken = "<PARTICIPANT_TOKEN>"
  * let sessionListener = SessionListener()
  * MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
- *     let conference = session.getConference()
+ *     let sessionState = session.getState()
  *     let sessionStatistics = session.getStatistics()
+ *     let conference = session.getConference()
  * })
  * ```
  *
@@ -35,14 +37,17 @@ import WebRTC
 public class Session {
 
     private static let HTTP_CONNECTION_TIMEOUT_SECONDS: TimeInterval = 10
+    private static var LAST_SESSION_ID: Int = 0
 
     // Thread-Safety: `currentContext` can be accessed on any thread
     private let currentContext = DispatchSpecificKey<Session>()
 
+    private let id: Int
     private let uri: String
-    private var token: String
+    private let token: String
     private let listener: SessionListener
 
+    private var state: SessionState
     private var destroyed: Bool!
 
     private var wrc: WebRtcConnection!
@@ -56,23 +61,37 @@ public class Session {
     private var statistics: SessionStatistics
 
     init(_ uri: String, _ token: String, _ listener: SessionListener) {
+        Session.LAST_SESSION_ID += 1
+        self.id = Session.LAST_SESSION_ID
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.token = token
         self.listener = listener
+        self.state = .NORMAL
         self.destroyed = true
         self.notifications = [String]()
         self.statistics = SessionStatistics("none", "none", 0, "none", 0)
     }
 
     /**
-     * Returns the [Conference](x-source-tag://Conference).
+     * Returns the ID of the session. The ID is unique and never changes.
      *
-     * - Returns: The conference.
+     * - Returns: The ID of the session.
      *
-     * - Tag: Session.getConference
+     * - Tag: Session.getId
      */
-    public func getConference() -> Conference {
-        return conference
+    public func getId() -> Int {
+        return id
+    }
+
+    /**
+     * Returns the current [state] {x-source-tag://SessionState state} of the session.
+     *
+     * - Returns: The current state of the session.
+     *
+     * - Tag: Session.getState
+     */
+    public func getState() -> SessionState {
+        return state
     }
 
     /**
@@ -85,6 +104,17 @@ public class Session {
      */
     public func getStatistics() -> SessionStatistics {
         return statistics
+    }
+
+    /**
+     * Returns the [Conference](x-source-tag://Conference).
+     *
+     * - Returns: The conference.
+     *
+     * - Tag: Session.getConference
+     */
+    public func getConference() -> Conference {
+        return conference
     }
 
     func getApplicationId() -> String {
@@ -107,6 +137,7 @@ public class Session {
         destroyed = false
         let result = Promise<Session>.pending()
         let recover: ((Error) -> Void) = { error in
+            self.setState(.FAILED)
             if (self.conference != nil) {
                 print("Conference session will be reopened in \(self.recoveryDelay) seconds after a failure \(error)")
                 self.notifications.removeAll()
@@ -128,6 +159,7 @@ public class Session {
                 }
                 self.processNotifications()
                 self.recoveryDelay = 0
+                self.setState(.NORMAL)
             }).catch({ error in
                 recover(error)
             })
@@ -137,6 +169,12 @@ public class Session {
             if (self.conference != nil) {
                 self.processNotifications()
             }
+        }
+        wrc.onStartedLagging = {
+            self.setState(.LAGGING)
+        }
+        wrc.onStoppedLagging = {
+            self.setState(.NORMAL)
         }
         wrc.onFailed = { error in
             recover(error)
@@ -472,6 +510,13 @@ public class Session {
             }
         }
         notifications.removeAll()
+    }
+
+    private func setState(_ state: SessionState) {
+        if (self.state != state) {
+            self.state = state
+            listener.onSessionStateChanged(self)
+        }
     }
 
 }
