@@ -13,7 +13,7 @@
  *
  * - Tag: ConferenceLayout
  */
-public enum ConferenceLayout: String {
+public enum ConferenceLayout: String, CustomStringConvertible {
 
     /**
      * In conversation mode the `MOSAIC` layout assumes displaying all primary videos of all
@@ -69,6 +69,10 @@ public enum ConferenceLayout: String {
 
     static func fromString(_ string: String) -> ConferenceLayout {
         return ConferenceLayout(rawValue: string)!
+    }
+
+    public var description: String {
+        return rawValue
     }
 
 }

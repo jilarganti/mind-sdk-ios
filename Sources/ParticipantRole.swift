@@ -18,7 +18,7 @@
  *
  * - Tag: ParticipantRole
  */
-public enum ParticipantRole: String {
+public enum ParticipantRole: String, CustomStringConvertible {
 
     /**
      * The `ATTENDEE` can join and leave the conference, can change his own name, can send and receive messages, can
@@ -55,6 +55,10 @@ public enum ParticipantRole: String {
 
     static func fromString(_ string: String) -> ParticipantRole {
         return ParticipantRole(rawValue: string)!
+    }
+
+    public var description: String {
+        return rawValue
     }
 
 }
