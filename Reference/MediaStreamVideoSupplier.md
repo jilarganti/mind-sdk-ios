@@ -1,7 +1,7 @@
 # `protocol` MediaStreamVideoSupplier
 
-Any video source of [MediaStream](MediaStream.md) is required to implement MediaStreamVideoSupplier interface. The
-interface defines two methods: [addVideoConsumer](#addvideoconsumerconsumer) and
+Any video source of [MediaStream](MediaStream.md) is required to implement MediaStreamVideoSupplier protocol. The
+protocol defines two methods: [addVideoConsumer](#addvideoconsumerconsumer) and
 [removeVideoConsumer](#removevideoconsumerconsumer). [MediaStream](MediaStream.md) uses them to register and unregister
 itself as a consumer of video from the supplier. The supplier should use `onVideoBuffer` method of
 [MediaStream](MediaStream.md) class to supply its video to every registered media stream. The supplier is expected to

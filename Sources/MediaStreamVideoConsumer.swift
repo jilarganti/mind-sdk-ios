@@ -1,7 +1,7 @@
 /**
  * ***
  * Any video consumer of [MediaStream](x-source-tag://MediaStream) is required to implement MediaStreamVideoConsumer
- * interface. The interface defines only one method:
+ * protocol. The protocol defines only one method:
  * [onVideoBuffer](x-source-tag://MediaStreamVideoConsumer.onVideoBuffer). [MediaStream](x-source-tag://MediaStream)
  * uses it to supply a new video to the consumer or cancel the previously supplied one. The consumer should use
  * [addVideoConsumer](x-source-tag://MediaStream.addVideoConsumer) and

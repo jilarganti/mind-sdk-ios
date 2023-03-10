@@ -6,9 +6,9 @@ still there is only one class to represent both of them.
 
 Local media streams are created explicitly with a help of
 [createMediaStream](MindSDK.md#static-createmediastreamaudiosupplier-videosupplier) method of [MindSDK](MindSDK.md)
-class. They can contains audio/video from local suppliers only (such as [Microphone](Microphone.md) and
-[Camera](Camera.md)). Local media streams are intended to be [streamed on behalf of the local
-participant](Me.md#setmediastreamstream) only.
+class. They can contain audio/video from local suppliers only (such as [Microphone](Microphone.md) and
+[Camera](Camera.md)). Local media streams are intended to be
+[streamed on behalf of the local participant](Me.md#setmediastreamstream) only.
 
 Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary media
 streams of any remote participant can be got with help of [getMediaStream](Participant.md#getmediastream) or
@@ -17,7 +17,7 @@ respectively. The media stream of the conference can be got with [getMediaStream
 of [Conference](Conference.md) class.
 
 Any media stream can be played with `Video` or `Audio` classes. Keep in mind that `Video` tries to play (tries to
-consume) audio and video of the media stream, whereas `Audio` tries to play (tries to consumes) audio only of the media
+consume) audio and video of the media stream, whereas `Audio` tries to play (tries to consume) audio only of the media
 stream. This means that if you want to play only audio of a remote media stream, it is better to play it with `Audio`
 instead of playing it with invisible `Video` because the latter will force underlying WebRTC connection to receive and
 decode both audio and video.
@@ -67,9 +67,9 @@ multiple encodings) leads to filtering out (from the transmission) all the encod
 (starting from the most voluminous one); setting the maximum video bitrate for a remote media stream (the video of
 which always consists of only one encoding) leads to decreasing the maximum quality of the transmitted video to make it
 fit into the limit. Though, this method cannot be used for stopping the transmission of the stream's video completely —
-if the limit cannot be satisfied, the video in least voluminous encoding (in case of local stream) or with the poorest
-quality (in case of remote stream) will be transmitted anyway. By default the maximum video bitrate of any media stream
-is unlimited.
+if the limit cannot be satisfied, the video in the least voluminous encoding (in case of local stream) or with the
+poorest quality (in case of remote stream) will be transmitted anyway. By default, the maximum video bitrate of any
+media stream is unlimited.
 
 **Parameters:**
 

@@ -1,7 +1,7 @@
 # `class` Participant
 
 Participant class is used for representing remote participants (each instance represents a single remote participants).
-The participant on behalf of whom web-application is participating in the conference (aka the local participant) is
+The participant on behalf of whom iOS-application is participating in the conference (aka the local participant) is
 represented with [Me](Me.md) class. You can get representations of all remote participants and a representation of a
 specific remote participant with [getParticipants](Conference.md#getparticipants) and
 [getParticipantById](Conference.md#getparticipantbyidparticipantid) methods of [Conference](Conference.md) class,

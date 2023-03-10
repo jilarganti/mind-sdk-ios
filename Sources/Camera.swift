@@ -7,7 +7,7 @@ import Promises
  * simultaneously, that's why Mind iOS SDK represents all cameras with a single
  * [multi-facing](x-source-tag://Camera.setFacing) instance of Camera class that can be got with
  * [getCamera](x-source-tag://MindSDK.getCamera) method of [MindSDK](x-source-tag://MindSDK) class. Camera class
- * implements [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) interface, so it can be used as a
+ * implements [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) protocol, so it can be used as a
  * source of video for local [MediaStream](x-source-tag://MediaStream).
  *
  * ```
@@ -262,7 +262,7 @@ public class Camera: MediaStreamVideoSupplier {
             if (Double(dimension.width) / Double(dimension.height) == Double(width) / Double(height) && width <= dimension.width && height <= dimension.height && frameRateRange.minFrameRate <= Double(fps) && Double(fps) <= frameRateRange.maxFrameRate) {
                 // FIXME: We can choose a format only if its width and height exactly match `this.width` and
                 // `this.height` or if its width and height are dividable by (2 ^ number_of_simulcast_layers) (i.e. by 8
-                // in our case) without a remainder. Otherwise WebRTC library could fail silently during initialization
+                // in our case) without a remainder. Otherwise, WebRTC library could fail silently during initialization
                 // of VP8 encoder, because `EncoderStreamFactory::CreateEncoderStreams` would produce streams with
                 // wrong resolutions, so that `SimulcastUtility::ValidSimulcastParameters` would fail at
                 // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#47>

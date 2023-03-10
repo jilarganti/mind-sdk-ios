@@ -113,7 +113,7 @@ public class MediaStreamAudioStatistics: CustomStringConvertible {
     }
 
     /**
-     * Returns the instant loss rate of the audio transmission. The instant loss rate of the audio transmission is an
+     * Returns the instant loss rate of the audio transmission. The instant loss rate of the audio transmission is a
      * percentage (i.e. an integer between 0 and 100 inclusively) of audio packets that have been sent over the network
      * connection during the latest observed second but have not been received (i.e. have been lost).
      *

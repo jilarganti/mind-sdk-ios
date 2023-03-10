@@ -55,8 +55,7 @@ operation can succeed only if the [local participant](Me.md) plays a role of a
 ## getLayout()
 
 Returns the current [layout](ConferenceLayout.md) of the conference. The layout determines arrangement of videos in
-[conference media stream](Conference.md#getmediastream) which the participants receive, and
-[recording](Conference.md#getrecordingurl).
+[conference media stream](#getmediastream) which the participants receive, and [recording](#getrecordingurl).
 
 **Returns:**
 
@@ -80,12 +79,12 @@ Returns the list of all online [remote participants](Participant.md).
 
 ## getParticipantById(participantId)
 
-Returns [remote participant](Participant.md) with the specified ID or `nil` value, if it doesn't exists or if it is
+Returns [remote participant](Participant.md) with the specified ID or `nil` value, if it doesn't exist or if it is
 offline.
 
 **Returns:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;The remote participant or `nil` value, if it doesn't exists or if it is offline.
+&nbsp;&nbsp;&nbsp;&nbsp;The remote participant or `nil` value, if it doesn't exist or if it is offline.
 
 ## isRecording()
 
@@ -130,8 +129,8 @@ Returns a URL for downloading the recording of the conference. The returned URL 
 
 Returns the [media stream](MediaStream.md) of the conference. The returned media stream is a mix of all audios and
 videos (excluding only audio of the local participant) that participants are streaming at the moment. The videos in the
-media stream are arranged using [current layout](Conference.md#getlayout) of the conference. You can get and play the
-media stream of the conference at any time.
+media stream are arranged using [current layout](#getlayout) of the conference. You can get and play the media stream
+of the conference at any time.
 
 **Returns:**
 

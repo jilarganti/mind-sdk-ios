@@ -46,4 +46,3 @@ loudest [speaker](ParticipantRole.md#speaker), [presenter](ParticipantRole.md#pr
 fullscreen secondary video of a [presenter](ParticipantRole.md#presenter) or a
 [moderator](ParticipantRole.md#moderator) with the highest priority and also its primary video in the bottom-right
 corner (above the secondary video).
-

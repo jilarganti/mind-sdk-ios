@@ -1,9 +1,9 @@
 # `class` Camera
 
 Camera class is used for representing all cameras of the iOS device. iOS doesn't allow capturing multiple cameras
-simultaneously, that's why Mind iOS SDK represents all cameras with a single [multi-facing](#setfacing) instance of
-Camera class that can be got with [getCamera](MindSDK.md#static-getcamera) method of [MindSDK](MindSDK.md) class.
-Camera class implements [MediaStreamVideoSupplier](MediaStreamVideoSupplier.md) interface, so it can be used as a
+simultaneously, that's why Mind iOS SDK represents all cameras with a single [multi-facing](#setfacingfacing) instance
+of Camera class that can be got with [getCamera](MindSDK.md#static-getcamera) method of [MindSDK](MindSDK.md) class.
+Camera class implements [MediaStreamVideoSupplier](MediaStreamVideoSupplier.md) protocol, so it can be used as a
 source of video for local [MediaStream](MediaStream.md).
 
 ```swift
@@ -22,7 +22,7 @@ camera.acquire().catch({ error in
 
 Thread-Safety: all methods of Camera class can be called on the main thread only. Calling these methods on another
 thread will result in an `Error` or undefined behavior.
- 
+
 ## set(facing)
 
 Sets the facing of the camera. The facing of the camera is a direction which the camera can be pointed to. Front and

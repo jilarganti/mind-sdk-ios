@@ -6,7 +6,7 @@ import Promises
  * Microphone class is used for representing the microphone of the iOS device. The instance of Microphone class that
  * represent the built-in microphone can be got with [getMicrophone](x-source-tag://MindSDK.getMicrophone) method of
  * [MindSDK](x-source-tag://MindSDK) class. Microphone class implements
- * [MediaStreamAudioSupplier](x-source-tag://MediaStreamAudioSupplier) interface, so it can be used as a source of
+ * [MediaStreamAudioSupplier](x-source-tag://MediaStreamAudioSupplier) protocol, so it can be used as a source of
  * audio for local [MediaStream](x-source-tag://MediaStream).
  *
  * ```

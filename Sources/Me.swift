@@ -3,7 +3,7 @@ import Promises
 
 /**
  * ***
- * Me class is used for representing participant on behalf of whom web-application is participating in the conference
+ * Me class is used for representing participant on behalf of whom iOS-application is participating in the conference
  * (aka the local participant). All other participants are considered to be remote and represented with
  * [Participant](x-source-tag://Participant) class. You can get a representation of the local participant with
  * [getMe](x-source-tag://Conference.getMe) method of [Conference](x-source-tag://Conference) class. Me is a subclass

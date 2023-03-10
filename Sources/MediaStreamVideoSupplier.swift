@@ -1,7 +1,7 @@
 /**
  * ***
  * Any video source of [MediaStream](x-source-tag://MediaStream) is required to implement MediaStreamVideoSupplier
- * interface. The interface defines two methods:
+ * protocol. The protocol defines two methods:
  * [addVideoConsumer](x-source-tag://MediaStreamVideoSupplier.addVideoConsumer) and
  * [removeVideoConsumer](x-source-tag://MediaStreamVideoSupplier.removeVideoConsumer).
  * [MediaStream](x-source-tag://MediaStream) uses them to register and unregister itself as a consumer of video from

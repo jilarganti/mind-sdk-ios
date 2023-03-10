@@ -1,7 +1,7 @@
 /**
  * ***
  * Any audio source of [MediaStream](x-source-tag://MediaStream) is required to implement MediaStreamAudioSupplier
- * interface. The interface defines two methods:
+ * protocol. The protocol defines two methods:
  * [addAudioConsumer](x-source-tag://MediaStreamAudioSupplier.addAudioConsumer) and
  * [removeAudioConsumer](x-source-tag://MediaStreamAudioSupplier.removeAudioConsumer).
  * [MediaStream](x-source-tag://MediaStream) uses them to register and unregister itself as a consumer of audio from

@@ -75,7 +75,7 @@ transmitted over the network connection.
 
 ## getLosses()
 
-Returns the instant loss rate of the video transmission. The instant loss rate of the video transmission is an
+Returns the instant loss rate of the video transmission. The instant loss rate of the video transmission is a
 percentage (i.e. an integer between 0 and 100 inclusively) of video packets that have been sent over the network
 connection during the latest observed second but have not been received (i.e. have been lost).
 

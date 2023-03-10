@@ -2,9 +2,9 @@
 
 MindSDK class is the entry point of Mind iOS SDK. It contains static methods for
 [joining](#static-join2uri-token-listener) and [leaving](#static-exit2session) conferences, for getting
-[camera](#static-getcamera) and [microphone](#static-getmicrophone), and for [creating local media
-streams](#static-createmediastreamaudiosupplier-videosupplier). But before you can do all this, the SDK should be
-initialized:
+[camera](#static-getcamera) and [microphone](#static-getmicrophone), and for
+[creating local media streams](#static-createmediastreamaudiosupplier-videosupplier). But before you can do all this,
+the SDK should be initialized:
 
 ```swift
 @UIApplicationMain
@@ -48,7 +48,7 @@ Creates [local media stream](MediaStream.md) with audio and video from the speci
 passed instead of one of the suppliers to create audio-only or video-only media stream. Even if audio/video supplier
 wasn't `nil` it doesn't mean that the result media stream would automatically contain audio/video, e.g.
 [Microphone](Microphone.md) (as a supplier of audio) and [Camera](Camera.md) (as a supplier of video) supply no audio
-and no video, respectively, till they are acquired and after they were released.
+and no video, respectively, till they are acquired, and after they were released.
 
 **Parameters:**
 

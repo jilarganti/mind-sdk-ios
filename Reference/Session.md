@@ -6,8 +6,8 @@ conference on behalf of one of the participants. It stays valid till you leave t
 [exit the conference at your own will](MindSDK.md#static-exit2session), [being expelled from the
 conference](SessionListener.md#onmeexpelledme) or [witness the end of the
 conference](SessionListener.md#onconferenceendedconference). Session class contains methods for getting
-[state](Session.md#getstate) and [statistics](Session.md#getstatistics) of the participation session, and a method for
-getting the [conference](Session.md#getconference) which the [local participant](Me.md) is participating in:
+[state](#getstate) and [statistics](#getstatistics) of the participation session, and a method for getting the
+[conference](#getconference) which the [local participant](Me.md) is participating in:
 
 ```swift
 let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"

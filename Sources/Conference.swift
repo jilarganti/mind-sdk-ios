@@ -150,9 +150,9 @@ public class Conference: Hashable {
 
     /**
      * Returns [remote participant](x-source-tag://Participant) with the specified ID or `nil` value, if it doesn't
-     * exists or if it is offline.
+     * exist or if it is offline.
      *
-     * - Returns: The remote participant or `nil` value, if it doesn't exists or if it is offline.
+     * - Returns: The remote participant or `nil` value, if it doesn't exist or if it is offline.
      *
      * - Tag: Conference.getParticipantById
      */

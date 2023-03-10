@@ -1,8 +1,8 @@
 # `protocol` MediaStreamAudioConsumer
 
 
-Any audio consumer of [MediaStream](MediaStream.md) is required to implement MediaStreamAudioConsumer interface. The
-interface defines only one method: [onAudioBuffer](#onaudiobufferaudiobuffer-supplier). [MediaStream](MediaStream.md)
+Any audio consumer of [MediaStream](MediaStream.md) is required to implement MediaStreamAudioConsumer protocol. The
+protocol defines only one method: [onAudioBuffer](#onaudiobufferaudiobuffer-supplier). [MediaStream](MediaStream.md)
 uses it to supply a new audio to the consumer or cancel the previously supplied one. The consumer should use
 `addAudioConsumer` and `removeAudioConsumer` methods of [MediaStream](MediaStream.md) class to register and unregister
 itself as a consumer of audio from the [MediaStream](MediaStream.md), respectively.

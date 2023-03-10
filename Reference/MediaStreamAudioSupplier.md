@@ -1,7 +1,7 @@
 # `protocol` MediaStreamAudioSupplier
 
-Any audio source of [MediaStream](MediaStream.md) is required to implement MediaStreamAudioSupplier interface. The
-interface defines two methods: [addAudioConsumer](#addaudioconsumerconsumer) and
+Any audio source of [MediaStream](MediaStream.md) is required to implement MediaStreamAudioSupplier protocol. The
+protocol defines two methods: [addAudioConsumer](#addaudioconsumerconsumer) and
 [removeAudioConsumer](#removeaudioconsumerconsumer). [MediaStream](MediaStream.md) uses them to register and unregister
 itself as a consumer of audio from the supplier. The supplier should use `onAudioBuffer` method of
 [MediaStream](MediaStream.md) class to supply its audio to every registered media stream. The supplier is expected to

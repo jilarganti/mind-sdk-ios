@@ -83,7 +83,7 @@ public class MindSDK {
      * if audio/video supplier wasn't `nil` it doesn't mean that the result media stream would automatically contain
      * audio/video, e.g. [Microphone](x-source-tag://Microphone) (as a supplier of audio) and
      * [Camera](x-source-tag://Camera) (as a supplier of video) supply no audio and no video, respectively, till they
-     * are acquired and after they were released.
+     * are acquired, and after they were released.
      *
      * - Parameter audioSupplier: The audio supplier or `nil` to create video-only media stream.
      * - Parameter videoSupplier: The video supplier or `nil` to create audio-only media stream.

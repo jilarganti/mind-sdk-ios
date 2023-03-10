@@ -4,7 +4,7 @@ import Promises
 /**
  * ***
  * Participant class is used for representing remote participants (each instance represents a single remote
- * participants). The participant on behalf of whom web-application is participating in the conference (aka the local
+ * participants). The participant on behalf of whom iOS-application is participating in the conference (aka the local
  * participant) is represented with [Me](x-source-tag://Me) class. You can get representations of all remote
  * participants and a representation of a specific remote participant with
  * [getParticipants](x-source-tag://Conference.getParticipants) and

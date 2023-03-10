@@ -1,7 +1,7 @@
 /**
  * ***
  * Any audio consumer of [MediaStream](x-source-tag://MediaStream) is required to implement MediaStreamAudioConsumer
- * interface. The interface defines only one method:
+ * protocol. The protocol defines only one method:
  * [onAudioBuffer](x-source-tag://MediaStreamAudioConsumer.onAudioBuffer). [MediaStream](x-source-tag://MediaStream)
  * uses it to supply a new audio to the consumer or cancel the previously supplied one. The consumer should use
  * [addAudioConsumer](x-source-tag://MediaStream.addAudioConsumer) and
