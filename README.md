@@ -127,3 +127,5 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [ParticipantRole](../5.1.0/Reference/ParticipantRole.md)
   * [Session](../5.1.0/Reference/Session.md)
   * [SessionListener](../5.1.0/Reference/SessionListener.md)
+  * [SessionState](../5.1.0/Reference/SessionState.md)
+  * [SessionStatistics](../5.1.0/Reference/SessionStatistics.md)
