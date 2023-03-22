@@ -744,6 +744,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (i == 0 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
                 parameters.encodings[i].isActive = true
                 parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
+                parameters.encodings[i].numTemporalLayers = 3
                 parameters.encodings[i].maxBitrateBps = maxBitrate as NSNumber
             }
         }
