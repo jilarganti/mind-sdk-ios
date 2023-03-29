@@ -56,6 +56,11 @@ RTC_OBJC_EXPORT
  */
 @property(nonatomic, copy, nullable) NSNumber *scaleResolutionDownBy;
 
+/** If non-nil, identifier of the scalability mode for video. If nil,
+ * implementation default scalability mode will be used.
+ */
+@property(nonatomic, copy, nullable) NSString *scalabilityMode;
+
 /** The SSRC being used by this encoding. */
 @property(nonatomic, readonly, nullable) NSNumber *ssrc;
 
