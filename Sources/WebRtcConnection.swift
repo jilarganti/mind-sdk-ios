@@ -777,7 +777,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getVideoTransceiver().getSendingTrack() != nil ? secondaryPublication.getVideoTransceiver().getSendingTrack().trackId.lowercased() : "-")", options: .regularExpression)
                 }
-                if (localSdpSections[i].starts(with: "m=video")) {
+                if (i == 3 || i == 5) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
                     // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
                     // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
@@ -820,8 +820,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (dataChannelOpened) {
             var remoteSdpSections = remoteSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
             let localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
-            for i in  0..<remoteSdpSections.count {
-                if (remoteSdpSections[i].starts(with: "m=video")) {
+            for i in 2..<min(6, remoteSdpSections.count) {
+                if (i == 3 || i == 5) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
                     // add simulcast attributes to video sections which are initialized in `inactive` state, but if we
                     // added simulcast attributes to the offer SDP in our own (in `fixLocalSdp` method), it turned out
@@ -832,6 +832,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     if (!localSdpSections[i].contains("\r\na=simulcast")) {
                         remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[lmh]|simulcast).*", with: "", options: .regularExpression)
                     }
+                }
+            }
+            for i in 6..<remoteSdpSections.count {
+                if (remoteSdpSections[i].starts(with: "m=video")) {
                     // FIXME: Any attempt to set remote SDP which contains `b=TIAS` line(s) in any `m=video` section (even
                     // if it corresponds to receiving or video) forces WebRTC library to pause (for a while) medium & high
                     // simulcast substreams of all videos which we are sending.
