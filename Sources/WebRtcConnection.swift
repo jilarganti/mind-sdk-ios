@@ -728,10 +728,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private func configureVideoTransceiver(_ videoTransceiver: WebRtcTransceiver, _ videoBuffer: MediaStreamVideoBuffer, _ stream: MediaStream) {
         let parameters = videoTransceiver.getSendingParameters()
-        var p: Decimal = 0
-        for i in 0..<videoBuffer.getAdaptivity() {
-            p += pow(4, i)
-        }
+        let adaptivityToBitrateFractionMap = [ 1, 5, 21 ] // 1, 1 + 4, 1 + 4 + 16
         for i in 0..<parameters.encodings.count {
             parameters.encodings[i].isActive = false
             parameters.encodings[i].scaleResolutionDownBy = 1
@@ -739,7 +736,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         }
         var totalMaxBitrate: Decimal = 0
         for i in 0..<videoBuffer.getAdaptivity() {
-            let maxBitrate = Decimal(videoBuffer.getBitrate()) / p * pow(4, i)
+            let maxBitrate = Decimal(videoBuffer.getBitrate()) / Decimal(adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1]) * pow(4, i)
             totalMaxBitrate += maxBitrate
             if (i == 0 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
                 parameters.encodings[i].isActive = true
