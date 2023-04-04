@@ -14,7 +14,8 @@ import WebRTC
  * class AppDelegate: UIResponder, UIApplicationDelegate {
  *
  *     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
- *         MindSDK.initialize()
+ *         let options = Options()
+ *         MindSDK.initialize(options)
  *         return true
  *     }
  *
@@ -30,6 +31,7 @@ public class MindSDK {
 
     public static let VERSION: String = "5.2.0-SNAPSHOT"
 
+    private static var options: MindSDKOptions!
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var microphone: Microphone!
     private static var camera: Camera!
@@ -37,10 +39,15 @@ public class MindSDK {
     private init() {}
 
     /**
-     * Initializes Mind iOS SDK. The initialization should be completed only once before calling any other method of
-     * the MindSDK class.
+     * Initializes Mind iOS SDK with the specified [configuration options](x-source-tag://MindSDKOptions). The
+     * initialization should be completed only once before calling any other method of the MindSDK class.
+     *
+     * - Parameter options: The configuration options for Mind iOS SDK.
+     *
+     * - Tag: MindSDK.initialize
      */
-    public static func initialize() {
+    public static func initialize(_ options: MindSDKOptions) {
+        MindSDK.options = MindSDKOptions(options)
         if (peerConnectionFactory == nil) {
             RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled", "WebRTC-FlexFEC-03-Advertised": "Disabled", "WebRTC-FlexFEC-03": "Disabled" ])
             RTCInitializeSSL()
@@ -53,6 +60,12 @@ public class MindSDK {
         if (camera == nil) {
             camera = Camera(peerConnectionFactory)
         }
+    }
+
+    @available(*, deprecated, message: "Use MindSDK.initialize(Options) instead")
+    public static func initialize() {
+        print("MindSDK: MindSDK.initialize() is deprecated and will be removed in the Mind iOS SDK 6.0.0")
+        MindSDK.initialize(MindSDKOptions())
     }
 
     /**
@@ -103,7 +116,7 @@ public class MindSDK {
      * Establishes a participation session (aka joins the conference) on behalf of the participant with the specified
      * token. The third argument is a listener which will be notified about all the changes in the conference. The
      * establishment is an asynchronous operation, that's why this method returns a `Promise` that either resolves with
-     # a [participation session](x-source-tag://Session) (if the operation succeeded) or rejects with an
+     * a [participation session](x-source-tag://Session) (if the operation succeeded) or rejects with an
      * `Error` (if the operation failed).
      *
      * - Parameter uri: The URI of the conference.
@@ -124,8 +137,8 @@ public class MindSDK {
 
     /**
      * Terminates an [established participation session](x-source-tag://MindSDK.join2) (aka leaves the conference). The
-     # termination is an idempotent synchronous operation. The session object itself and all other objects related to
-     # the session are not functional after the leaving.
+     * termination is an idempotent synchronous operation. The session object itself and all other objects related to
+     * the session are not functional after the leaving.
      *
      * - Parameter session: The participation session which should be terminated.
      *
@@ -133,6 +146,10 @@ public class MindSDK {
      */
     public static func exit2(_ session: Session) {
         session.close()
+    }
+
+    static func getOptions() -> MindSDKOptions {
+        return MindSDK.options
     }
 
     static func createPeerConnection() -> RTCPeerConnection {
@@ -407,7 +424,7 @@ extension RTCDataChannel: RTCDataChannelDelegate {
 class DefaultVideoEncoderFactory: RTCDefaultVideoEncoderFactory {
 
     override func supportedCodecs() -> [RTCVideoCodecInfo] {
-        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name) ]
+        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name), RTCVideoCodecInfo(name: kRTCVideoCodecVp9Name, parameters: [ "profile-id": "0" ]) ]
     }
 
 }
@@ -415,7 +432,7 @@ class DefaultVideoEncoderFactory: RTCDefaultVideoEncoderFactory {
 class DefaultVideoDecoderFactory: RTCDefaultVideoDecoderFactory {
 
     override func supportedCodecs() -> [RTCVideoCodecInfo] {
-        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name) ]
+        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name), RTCVideoCodecInfo(name: kRTCVideoCodecVp9Name, parameters: [ "profile-id": "0" ]) ]
     }
 
 }

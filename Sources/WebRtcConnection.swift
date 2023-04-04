@@ -4,8 +4,12 @@ import WebRTC
 // Thread-Safety: any public method can be called on the main thread only
 class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, MediaStreamAudioSupplier, MediaStreamVideoSupplier, Hashable {
 
+    private static let VP8_RTPMAP_PATTERN = try! NSRegularExpression(pattern: "\r\na=rtpmap:([0-9]+) VP8/90000")
+    private static let VP9_RTPMAP_PATTERN = try! NSRegularExpression(pattern: "\r\na=rtpmap:([0-9]+) VP9/90000")
+
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
     private let session: Session
+    private let useVP9: Bool
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
@@ -34,6 +38,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     init(_ session: Session) {
         self.session = session
+        self.useVP9 = MindSDK.getOptions().isUseVp9ForSendingVideo()
         self.primaryPublication = WebRtcPublication()
         self.secondaryPublication = WebRtcPublication()
         self.negotiationWorkItem = nil
@@ -692,28 +697,38 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func createVideoTransceiverInit() -> RTCRtpTransceiverInit {
-        let lowRtpEncodingParameters = RTCRtpEncodingParameters()
-        lowRtpEncodingParameters.rid = "l"
-        lowRtpEncodingParameters.isActive = false
-        lowRtpEncodingParameters.scaleResolutionDownBy = 4.0
-        lowRtpEncodingParameters.bitratePriority = 1.0
-        lowRtpEncodingParameters.networkPriority = .low
-        let mediumRtpEncodingParameters = RTCRtpEncodingParameters()
-        mediumRtpEncodingParameters.rid = "m"
-        mediumRtpEncodingParameters.isActive = false
-        mediumRtpEncodingParameters.scaleResolutionDownBy = 2.0
-        mediumRtpEncodingParameters.bitratePriority = 1.0
-        mediumRtpEncodingParameters.networkPriority = .low
-        let highRtpEncodingParameters = RTCRtpEncodingParameters()
-        highRtpEncodingParameters.rid = "h"
-        highRtpEncodingParameters.isActive = false
-        highRtpEncodingParameters.scaleResolutionDownBy = 1.0
-        highRtpEncodingParameters.bitratePriority = 1.0
-        highRtpEncodingParameters.networkPriority = .low
         let videoTransceiverInit = RTCRtpTransceiverInit()
         videoTransceiverInit.direction = .inactive
-        videoTransceiverInit.sendEncodings = [ lowRtpEncodingParameters, mediumRtpEncodingParameters, highRtpEncodingParameters ]
-        return videoTransceiverInit
+        if (useVP9) {
+            let rtpEncodingParameters = RTCRtpEncodingParameters()
+            rtpEncodingParameters.isActive = false
+            rtpEncodingParameters.scaleResolutionDownBy = 1.0
+            rtpEncodingParameters.bitratePriority = 1.0
+            rtpEncodingParameters.networkPriority = .low
+            videoTransceiverInit.sendEncodings = [ rtpEncodingParameters ]
+            return videoTransceiverInit
+        } else {
+            let lowRtpEncodingParameters = RTCRtpEncodingParameters()
+            lowRtpEncodingParameters.rid = "l"
+            lowRtpEncodingParameters.isActive = false
+            lowRtpEncodingParameters.scaleResolutionDownBy = 4.0
+            lowRtpEncodingParameters.bitratePriority = 1.0
+            lowRtpEncodingParameters.networkPriority = .low
+            let mediumRtpEncodingParameters = RTCRtpEncodingParameters()
+            mediumRtpEncodingParameters.rid = "m"
+            mediumRtpEncodingParameters.isActive = false
+            mediumRtpEncodingParameters.scaleResolutionDownBy = 2.0
+            mediumRtpEncodingParameters.bitratePriority = 1.0
+            mediumRtpEncodingParameters.networkPriority = .low
+            let highRtpEncodingParameters = RTCRtpEncodingParameters()
+            highRtpEncodingParameters.rid = "h"
+            highRtpEncodingParameters.isActive = false
+            highRtpEncodingParameters.scaleResolutionDownBy = 1.0
+            highRtpEncodingParameters.bitratePriority = 1.0
+            highRtpEncodingParameters.networkPriority = .low
+            videoTransceiverInit.sendEncodings = [ lowRtpEncodingParameters, mediumRtpEncodingParameters, highRtpEncodingParameters ]
+            return videoTransceiverInit
+        }
     }
 
     private func createDataChannelInit() -> RTCDataChannelConfiguration {
@@ -729,26 +744,42 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private func configureVideoTransceiver(_ videoTransceiver: WebRtcTransceiver, _ videoBuffer: MediaStreamVideoBuffer, _ stream: MediaStream) {
         let parameters = videoTransceiver.getSendingParameters()
         let adaptivityToBitrateFractionMap = [ 1, 5, 21 ] // 1, 1 + 4, 1 + 4 + 16
-        for i in 0..<parameters.encodings.count {
-            parameters.encodings[i].isActive = false
-            parameters.encodings[i].scaleResolutionDownBy = 1
-            parameters.encodings[i].maxBitrateBps = 0
-        }
-        var totalMaxBitrate: Decimal = 0
-        for i in 0..<videoBuffer.getAdaptivity() {
-            let maxBitrate = Decimal(videoBuffer.getBitrate()) / Decimal(adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1]) * pow(4, i)
-            totalMaxBitrate += maxBitrate
-            if (i == 0 || totalMaxBitrate <= Decimal(stream.getMaxVideoBitrate())) {
-                parameters.encodings[i].isActive = true
-                parameters.encodings[i].scaleResolutionDownBy = Decimal(videoBuffer.getScale()) * pow(2, videoBuffer.getAdaptivity() - 1 - i) as NSNumber
-                parameters.encodings[i].numTemporalLayers = 3
-                parameters.encodings[i].maxBitrateBps = maxBitrate as NSNumber
+        if (useVP9) {
+            let maxBitrateFraction = Int(stream.getMaxVideoBitrate()) / (videoBuffer.getBitrate() / adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1])
+            var spatialLayersCount = 1
+            for i in 1..<videoBuffer.getAdaptivity() {
+                if (adaptivityToBitrateFractionMap[i] <= maxBitrateFraction) {
+                    spatialLayersCount += 1
+                } else {
+                    break
+                }
+            }
+            parameters.encodings[0].isActive = true
+            parameters.encodings[0].scaleResolutionDownBy = NSNumber(value: videoBuffer.getScale() * powl(2, Double(videoBuffer.getAdaptivity() - spatialLayersCount)))
+            parameters.encodings[0].maxBitrateBps = NSNumber(value: min(videoBuffer.getBitrate(), Int(stream.getMaxVideoBitrate())))
+            parameters.encodings[0].scalabilityMode = spatialLayersCount > 1 ? "L\(spatialLayersCount)T3_KEY" : "L1T3"
+        } else {
+            for i in 0..<parameters.encodings.count {
+                parameters.encodings[i].isActive = false
+                parameters.encodings[i].scaleResolutionDownBy = 1
+                parameters.encodings[i].maxBitrateBps = 0
+            }
+            var totalMaxBitrate = 0
+            for i in 0..<videoBuffer.getAdaptivity() {
+                let maxBitrate = videoBuffer.getBitrate() / adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1] * NSDecimalNumber(decimal: pow(4, i)).intValue
+                totalMaxBitrate += maxBitrate
+                if (i == 0 || totalMaxBitrate <= stream.getMaxVideoBitrate()) {
+                    parameters.encodings[i].isActive = true
+                    parameters.encodings[i].scaleResolutionDownBy = NSNumber(value: videoBuffer.getScale() * powl(2, Double(videoBuffer.getAdaptivity() - 1 - i)))
+                    parameters.encodings[i].maxBitrateBps = NSNumber(value: maxBitrate)
+                    parameters.encodings[i].scalabilityMode = "L1T3"
+                }
             }
         }
         // FIXME: In case of CPU overloading we prefer VP8 encoder to maintain resolution because otherwise if `scale`
         // didn't equal `1.0` the encoder would fail during the reinitialization due to
         // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
-        parameters.degradationPreference = RTCDegradationPreference.maintainResolution.rawValue as NSNumber
+        parameters.degradationPreference = NSNumber(value: RTCDegradationPreference.maintainResolution.rawValue)
         primaryPublication.getVideoTransceiver().setSendingParameters(parameters)
     }
 
@@ -774,7 +805,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getVideoTransceiver().getSendingTrack() != nil ? secondaryPublication.getVideoTransceiver().getSendingTrack().trackId.lowercased() : "-")", options: .regularExpression)
                 }
-                if (i == 3 || i == 5) {
+                if (!useVP9 && (i == 3 || i == 5)) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
                     // add simulcast attributes to video sections which are initialized in `inactive` state, that's why we
                     // have to add all necessary simulcast attributes to the offer SDP, if they are missing.
@@ -819,15 +850,31 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             let localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
             for i in 2..<min(6, remoteSdpSections.count) {
                 if (i == 3 || i == 5) {
-                    // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
-                    // add simulcast attributes to video sections which are initialized in `inactive` state, but if we
-                    // added simulcast attributes to the offer SDP in our own (in `fixLocalSdp` method), it turned out
-                    // that in such cases we have to remove all simulcast attributes from the answer SDP, otherwise the
-                    // video from the camera will not being transmitted if it was switched on at very beginning (at
-                    // least we encountered that problem in Mind Android and iOS SDKs which both uses the same WebRTC
-                    // library).
-                    if (!localSdpSections[i].contains("\r\na=simulcast")) {
-                        remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[lmh]|simulcast).*", with: "", options: .regularExpression)
+                    var patterns: [NSRegularExpression]!
+                    if (useVP9) {
+                        patterns = [ WebRtcConnection.VP9_RTPMAP_PATTERN ]
+                    } else {
+                        // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
+                        // add simulcast attributes to video sections which are initialized in `inactive` state, but if we
+                        // added simulcast attributes to the offer SDP in our own (in `fixLocalSdp` method), it turned out
+                        // that in such cases we have to remove all simulcast attributes from the answer SDP, otherwise the
+                        // video from the camera will not being transmitted if it was switched on at very beginning (at
+                        // least we encountered that problem in Mind Android and iOS SDKs which both uses the same WebRTC
+                        // library).
+                        if (!localSdpSections[i].contains("\r\na=simulcast")) {
+                            remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "\r\na=(rid:[lmh]|simulcast).*", with: "", options: .regularExpression)
+                        }
+                        patterns = [ WebRtcConnection.VP8_RTPMAP_PATTERN ]
+                    }
+                    // FIXME: For sending its video WebRTC library always uses the codec which corresponds to the first
+                    // payload stated in corresponding `m=video` section of the answer SDP. In order to force it use
+                    // VP9 or VP8 regardless of the order of the payload types, we change the answer SDP and move the
+                    // payload type which corresponds to the desired codec in front of the others.
+                    for pattern in patterns {
+                        if let match = pattern.firstMatch(in: remoteSdpSections[i], options: [], range: NSRange(location: 0, length: remoteSdpSections[i].utf16.count)) {
+                            let payloadType = Range(match.range(at: 1), in: remoteSdpSections[i])!
+                            remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "^(m=video [^ ]+ [^ ]+)(.*)( \(remoteSdpSections[i][payloadType]))( .*)?", with: "$1$3$2$4", options: .regularExpression)
+                        }
                     }
                 }
             }

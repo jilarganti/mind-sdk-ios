@@ -11,7 +11,8 @@ the SDK should be initialized:
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        MindSDK.initialize()
+        let options = MindSDKOptions()
+        MindSDK.initialize(options)
         return true
     }
 
@@ -21,10 +22,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 Thread-Safety: all methods of MindSDK class can be called on the main thread only. Calling these methods on another
 thread will result in an `Error` or undefined behavior.
 
-## `static` initialize()
+## `static` initialize(options)
 
-Initializes Mind iOS SDK. The initialization should be completed only once before calling any other method of the
-MindSDK class.
+Initializes Mind iOS SDK with the specified [configuration options](MindSDKOptions.md). The initialization should be
+completed only once before calling any other method of the MindSDK class.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;options – The configuration options for Mind iOS SDK.
 
 ## `static` getMicrophone()
 

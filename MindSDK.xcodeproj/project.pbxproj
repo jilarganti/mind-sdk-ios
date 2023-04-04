@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C107131729D9FC6A00F3A20A /* MindSDKOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C107131629D9FC6A00F3A20A /* MindSDKOptions.swift */; };
 		C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */; };
 		C10924FE24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */; };
 		C115B24F292D129200C984BC /* CameraFacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C115B24E292D129200C984BC /* CameraFacing.swift */; };
@@ -68,6 +69,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C107131629D9FC6A00F3A20A /* MindSDKOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindSDKOptions.swift; sourceTree = "<group>"; };
 		C10924FB24ED62890059D5A2 /* MediaStreamAudioStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioStatistics.swift; sourceTree = "<group>"; };
 		C10924FD24ED62A30059D5A2 /* MediaStreamVideoStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoStatistics.swift; sourceTree = "<group>"; };
 		C115B24E292D129200C984BC /* CameraFacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFacing.swift; sourceTree = "<group>"; };
@@ -175,6 +177,7 @@
 				C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */,
 				C15BE53B22F2080B0035CD11 /* Microphone.swift */,
 				C15BE52E22F2080A0035CD11 /* MindSDK.swift */,
+				C107131629D9FC6A00F3A20A /* MindSDKOptions.swift */,
 				C15BE52C22F2080A0035CD11 /* Participant.swift */,
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
 				C15BE53222F2080B0035CD11 /* Session.swift */,
@@ -329,6 +332,7 @@
 				C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */,
 				C176BEAA24AC929400A0AB46 /* Audio.swift in Sources */,
 				C15BE54922F2080B0035CD11 /* Me.swift in Sources */,
+				C107131729D9FC6A00F3A20A /* MindSDKOptions.swift in Sources */,
 				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
 				C15BE54722F2080B0035CD11 /* Session.swift in Sources */,
 				C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */,

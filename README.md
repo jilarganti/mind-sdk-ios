@@ -123,6 +123,7 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [MediaStreamVideoSupplier](../5.1.0/Reference/MediaStreamVideoSupplier.md)
   * [Microphone](../5.1.0/Reference/Microphone.md)
   * [MindSDK](../5.1.0/Reference/MindSDK.md)
+  * [MindSDKOptions](../5.1.0/Reference/MindSDKOptions.md)
   * [Participant](../5.1.0/Reference/Participant.md)
   * [ParticipantRole](../5.1.0/Reference/ParticipantRole.md)
   * [Session](../5.1.0/Reference/Session.md)
