@@ -3,7 +3,7 @@
 MindSDKOptions class represents all available configuration options for Mind iOS SDK. The default initializer creates
 an instance of MindSDKOptions class with the default values for all configuration options. If necessary, you can change
 any default value before passing the instance to the static
-[initialize](MindSDK.md#static-initializeapplication) method of [MindSDK](MindSDK.md) class:
+[initialize](MindSDK.md#static-initializeoptions) method of [MindSDK](MindSDK.md) class:
 
 ```swift
 @UIApplicationMain
@@ -21,9 +21,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 ## setUseVp9ForSendingVideo(useVp9ForSendingVideo)
 
-Sets whether VP9 codec which should used for sending video or not. If `false` (the default value) then VP8 (in
-simulcast mode) will be used for sending video, otherwise — VP9 (in SVC mode).
+Sets whether VP9 codec should be used for sending video or not. If `true` then any outgoing video will be encoded with
+VP9 in SVC mode, otherwise — with VP8 in simulcast mode. The default value is `false`.
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;options – Whether VP9 codec which should used for sending video or not.
+&nbsp;&nbsp;&nbsp;&nbsp;options – Whether VP9 codec should be used for sending video or not.
