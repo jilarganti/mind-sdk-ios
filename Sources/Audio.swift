@@ -5,6 +5,8 @@ public class Audio: MediaStreamAudioConsumer {
     private var stream: MediaStream!
     private var volume: Double = 1.0
 
+    public init() {}
+
     /**
      * Sets {@code MediaStream} that should used as a source of audio for the {@code Audio}. The `nil`
      * value can be used for stopping playing previously set {@code MediaStream}.
