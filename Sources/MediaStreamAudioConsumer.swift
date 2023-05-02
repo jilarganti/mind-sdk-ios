@@ -14,7 +14,7 @@
  *
  * - Tag: MediaStreamAudioConsumer
  */
-public protocol MediaStreamAudioConsumer {
+public protocol MediaStreamAudioConsumer: Hashable {
 
     /**
      * Supplies a new audio to the consumer or cancels the previously supplied one in which case `nil` is passed as a

@@ -211,7 +211,7 @@ public class MediaStream: Hashable {
                 applyVolume()
             }
             for consumer in audioConsumers.keys {
-                (consumer as! MediaStreamAudioConsumer).onAudioBuffer(audioBuffer, self)
+                (consumer as! (any MediaStreamAudioConsumer)).onAudioBuffer(audioBuffer, self)
             }
         }
     }
@@ -220,12 +220,12 @@ public class MediaStream: Hashable {
         if (self.videoBuffer !== videoBuffer) {
             self.videoBuffer = videoBuffer
             for consumer in videoConsumers {
-                (consumer as! MediaStreamVideoConsumer).onVideoBuffer(videoBuffer, self)
+                (consumer as! (any MediaStreamVideoConsumer)).onVideoBuffer(videoBuffer, self)
             }
         }
     }
 
-    func addAudioConsumer(_ consumer: MediaStreamAudioConsumer, _ volume: Double) {
+    func addAudioConsumer(_ consumer: any MediaStreamAudioConsumer, _ volume: Double) {
         if (audioConsumers.updateValue(volume, forKey: consumer as! AnyHashable) == nil) {
             if (audioConsumers.count == 1 && audioSupplier != nil) {
                 audioSupplier.addAudioConsumer(self)
@@ -238,7 +238,7 @@ public class MediaStream: Hashable {
         }
     }
 
-    func removeAudioConsumer(_ consumer: MediaStreamAudioConsumer) {
+    func removeAudioConsumer(_ consumer: any MediaStreamAudioConsumer) {
         if (audioConsumers.removeValue(forKey: consumer as! AnyHashable) != nil) {
             consumer.onAudioBuffer(nil, self)
             if (audioConsumers.count == 0 && audioSupplier != nil) {
@@ -248,7 +248,7 @@ public class MediaStream: Hashable {
         }
     }
 
-    func addVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
+    func addVideoConsumer(_ consumer: any MediaStreamVideoConsumer) {
         if (videoConsumers.insert(consumer as! AnyHashable).inserted) {
             if (videoConsumers.count == 1 && videoSupplier != nil) {
                 videoSupplier.addVideoConsumer(self)
@@ -258,7 +258,7 @@ public class MediaStream: Hashable {
         }
     }
 
-    func removeVideoConsumer(_ consumer: MediaStreamVideoConsumer) {
+    func removeVideoConsumer(_ consumer: any MediaStreamVideoConsumer) {
         if (videoConsumers.remove(consumer as! AnyHashable) != nil) {
             consumer.onVideoBuffer(nil, self)
             if (videoConsumers.count == 0 && videoSupplier != nil) {

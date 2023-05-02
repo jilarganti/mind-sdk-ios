@@ -14,7 +14,7 @@
  *
  * - Tag: MediaStreamVideoConsumer
  */
-public protocol MediaStreamVideoConsumer {
+public protocol MediaStreamVideoConsumer: Hashable {
 
     /**
      * Supplies a new video to the consumer or cancels the previously supplied one in which case `nil` is passed as a

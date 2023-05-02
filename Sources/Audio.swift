@@ -40,4 +40,12 @@ public class Audio: MediaStreamAudioConsumer {
 
     public func onAudioBuffer(_ audioBuffer: MediaStreamAudioBuffer!, _ supplier: MediaStream) {}
 
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
+
+    public static func == (lhs: Audio, rhs: Audio) -> Bool {
+        return lhs === rhs
+    }
+
 }
