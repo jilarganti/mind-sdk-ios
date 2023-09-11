@@ -149,7 +149,6 @@ public class Session {
         }
         wrc = WebRtcConnection(self)
         wrc.onOpened = {
-            print("Conference session opened")
             self.newHttpGet("/?detailed=true").then({ responseDTO in
                 if self.conference == nil {
                     self.conference = Conference.fromDTO(self, responseDTO)
