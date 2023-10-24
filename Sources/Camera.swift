@@ -225,7 +225,7 @@ public class Camera: MediaStreamVideoSupplier {
     public func addVideoConsumer(_ consumer: MediaStream) {
         consumers.insert(consumer)
         if (videoTrack != nil) {
-            consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, bitrate, adaptivity, scale))
+            consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, Int(width), Int(height), bitrate, adaptivity, scale))
         } else {
             consumer.onVideoBuffer(nil)
         }
@@ -239,7 +239,7 @@ public class Camera: MediaStreamVideoSupplier {
 
     private func fireVideoBuffer() {
         for consumer in consumers {
-            consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, bitrate, adaptivity, scale))
+            consumer.onVideoBuffer(MediaStreamVideoBuffer(videoTrack, false, Int(width), Int(height), bitrate, adaptivity, scale))
         }
     }
 

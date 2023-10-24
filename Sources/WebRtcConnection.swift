@@ -278,7 +278,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 if (subscription.getVideoConsumer() != nil) {
                     if (subscription.getVideoTransceiver() == nil) {
                         subscription.setVideoTransceiver(acquireTransceiver(.video))
-                        subscription.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(subscription.getVideoTransceiver().getReceivingTrack() as! RTCVideoTrack, true, Int.max, 1, 1.0))
+                        subscription.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(subscription.getVideoTransceiver().getReceivingTrack() as! RTCVideoTrack, true, Int.max, Int.max, Int.max, 1, 1.0))
                     }
                 } else {
                     if (subscription.getVideoTransceiver() != nil) {
