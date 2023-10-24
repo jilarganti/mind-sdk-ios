@@ -744,11 +744,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private func configureVideoTransceiver(_ videoTransceiver: WebRtcTransceiver, _ videoBuffer: MediaStreamVideoBuffer, _ stream: MediaStream) {
         let parameters = videoTransceiver.getSendingParameters()
         let adaptivityToBitrateFractionMap = [ 1, 5, 21 ] // 1, 1 + 4, 1 + 4 + 16
+        let adaptivityToResolutionScaleMap = [ 4, 2, 1 ]
         if (useVP9) {
             let maxBitrateFraction = Int(stream.getMaxVideoBitrate()) / (videoBuffer.getBitrate() / adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1])
             var spatialLayersCount = 1
             for i in 1..<videoBuffer.getAdaptivity() {
-                if (adaptivityToBitrateFractionMap[i] <= maxBitrateFraction) {
+                if (adaptivityToBitrateFractionMap[i] <= maxBitrateFraction && videoBuffer.getWidth() * videoBuffer.getHeight() / Int(pow(Double(adaptivityToResolutionScaleMap[i]), Double(2))) <= stream.getMaxVideoFrameArea()) {
                     spatialLayersCount += 1
                 } else {
                     break
@@ -758,6 +759,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             parameters.encodings[0].scaleResolutionDownBy = NSNumber(value: videoBuffer.getScale() * powl(2, Double(videoBuffer.getAdaptivity() - spatialLayersCount)))
             parameters.encodings[0].maxBitrateBps = NSNumber(value: min(videoBuffer.getBitrate(), Int(stream.getMaxVideoBitrate())))
             parameters.encodings[0].scalabilityMode = spatialLayersCount > 1 ? "L\(spatialLayersCount)T3_KEY" : "L1T3"
+            parameters.encodings[0].maxFramerate = stream.getMaxVideoFrameRate() == Int32.max ? nil : NSNumber(value: stream.getMaxVideoFrameRate())
         } else {
             for i in 0..<parameters.encodings.count {
                 parameters.encodings[i].isActive = false
@@ -768,11 +770,12 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             for i in 0..<videoBuffer.getAdaptivity() {
                 let maxBitrate = videoBuffer.getBitrate() / adaptivityToBitrateFractionMap[videoBuffer.getAdaptivity() - 1] * NSDecimalNumber(decimal: pow(4, i)).intValue
                 totalMaxBitrate += maxBitrate
-                if (i == 0 || totalMaxBitrate <= stream.getMaxVideoBitrate()) {
+                if (i == 0 || (totalMaxBitrate <= stream.getMaxVideoBitrate() && videoBuffer.getWidth() * videoBuffer.getHeight() / Int(pow(Double(adaptivityToResolutionScaleMap[i]), Double(2))) <= stream.getMaxVideoFrameArea())) {
                     parameters.encodings[i].isActive = true
                     parameters.encodings[i].scaleResolutionDownBy = NSNumber(value: videoBuffer.getScale() * powl(2, Double(videoBuffer.getAdaptivity() - 1 - i)))
                     parameters.encodings[i].maxBitrateBps = NSNumber(value: maxBitrate)
                     parameters.encodings[i].scalabilityMode = "L1T3"
+                    parameters.encodings[i].maxFramerate = stream.getMaxVideoFrameRate() == Int32.max ? nil : NSNumber(value: stream.getMaxVideoFrameRate())
                 }
             }
         }
@@ -837,6 +840,10 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                         if (subscription.getVideoConsumer().getMaxVideoBitrate() < Int32.max) {
                             localSdpSections[i] = localSdpSections[i] + "b=TIAS:\(subscription.getVideoConsumer().getMaxVideoBitrate())\r\n"
                         }
+                        // We enforce maximum frame area and frame rate of the receiving video through the custom
+                        // video-level `x-preferences` attribute in our offer SDP.
+                        localSdpSections[i] = localSdpSections[i] + "a=x-preferences:\(subscription.getVideoConsumer().getMaxVideoFrameArea() == Int32.max ? 0 : subscription.getVideoConsumer().getMaxVideoFrameArea())@\(subscription.getVideoConsumer().getMaxVideoFrameRate() == Int32.max ? 0 : subscription.getVideoConsumer().getMaxVideoFrameRate())\r\n";
+
                     }
                 }
             }

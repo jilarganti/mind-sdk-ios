@@ -69,6 +69,8 @@ public class MediaStream: Hashable {
     private var audioBuffer: MediaStreamAudioBuffer!
     private var videoBuffer: MediaStreamVideoBuffer!
 
+    private var maxVideoFrameArea: Int32
+    private var maxVideoFrameRate: Int32
     private var maxVideoBitrate: Int32
 
     private var oldStatistics: [String: Int64]!
@@ -82,7 +84,90 @@ public class MediaStream: Hashable {
         self.audioBuffer = nil
         self.videoBuffer = nil
         self.oldStatistics = nil
+        self.maxVideoFrameArea = Int32.max
+        self.maxVideoFrameRate = Int32.max
         self.maxVideoBitrate = Int32.max
+    }
+
+    /**
+     * Returns the current maximum video frame area of the media stream. The maximum video frame area of the media
+     * stream is a product of the width and height which the video should not exceed while being transmitting over the
+     * network.
+     *
+     * - Returns: The current maximum video frame area of the media stream.
+     *
+     * - Tag: MediaStream.getMaxVideoFrameArea
+     */
+    public func getMaxVideoFrameArea() -> Int32 {
+        return maxVideoFrameArea
+    }
+
+    /**
+     * Sets the maximum video frame area of the media stream. The maximum video frame area of the media stream is a
+     * product of the width and height which the video should not exceed while being transmitting over the network.
+     * This method can be used for limiting the video frame area of any media stream, but the limiting effect depends
+     * on the type of the media stream: setting the maximum video frame area for a local media stream (the video of
+     * which usually consist of multiple encodings) leads to filtering out from the transmission all the encodings with
+     * the higher video frame areas; setting the maximum video frame area for a remote media stream (the video of which
+     * always consists of only one encoding) leads to decreasing the frame area of the transmitted video to make it fit
+     * into the limit. Though this method cannot be used for stopping the transmission of the stream's video completely
+     * — if the limit cannot be satisfied, the encoding with the lowest video frame area will be transmitted anyway. By
+     * default, the maximum video frame area of any media stream is unlimited.
+     *
+     * - Parameter maxVideoFrameArea: The maximum video frame area of the media stream.
+     *
+     * - Tag: MediaStream.setMaxVideoFrameArea
+     */
+    public func setMaxVideoFrameArea(_ maxVideoFrameArea: Int32) {
+        if (maxVideoFrameArea <= 0) {
+            preconditionFailure("Can't change max video frame area to `\(maxVideoFrameArea)`")
+        }
+        if (self.maxVideoFrameArea != maxVideoFrameArea) {
+            self.maxVideoFrameArea = maxVideoFrameArea
+            if (videoConsumers.count > 0 && videoSupplier != nil) {
+                videoSupplier.addVideoConsumer(self)
+            }
+        }
+    }
+
+    /**
+     * Returns the current maximum video frame rate of the media stream. The maximum video frame rate of the media
+     * stream is a frame rate which the video should not exceed while being transmitting over the network.
+     *
+     * - Returns: The current maximum video frame rate of the media stream.
+     *
+     * - Tag: MediaStream.getMaxVideoFrameRate
+     */
+    public func getMaxVideoFrameRate() -> Int32 {
+        return maxVideoFrameRate
+    }
+
+    /**
+     * Sets the maximum video frame rate of the media stream. The maximum video frame rate of the media stream is a
+     * frame rate which the video should not exceed while being transmitting over the network. This method can be used
+     * for limiting the video frame rate of any media stream, but the limiting effect depends on the type of the media
+     * stream: setting the maximum video frame rate for a local media stream (the video of which usually consist of
+     * multiple encodings) leads to filtering out from the transmission all the encodings with the higher video frame
+     * rates; setting the maximum video frame rate for a remote media stream (the video of which always consists of
+     * only one encoding) leads to decreasing the frame rate of the transmitted video to make it fit into the limit.
+     * Though this method cannot be used for stopping the transmission of the stream's video completely — if the limit
+     * cannot be satisfied, the encoding with the lowest video frame rate will be transmitted anyway. By default, the
+     * maximum video frame rate of any media stream is unlimited.
+     *
+     * - Parameter maxVideoFrameRate: The maximum video frame rate of the media stream.
+     *
+     * - Tag: MediaStream.setMaxVideoFrameRate
+     */
+    public func setMaxVideoFrameRate(_ maxVideoFrameRate: Int32) {
+        if (maxVideoFrameRate <= 0) {
+            preconditionFailure("Can't change max video frame rate to `\(maxVideoFrameRate)`")
+        }
+        if (self.maxVideoFrameRate != maxVideoFrameRate) {
+            self.maxVideoFrameRate = maxVideoFrameRate
+            if (videoConsumers.count > 0 && videoSupplier != nil) {
+                videoSupplier.addVideoConsumer(self)
+            }
+        }
     }
 
     /**

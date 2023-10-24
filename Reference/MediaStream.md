@@ -48,6 +48,57 @@ conferenceAudio.setMediaStream(conference.getMediaStream())
 Thread-Safety: all methods of MediaStream class can be called on the main thread only. Calling these methods on another
 thread will result in an `Error` or undefined behavior.
 
+## getMaxVideoFrameArea()
+
+Returns the current maximum video frame area of the media stream. The maximum video frame area of the media stream is a
+product of the width and height which the video should not exceed while being transmitting over the network.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current maximum video frame area of the media stream.
+
+## setMaxVideoFrameArea(maxVideoFrameArea)
+
+Sets the maximum video frame area of the media stream. The maximum video frame area of the media stream is a product of
+the width and height which the video should not exceed while being transmitting over the network. This method can be
+used for limiting the video frame area of any media stream, but the limiting effect depends on the type of the media
+stream: setting the maximum video frame area for a local media stream (the video of which usually consist of multiple
+encodings) leads to filtering out from the transmission all the encodings with the higher video frame areas; setting
+the maximum video frame area for a remote media stream (the video of which always consists of only one encoding) leads
+to decreasing the frame area of the transmitted video to make it fit into the limit. Though this method cannot be used
+for stopping the transmission of the stream's video completely — if the limit cannot be satisfied, the encoding with
+the lowest video frame area will be transmitted anyway. By default, the maximum video frame area of any media stream is
+unlimited.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;maxVideoFrameArea – The maximum video frame area of the media stream.
+
+## getMaxVideoFrameRate()
+
+Returns the current maximum video frame rate of the media stream. The maximum video frame rate of the media stream is a
+frame rate which the video should not exceed while being transmitting over the network.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current maximum video frame rate of the media stream.
+
+## setMaxVideoFrameRate(maxVideoFrameRate)
+
+Sets the maximum video frame rate of the media stream. The maximum video frame rate of the media stream is a frame rate
+which the video should not exceed while being transmitting over the network. This method can be used for limiting the
+video frame rate of any media stream, but the limiting effect depends on the type of the media stream: setting the
+maximum video frame rate for a local media stream (the video of which usually consist of multiple encodings) leads to
+filtering out from the transmission all the encodings with the higher video frame rates; setting the maximum video
+frame rate for a remote media stream (the video of which always consists of only one encoding) leads to decreasing the
+frame rate of the transmitted video to make it fit into the limit. Though this method cannot be used for stopping the
+transmission of the stream's video completely — if the limit cannot be satisfied, the encoding with the lowest video
+frame rate will be transmitted anyway. By default, the maximum video frame rate of any media stream is unlimited.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;maxVideoFrameRate – The maximum video frame rate of the media stream.
+
 ## getMaxVideoBitrate()
 
 Returns the current maximum video bitrate of the media stream. The maximum video bitrate of the media stream is a
