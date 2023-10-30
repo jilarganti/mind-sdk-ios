@@ -124,7 +124,7 @@ media stream is unlimited.
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;name – The maximum video bitrate of the media stream.
+&nbsp;&nbsp;&nbsp;&nbsp;maxVideoBitrate – The maximum video bitrate of the media stream.
 
 ## getAudioStatistics()
 
