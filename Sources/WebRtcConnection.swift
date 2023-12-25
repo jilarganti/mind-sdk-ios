@@ -883,6 +883,26 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                             remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: "^(m=video [^ ]+ [^ ]+)(.*)( \(remoteSdpSections[i][payloadType]))( .*)?", with: "$1$3$2$4", options: .regularExpression)
                         }
                     }
+                    // FIXME: Without `transport-cc` (i.e. with REMB only) the phase of discovering of the available
+                    // bandwidth can take a significant time. During that time WebRTC library can send video in a low
+                    // resolution. That's why if we are connected to Mind API which doesn't support `transport-cc` (i.e.
+                    // which supports REMB only), we add a corresponding `x-google-start-bitrate` FMTP parameter to
+                    // each active `recvonly` section in the answer SDP in order to force WebRTC library to send video
+                    // in the highest available resolution from very beginning.
+                    let videoBuffer: MediaStreamVideoBuffer! = i == 3 ? primaryPublication.getVideoBuffer() : secondaryPublication.getVideoBuffer()
+                    let match = (try! NSRegularExpression(pattern: "^m=video [^ ]+ [^ ]+ ([0-9]+)")).firstMatch(in: remoteSdpSections[i], options: [], range: NSRange(location: 0, length: remoteSdpSections[i].utf16.count))!
+                    if videoBuffer != nil {
+                        let payloadType = remoteSdpSections[i][Range(match.range(at: 1), in: remoteSdpSections[i])!]
+                        if (try! NSRegularExpression(pattern: "\r\na=rtcp-fb:\(payloadType) transport-cc").firstMatch(in: remoteSdpSections[i], options: [], range: NSRange(location: 0, length: remoteSdpSections[i].utf16.count)) == nil) {
+                            let fmtpRegex = "\r\na=fmtp:\(payloadType).*"
+                            let startBitrateFmtpParameter = "x-google-start-bitrate=\(videoBuffer.getBitrate() / 1000)"
+                            if ((try! NSRegularExpression(pattern: fmtpRegex)).firstMatch(in: remoteSdpSections[i], options: [], range: NSRange(location: 0, length: remoteSdpSections[i].utf16.count)) != nil) {
+                                remoteSdpSections[i] = remoteSdpSections[i].replacingOccurrences(of: fmtpRegex, with: "$0; \(startBitrateFmtpParameter)", options: .regularExpression)
+                            } else {
+                                remoteSdpSections[i] = remoteSdpSections[i] + "a=fmtp:\(payloadType) \(startBitrateFmtpParameter)\r\n"
+                            }
+                        }
+                    }
                 }
             }
             for i in 6..<remoteSdpSections.count {
