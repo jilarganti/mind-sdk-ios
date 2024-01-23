@@ -101,7 +101,7 @@ post_install do |installer|
 end
 ```
 
-Mind iOS SDK includes the binaries of [WebRTC library (milestone 103)](https://webrtc.googlesource.com/src/) and the
+Mind iOS SDK includes the binaries of [WebRTC library (milestone 111)](https://webrtc.googlesource.com/src/) and the
 [script](WebRTC/build.sh) which we used for building it. The library was built without Bitcode, so you should either
 disable Bitcode in `Build Settings` of your project, or rebuild the library with Bitcode on your own. 
 
