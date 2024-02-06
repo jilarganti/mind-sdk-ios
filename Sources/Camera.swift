@@ -6,12 +6,13 @@ import Promises
  * Camera class is used for representing all cameras of the iOS device. iOS doesn't allow capturing multiple cameras
  * simultaneously, that's why Mind iOS SDK represents all cameras with a single
  * [multi-facing](x-source-tag://Camera.setFacing) instance of Camera class that can be got with
- * [getCamera](x-source-tag://MindSDK.getCamera) method of [MindSDK](x-source-tag://MindSDK) class. Camera class
- * implements [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) protocol, so it can be used as a
- * source of video for local [MediaStream](x-source-tag://MediaStream).
+ * [getCamera](x-source-tag://DeviceRegistry.getCamera) method of [DeviceRegistry](x-source-tag://DeviceRegistry)
+ * class. Camera class implements [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) protocol, so it
+ * can be used as a source of video for local [MediaStream](x-source-tag://MediaStream).
  *
  * ```
- * let camera = MindSDK.getCamera()
+ * let deviceRegistry = MindSDK.getDeviceRegistry()
+ * let camera = deviceRegistry.getCamera()
  * camera.set(facing: .USER)
  * camera.set(width: 1280, height: 720)
  * camera.set(fps: 25)

@@ -5,7 +5,7 @@ import WebRTC
  * ***
  * MindSDK class is the entry point of Mind iOS SDK. It contains static methods for
  * [joining](x-source-tag://MindSDK.join2) and [leaving](x-source-tag://MindSDK.exit2) conferences, for getting
- * [camera](x-source-tag://MindSDK.getCamera) and [microphone](x-source-tag://MindSDK.getMicrophone), and for
+ * [device registry](x-source-tag://MindSDK.getDeviceRegistry), and for
  * [creating local media streams](x-source-tag://MindSDK.createMediaStream). But before you can do all this, the SDK
  * should be initialized:
  *
@@ -33,8 +33,7 @@ public class MindSDK {
 
     private static var options: MindSDKOptions!
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
-    private static var microphone: Microphone!
-    private static var camera: Camera!
+    private static var deviceRegistry: DeviceRegistry!
 
     private init() {}
 
@@ -54,11 +53,8 @@ public class MindSDK {
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: DefaultVideoEncoderFactory(), decoderFactory: DefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
         }
-        if (microphone == nil) {
-            microphone = Microphone(peerConnectionFactory)
-        }
-        if (camera == nil) {
-            camera = Camera(peerConnectionFactory)
+        if (deviceRegistry == nil) {
+            deviceRegistry = DeviceRegistry(peerConnectionFactory)
         }
     }
 
@@ -69,25 +65,27 @@ public class MindSDK {
     }
 
     /**
-     * Returns the [microphone](x-source-tag://Microphone) of the iOS device.
+     * Returns the [device registry](x-source-tag://DeviceRegistry) which provides access to all audio and video
+     * peripherals of the iOS device.
      *
-     * - Returns: The microphone of the iOS device.
+     * - Returns: The device registry.
      *
-     * - Tag: MindSDK.getMicrophone
+     * - Tag: MindSDK.getDeviceRegistry
      */
-    public static func getMicrophone() -> Microphone {
-        return microphone
+    public static func getDeviceRegistry() -> DeviceRegistry {
+        return deviceRegistry
     }
 
-    /**
-     * Returns the [camera](x-source-tag://Camera) of the iOS device.
-     *
-     * - Returns: The camera of the iOS device.
-     *
-     * - Tag: MindSDK.getCamera
-     */
+    @available(*, deprecated, message: "Use DeviceRegistry.getMicrophone() instead")
+    public static func getMicrophone() -> Microphone {
+        print("MindSDK: MindSDK.getMicrophone() is deprecated and will be removed in the Mind iOS SDK 6.0.0")
+        return deviceRegistry.getMicrophone()
+    }
+
+    @available(*, deprecated, message: "Use DeviceRegistry.getCamera() instead")
     public static func getCamera() -> Camera {
-        return camera
+        print("MindSDK: MindSDK.getCamera() is deprecated and will be removed in the Mind iOS SDK 6.0.0")
+        return deviceRegistry.getCamera()
     }
 
     /**

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 52;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -35,6 +35,7 @@
 		C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */; };
 		C1906CA1249CBEEB00080D51 /* MediaStreamAudioConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */; };
 		C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */; };
+		C199B4742B7114BB00EB7FB3 /* DeviceRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C199B4732B7114BB00EB7FB3 /* DeviceRegistry.swift */; };
 		C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */; };
 		C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */; };
 		C1B0FA5E2993CB9700EF3209 /* WebRtcTransceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B0FA5D2993CB9700EF3209 /* WebRtcTransceiver.swift */; };
@@ -100,6 +101,7 @@
 		C1906C9E249CAD9400080D51 /* MediaStreamVideoSupplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoSupplier.swift; sourceTree = "<group>"; };
 		C1906CA0249CBEEB00080D51 /* MediaStreamAudioConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioConsumer.swift; sourceTree = "<group>"; };
 		C1906CA2249CBF0600080D51 /* MediaStreamVideoConsumer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoConsumer.swift; sourceTree = "<group>"; };
+		C199B4732B7114BB00EB7FB3 /* DeviceRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistry.swift; sourceTree = "<group>"; };
 		C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioBuffer.swift; sourceTree = "<group>"; };
 		C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoBuffer.swift; sourceTree = "<group>"; };
 		C1B0FA5D2993CB9700EF3209 /* WebRtcTransceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcTransceiver.swift; sourceTree = "<group>"; };
@@ -163,6 +165,7 @@
 				C115B24E292D129200C984BC /* CameraFacing.swift */,
 				C15BE53A22F2080B0035CD11 /* Conference.swift */,
 				C15BE52722F2080A0035CD11 /* ConferenceLayout.swift */,
+				C199B4732B7114BB00EB7FB3 /* DeviceRegistry.swift */,
 				C13C578427E242F000A17B6E /* Distortion.swift */,
 				C13C578227E242D900A17B6E /* DistortionRegistry.swift */,
 				C15BE53422F2080B0035CD11 /* Me.swift */,
@@ -336,6 +339,7 @@
 				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
 				C15BE54722F2080B0035CD11 /* Session.swift in Sources */,
 				C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */,
+				C199B4742B7114BB00EB7FB3 /* DeviceRegistry.swift in Sources */,
 				C1906CA3249CBF0600080D51 /* MediaStreamVideoConsumer.swift in Sources */,
 				C13C578327E242D900A17B6E /* DistortionRegistry.swift in Sources */,
 				C10924FC24ED62890059D5A2 /* MediaStreamAudioStatistics.swift in Sources */,

@@ -1,12 +1,14 @@
 # `class` Microphone
 
 Microphone class is used for representing the microphone of the iOS device. The instance of Microphone class that
-represent the built-in microphone can be got with [getMicrophone](MindSDK.md#static-getmicrophone) method of
-[MindSDK](MindSDK.md) class. Microphone class implements [MediaStreamAudioSupplier](MediaStreamAudioSupplier.md)
-protocol, so it can be used as a source of audio for local [MediaStream](MediaStream.md).
+represent the built-in microphone can be got with [getMicrophone](DeviceRegistry.md#static-getmicrophone) method of
+[DeviceRegistry](DeviceRegistry.md) class. Microphone class implements
+[MediaStreamAudioSupplier](MediaStreamAudioSupplier.md) protocol, so it can be used as a source of audio for local
+[MediaStream](MediaStream.md).
 
 ```swift
-let microphone = MindSDK.getMicrophone()
+let deviceRegistry = MindSDK.getDeviceRegistry()
+let microphone = deviceRegistry.getMicrophone()
 MediaStream myStream = MindSDK.createMediaStream(microphone, nil)
 me.setMediaStream(myStream)
 microphone.acquire().catch({ error in

@@ -13,10 +13,11 @@ import Promises
  * application:
  *
  * ```
- * let me = conference.getMe()
- * let microphone = MindSDK.getMicrophone()
- * let camera = MindSDK.getCamera()
+ * let deviceRegistry = MindSDK.getDeviceRegistry()
+ * let microphone = deviceRegistry.getMicrophone()
+ * let camera = deviceRegistry.getCamera()
  * let myStream = MindSDK.createMediaStream(microphone, camera)
+ * let me = conference.getMe()
  * me.setMediaStream(myStream)
  * // Acquire camera or/and microphone to start streaming video or/and audio on behalf of `me`
  * all(microphone.acquire(), camera.acquire()).catch({ error in
