@@ -57,7 +57,8 @@ class ConferenceViewController: UIViewController {
     @IBOutlet var conferenceVideo: Video!
 
     override func viewDidLoad() {
-        MindSDK.initialize()
+        let options = MindSDKOptions()
+        MindSDK.initialize(options)
         let deviceRegistry = MindSDK.getDeviceRegistry()
         let camera = deviceRegistry.getCamera()
         let microphone = deviceRegistry.getMicrophone()
