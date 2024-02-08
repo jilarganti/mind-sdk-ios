@@ -86,8 +86,9 @@ should be created on behalf of server part of your application using application
 # Getting the SDK
 
 Mind iOS SDK is an open-source framework which is distributed as a
-[CocoaPod](https://guides.cocoapods.org/making/making-a-cocoapod.html). To plug in the latest version of the SDK to
-your application, just add the following lines to `target` section in `Podfile`:
+[CocoaPod](https://guides.cocoapods.org/making/making-a-cocoapod.html) through GitLab. To plug in the latest version of
+the SDK to your application, make sure that [Git LFS is installed](https://github.com/git-lfs/git-lfs#installing), and
+add the following lines to the `target` section of the `Podfile`:
 
 ```config
 use_frameworks!
@@ -103,7 +104,7 @@ post_install do |installer|
 end
 ```
 
-Mind iOS SDK includes the binaries of [WebRTC library (milestone 111)](https://webrtc.googlesource.com/src/) and the
+Mind iOS SDK includes pre-built binaries of [WebRTC library (milestone 111)](https://webrtc.googlesource.com/src/) and the
 [script](WebRTC/build.sh) which we used for building it. The library was built without Bitcode, so you should either
 disable Bitcode in `Build Settings` of your project, or rebuild the library with Bitcode on your own. 
 
