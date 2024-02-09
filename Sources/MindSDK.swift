@@ -29,7 +29,7 @@ import WebRTC
  */
 public class MindSDK {
 
-    public static let VERSION: String = "5.5.0"
+    public static let VERSION: String = "5.6.0-SNAPSHOT"
 
     private static var options: MindSDKOptions!
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
