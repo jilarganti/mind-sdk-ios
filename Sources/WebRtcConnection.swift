@@ -29,8 +29,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private var oldStatistics: [String: Int64]!
 
     private var webRtcTransceiverLastSdpSectionIndex: Int = 1
-    private var inactiveAudioTransceivers: [WebRtcTransceiver] = []
-    private var inactiveVideoTransceivers: [WebRtcTransceiver] = []
+    private var inactiveAudioTransceivers: NSMutableArray = []
+    private var inactiveVideoTransceivers: NSMutableArray = []
 
     private var subscriptions: [MediaStream: WebRtcSubscription] = [:]
 
@@ -493,8 +493,8 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 subscription.setAudioTransceiver(nil)
                 subscription.setVideoTransceiver(nil)
             }
-            inactiveAudioTransceivers.removeAll()
-            inactiveVideoTransceivers.removeAll()
+            inactiveAudioTransceivers.removeAllObjects()
+            inactiveVideoTransceivers.removeAllObjects()
             webRtcTransceiverLastSdpSectionIndex = 1
         }
         if (httpPost != nil) {
@@ -672,8 +672,9 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     private func acquireTransceiver(_ mediaType: RTCRtpMediaType) -> WebRtcTransceiver {
         var inactiveTransceivers = mediaType == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
-        if (!inactiveTransceivers.isEmpty) {
-            let transceiver = inactiveTransceivers.popLast()!
+        if (inactiveTransceivers.count > 0) {
+            let transceiver = inactiveTransceivers.lastObject as! WebRtcTransceiver
+            inactiveTransceivers.removeLastObject();
             transceiver.setDirection(.recvOnly)
             return transceiver
         } else {
@@ -687,7 +688,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     private func releaseTransceiver(_ transceiver: WebRtcTransceiver) {
         var inactiveTransceivers = transceiver.getMediaType() == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
         transceiver.setDirection(.inactive)
-        inactiveTransceivers.append(transceiver)
+        inactiveTransceivers.add(transceiver)
     }
 
     private func createAudioTransceiverInit() -> RTCRtpTransceiverInit {
