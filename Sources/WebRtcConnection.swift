@@ -4,6 +4,7 @@ import WebRTC
 // Thread-Safety: any public method can be called on the main thread only
 class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, MediaStreamAudioSupplier, MediaStreamVideoSupplier, Hashable {
 
+    private static let BACKGROUND_DISPATCH_QUEUE = DispatchQueue(label: "WebRtcConnection", qos: .background)
     private static let VP8_RTPMAP_PATTERN = try! NSRegularExpression(pattern: "\r\na=rtpmap:([0-9]+) VP8/90000")
     private static let VP9_RTPMAP_PATTERN = try! NSRegularExpression(pattern: "\r\na=rtpmap:([0-9]+) VP9/90000")
 
@@ -97,7 +98,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                 } else {
                                                     let localSdp = self.enableRedForOpus(description!.sdp)
                                                     self.localSdp = self.fixLocalSdp(localSdp)
-                                                    DispatchQueue.global(qos: .background).async {
+                                                    WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
                                                         if (self.pc === PC) {
                                                             self.pc.setLocalDescription(RTCSessionDescription(type: .offer, sdp: localSdp), completionHandler: { error in
                                                                 self.session.executeOnMainThread {
@@ -111,7 +112,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                                     self.remoteSdp = responseDTO["sdp"] as? String
                                                                                     let remoteSdp = self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp)
                                                                                     let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
-                                                                                    DispatchQueue.global(qos: .background).async {
+                                                                                    WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
                                                                                         if (self.pc === PC) {
                                                                                             self.pc.setRemoteDescription(description, completionHandler: { error in
                                                                                                 self.session.executeOnMainThread {
@@ -475,7 +476,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         if (pc != nil) {
             let pc = self.pc!
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
-            DispatchQueue.global(qos: .background).async { pc.close() }
+            WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async { pc.close() }
             self.pc = nil
             localSdp = nil
             remoteSdp = nil
