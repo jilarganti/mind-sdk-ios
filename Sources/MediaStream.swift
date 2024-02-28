@@ -552,13 +552,13 @@ public class MediaStream: Hashable {
     }
 
     private func applyVolume() {
-        var minVolume = 1.0
+        var maxVolume = 0.0
         for volume in audioConsumers.values {
-            if (volume < minVolume) {
-                minVolume = volume
+            if (volume > maxVolume) {
+                maxVolume = volume
             }
         }
-        audioBuffer.getTrack().source.volume = minVolume
+        audioBuffer.getTrack().source.volume = maxVolume
     }
 
     public func hash(into hasher: inout Hasher) {
