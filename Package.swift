@@ -10,7 +10,7 @@ let package = Package(
         .library(name: "MindSDK", targets: ["MindSDK"])
     ],
     dependencies: [
-        .package(url: "https://github.com/google/promises.git", from: "2.3.1")
+        .package(url: "https://github.com/google/promises.git", from: "2.4.0")
     ],
     targets: [
         .target(
