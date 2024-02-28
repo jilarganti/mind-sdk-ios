@@ -672,7 +672,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func acquireTransceiver(_ mediaType: RTCRtpMediaType) -> WebRtcTransceiver {
-        var inactiveTransceivers = mediaType == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
+        let inactiveTransceivers = mediaType == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
         if (inactiveTransceivers.count > 0) {
             let transceiver = inactiveTransceivers.lastObject as! WebRtcTransceiver
             inactiveTransceivers.removeLastObject();
@@ -687,7 +687,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func releaseTransceiver(_ transceiver: WebRtcTransceiver) {
-        var inactiveTransceivers = transceiver.getMediaType() == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
+        let inactiveTransceivers = transceiver.getMediaType() == .audio ? inactiveAudioTransceivers : inactiveVideoTransceivers
         transceiver.setDirection(.inactive)
         inactiveTransceivers.add(transceiver)
     }
