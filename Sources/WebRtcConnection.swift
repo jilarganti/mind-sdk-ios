@@ -796,19 +796,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
                 if (i == 2) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getAudioTransceiver().getSendingTrack() != nil ? primaryPublication.getAudioTransceiver().getSendingTrack()!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getAudioTransceiver().getSendingTrack() != nil ? primaryPublication.getAudioTransceiver().getSendingTrack()!.trackId.lowercased() : String(i - 1))", options: .regularExpression)
                 }
                 if (i == 3) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:primary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getVideoTransceiver().getSendingTrack() != nil ? primaryPublication.getVideoTransceiver().getSendingTrack()!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#primary \(primaryPublication.getVideoTransceiver().getSendingTrack() != nil ? primaryPublication.getVideoTransceiver().getSendingTrack()!.trackId.lowercased() : String(i - 1))", options: .regularExpression)
                 }
                 if (i == 4) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getAudioTransceiver().getSendingTrack() != nil ? secondaryPublication.getAudioTransceiver().getSendingTrack()!.trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getAudioTransceiver().getSendingTrack() != nil ? secondaryPublication.getAudioTransceiver().getSendingTrack()!.trackId.lowercased() : String(i - 1))", options: .regularExpression)
                 }
                 if (i == 5) {
                     localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=label:me:secondary", options: .regularExpression)
-                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getVideoTransceiver().getSendingTrack() != nil ? secondaryPublication.getVideoTransceiver().getSendingTrack().trackId.lowercased() : "-")", options: .regularExpression)
+                    localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:me#secondary \(secondaryPublication.getVideoTransceiver().getSendingTrack() != nil ? secondaryPublication.getVideoTransceiver().getSendingTrack().trackId.lowercased() : String(i - 1))", options: .regularExpression)
                 }
                 if (!useVP9 && (i == 3 || i == 5)) {
                     // FIXME: Mind API doesn't support switching simulcast on/off on the fly, but WebRTC library doesn't
@@ -821,7 +821,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             }
             for i in  6..<localSdpSections.count {
                 localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=msid:.*", with: "", options: .regularExpression)
-                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:- -", options: .regularExpression)
+                localSdpSections[i] = localSdpSections[i].replacingOccurrences(of: "\r\na=mid:.*", with: "$0\r\na=msid:- \(i - 1)", options: .regularExpression)
             }
             for subscription in self.subscriptions.values {
                 if (subscription.getAudioConsumer() != nil && subscription.getAudioTransceiver() != nil) {
