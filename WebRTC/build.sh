@@ -15,7 +15,7 @@ export PATH="$PWD/build/depot_tools:$PATH"
 cd build/webrtc_ios
 fetch --nohooks webrtc_ios
 cd src
-git checkout branch-heads/5563 # Which corresponds to Chromium 111 <https://chromiumdash.appspot.com/branches>
+git checkout branch-heads/6367 # Which corresponds to Chromium 124 <https://chromiumdash.appspot.com/branches>
 gclient sync -D
 # Disable `telephone-event/*` audio payloads.
 sed -Ei '' 's/dtmf->second = true/dtmf->second = false/' media/engine/webrtc_voice_engine.cc
@@ -47,22 +47,6 @@ index d28a2a4035..236aeea491 100644
      return codec_support;
    }
  
-diff --git a/media/engine/webrtc_video_engine.cc b/media/engine/webrtc_video_engine.cc
-index f8f4ea68a8..96a8bf9513 100644
---- a/media/engine/webrtc_video_engine.cc
-+++ b/media/engine/webrtc_video_engine.cc
-@@ -473,6 +473,11 @@ void FallbackToDefaultScalabilityModeIfNotSupported(
-   for (auto& encoding : encodings) {
-     RTC_LOG(LS_INFO) << "Encoding scalability_mode: "
-                      << encoding.scalability_mode.value_or("-");
-+    if (!encoding.active && !encoding.scalability_mode.has_value()) {
-+      // Inactive encodings should not fallback since apps may only specify the
-+      // scalability mode of the first encoding when the others are inactive.
-+      continue;
-+    }
-     if (!encoding.scalability_mode.has_value() ||
-         !IsScalabilityModeSupportedByCodec(codec, *encoding.scalability_mode,
-                                            config)) {
 diff --git a/sdk/objc/api/peerconnection/RTCRtpEncodingParameters.h b/sdk/objc/api/peerconnection/RTCRtpEncodingParameters.h
 index 07f6b7a39c..cc4aa8d95d 100644
 --- a/sdk/objc/api/peerconnection/RTCRtpEncodingParameters.h
