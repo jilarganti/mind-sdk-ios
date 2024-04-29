@@ -14,8 +14,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
-    private var localSdp: String!
-    private var remoteSdp: String!
     private var negotiationWorkItem: DispatchWorkItem!
     private var negotiations: Int32
     private var httpPost: URLSessionDataTask!
@@ -96,8 +94,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                         onFailed(error)
                                                     }
                                                 } else {
-                                                    let localSdp = self.enableRedForOpus(description!.sdp)
-                                                    self.localSdp = self.fixLocalSdp(localSdp)
+                                                    var localSdp = self.fixLocalSdpBeforeSetting(description!.sdp)
                                                     WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
                                                         if (self.pc === PC) {
                                                             self.pc.setLocalDescription(RTCSessionDescription(type: .offer, sdp: localSdp), completionHandler: { error in
@@ -106,11 +103,11 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                         if let error = error {
                                                                             onFailed(error)
                                                                         } else {
-                                                                            let requestDTO = [ "sdp": self.localSdp ]
+                                                                            localSdp = self.fixLocalSdpBeforeSending(localSdp)
+                                                                            let requestDTO = [ "sdp": localSdp ]
                                                                             self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                                                                 if (self.pc === PC) {
-                                                                                    self.remoteSdp = responseDTO["sdp"] as? String
-                                                                                    let remoteSdp = self.fixRemoteSdp(self.remoteSdp, self.pc.localDescription!.sdp)
+                                                                                    let remoteSdp = self.fixRemoteSdp(responseDTO["sdp"] as! String, self.pc.localDescription!.sdp)
                                                                                     let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
                                                                                     WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
                                                                                         if (self.pc === PC) {
@@ -478,8 +475,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
             WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async { pc.close() }
             self.pc = nil
-            localSdp = nil
-            remoteSdp = nil
             primaryPublication.setAudioTransceiver(nil)
             primaryPublication.setVideoTransceiver(nil)
             secondaryPublication.setAudioTransceiver(nil)
@@ -788,7 +783,17 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         primaryPublication.getVideoTransceiver().setSendingParameters(parameters)
     }
 
-    private func fixLocalSdp(_ localSdp: String) -> String {
+    private func fixLocalSdpBeforeSetting(_ localSdp: String) -> String {
+        // FIXME: WebRTC library doesn't activate RED for Opus by default, so we have to activate it explicitly, but
+        // since `setCodecPreferences` API isn't available in WebRTC library for iOS, we have to munge the offer SDP
+        // and change the order of codecs for all `a=audio` sections such that RED payload appears before Opus payload
+        // in SDP. The code is that dump stupid because we know that there only two codecs (RED and Opus) are enabled
+        // for transmitting audio in our WebRTC library and WebRTC library uses static payloads for them (`111` for
+        // Opus and `63` for RED).
+        return localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
+    }
+
+    private func fixLocalSdpBeforeSending(_ localSdp: String) -> String {
         var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*", with: "", options: .regularExpression)
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         if (dataChannelOpened) {
@@ -912,16 +917,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         } else {
             return remoteSdp
         }
-    }
-
-    private func enableRedForOpus(_ localSdp: String) -> String {
-        // FIXME: WebRTC library doesn't activate RED for Opus by default, so we have to activate it explicitly, but
-        // since `setCodecPreferences` API isn't available in WebRTC library for iOS, we have to munge the offer SDP
-        // and change the order of codecs for all `a=audio` sections such that RED payload appears before Opus payload
-        // in SDP. The code is that dump stupid because we know that there only two codecs (RED and Opus) are enabled
-        // for transmitting audio in our WebRTC library and WebRTC library uses static payloads for them (`111` for
-        // Opus and `63` for RED).
-        return localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
     }
 
     func hash(into hasher: inout Hasher) {
