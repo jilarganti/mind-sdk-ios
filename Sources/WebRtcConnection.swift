@@ -790,7 +790,19 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         // in SDP. The code is that dump stupid because we know that there only two codecs (RED and Opus) are enabled
         // for transmitting audio in our WebRTC library and WebRTC library uses static payloads for them (`111` for
         // Opus and `63` for RED).
-        return localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
+        let localSdp = localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
+        for i in 2..<localSdpSections.count {
+            // WebRTC library silently supports RTCP Extended Reports with Receiver Reference Time parameters. These
+            // reports help non-senders to estimate their round trip time (see RFC3611). In order to enable such
+            // reports, we have to add manually `a=rtcp-fb:* rrtr` line to each media section of the offer SDP befor
+            // setting it to `PeerConnection`. Once enabled (and confirmed in the answer SDP), there is no need to add
+            // such lines manually again because the library will keep them in the following offers.
+            if (localSdpSections[i].range(of: "\r\na=rtcp-fb:[^ ]+ rrtr", options: .regularExpression) == nil) {
+                localSdpSections[i] = localSdpSections[i] + "a=rtcp-fb:* rrtr\r\n";
+            }
+        }
+        return localSdpSections.joined()
     }
 
     private func fixLocalSdpBeforeSending(_ localSdp: String) -> String {
