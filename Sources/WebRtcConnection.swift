@@ -107,6 +107,9 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                             let requestDTO = [ "sdp": localSdp ]
                                                                             self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                                                                 if (self.pc === PC) {
+                                                                                    // It is important to pass to `fixRemoteSdp` method the same local SDP, which was set into `PeerConnection` object
+                                                                                    // (but not the one that was modified with `fixLocalSdpBeforeSending` method afterward), because otherwise the simulcast
+                                                                                    // attributes for inactive video sections wouldn't be removed properly from the remote SDP.
                                                                                     let remoteSdp = self.fixRemoteSdp(responseDTO["sdp"] as! String, self.pc.localDescription!.sdp)
                                                                                     let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
                                                                                     WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
