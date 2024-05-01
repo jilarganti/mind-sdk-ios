@@ -1,4 +1,4 @@
-Mind iOS SDK is a JavaScript library that includes everything you need to add [Mind API-powered](https://api.mind.com)
+Mind iOS SDK is a iOS library that includes everything you need to add [Mind API-powered](https://api.mind.com)
 real-time voice, video and text communication to your iOS-applications.
 
 * [Introduction](#introduction)
