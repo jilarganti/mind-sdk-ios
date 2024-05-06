@@ -17,11 +17,6 @@ fetch --nohooks webrtc_ios
 cd src
 git checkout branch-heads/6367 # Which corresponds to Chromium 124 <https://chromiumdash.appspot.com/branches>
 gclient sync -D
-# Disable `telephone-event/*` audio payloads.
-sed -Ei '' 's/dtmf->second = true/dtmf->second = false/' media/engine/webrtc_voice_engine.cc
-# Disable all audio codecs except Opus.
-sed -Ei '' 's/<AudioEncoderMultiChannelOpus>,/<AudioEncoderMultiChannelOpus>>();/; /AudioEncoderIsac|AudioEncoderG722|AudioEncoderIlbc|AudioEncoderG711/d' api/audio_codecs/builtin_audio_encoder_factory.cc
-sed -Ei '' 's/<AudioDecoderMultiChannelOpus>,/<AudioDecoderMultiChannelOpus>>();/; /AudioDecoderIsac|AudioDecoderG722|AudioDecoderIlbc|AudioDecoderG711/d' api/audio_codecs/builtin_audio_decoder_factory.cc
 # Build `WebRTC.xcframework` without debug symbols.
 sed -Ei '' 's/WebRTC.dSYM/WebRTC.dSYM-inexistent/; /enable_dsyms/d' ./tools_webrtc/ios/build_ios_libs.py
 # Enable support of VP9 video codec.

@@ -219,18 +219,22 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (primaryPublication.getAudioTransceiver() == nil) {
                 webRtcTransceiverLastSdpSectionIndex += 1
                 primaryPublication.setAudioTransceiver(WebRtcTransceiver(pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())!, .audio, webRtcTransceiverLastSdpSectionIndex))
+                primaryPublication.getAudioTransceiver().setCodecPreferences(MindSDK.getAudioCodecs())
             }
             if (primaryPublication.getVideoTransceiver() == nil) {
                 webRtcTransceiverLastSdpSectionIndex += 1
                 primaryPublication.setVideoTransceiver(WebRtcTransceiver(pc.addTransceiver(of: .video, init: createVideoTransceiverInit())!, .video, webRtcTransceiverLastSdpSectionIndex))
+                primaryPublication.getVideoTransceiver().setCodecPreferences(MindSDK.getVideoCodecs())
             }
             if (secondaryPublication.getAudioTransceiver() == nil) {
                 webRtcTransceiverLastSdpSectionIndex += 1
                 secondaryPublication.setAudioTransceiver(WebRtcTransceiver(pc.addTransceiver(of: .audio, init: createAudioTransceiverInit())!, .audio, webRtcTransceiverLastSdpSectionIndex))
+                secondaryPublication.getAudioTransceiver().setCodecPreferences(MindSDK.getAudioCodecs())
             }
             if (secondaryPublication.getVideoTransceiver() == nil) {
                 webRtcTransceiverLastSdpSectionIndex += 1
                 secondaryPublication.setVideoTransceiver(WebRtcTransceiver(pc.addTransceiver(of: .video, init: createVideoTransceiverInit())!, .video, webRtcTransceiverLastSdpSectionIndex))
+                secondaryPublication.getVideoTransceiver().setCodecPreferences(MindSDK.getVideoCodecs())
             }
             if (isSendingPrimaryAudio()) {
                 primaryPublication.getAudioTransceiver().setDirection(.sendOnly)
@@ -269,6 +273,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     if (subscription.getAudioTransceiver() == nil) {
                         subscription.setAudioTransceiver(acquireTransceiver(.audio))
                         subscription.getAudioConsumer().onAudioBuffer(MediaStreamAudioBuffer(subscription.getAudioTransceiver().getReceivingTrack() as! RTCAudioTrack, true))
+                        subscription.getAudioTransceiver().setCodecPreferences(MindSDK.getAudioCodecs())
                     }
                 } else {
                     if (subscription.getAudioTransceiver() != nil) {
@@ -280,6 +285,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     if (subscription.getVideoTransceiver() == nil) {
                         subscription.setVideoTransceiver(acquireTransceiver(.video))
                         subscription.getVideoConsumer().onVideoBuffer(MediaStreamVideoBuffer(subscription.getVideoTransceiver().getReceivingTrack() as! RTCVideoTrack, true, Int.max, Int.max, Int.max, 1, 1.0))
+                        subscription.getVideoTransceiver().setCodecPreferences(MindSDK.getVideoCodecs())
                     }
                 } else {
                     if (subscription.getVideoTransceiver() != nil) {
@@ -787,13 +793,6 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func fixLocalSdpBeforeSetting(_ localSdp: String) -> String {
-        // FIXME: WebRTC library doesn't activate RED for Opus by default, so we have to activate it explicitly, but
-        // since `setCodecPreferences` API isn't available in WebRTC library for iOS, we have to munge the offer SDP
-        // and change the order of codecs for all `a=audio` sections such that RED payload appears before Opus payload
-        // in SDP. The code is that dump stupid because we know that there only two codecs (RED and Opus) are enabled
-        // for transmitting audio in our WebRTC library and WebRTC library uses static payloads for them (`111` for
-        // Opus and `63` for RED).
-        let localSdp = localSdp.replacingOccurrences(of: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63\r\n", with: "\r\nm=audio 9 UDP/TLS/RTP/SAVPF 63 111\r\n")
         var localSdpSections = localSdp.replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         for i in 2..<localSdpSections.count {
             // WebRTC library silently supports RTCP Extended Reports with Receiver Reference Time parameters. These

@@ -48,4 +48,8 @@ class WebRtcTransceiver {
         transceiver.sender.parameters = parameters
     }
 
+    func setCodecPreferences(_ codecs: [RTCRtpCodecCapability]) {
+        transceiver.setCodecPreferences(codecs)
+    }
+
 }

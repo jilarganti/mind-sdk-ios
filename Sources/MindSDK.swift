@@ -34,6 +34,8 @@ public class MindSDK {
     private static var options: MindSDKOptions!
     private static var peerConnectionFactory: RTCPeerConnectionFactory!
     private static var deviceRegistry: DeviceRegistry!
+    private static var audioCodecs: [RTCRtpCodecCapability]!
+    private static var videoCodecs: [RTCRtpCodecCapability]!
 
     private init() {}
 
@@ -48,10 +50,25 @@ public class MindSDK {
     public static func initialize(_ options: MindSDKOptions) {
         MindSDK.options = MindSDKOptions(options)
         if (peerConnectionFactory == nil) {
-            RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled", "WebRTC-FlexFEC-03-Advertised": "Disabled", "WebRTC-FlexFEC-03": "Disabled" ])
+            RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled" ])
             RTCInitializeSSL()
-            peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: DefaultVideoEncoderFactory(), decoderFactory: DefaultVideoDecoderFactory())
+            peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
             peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
+        }
+        if (audioCodecs == nil) {
+            audioCodecs = peerConnectionFactory.rtpSenderCapabilities(forKind: "audio").codecs.filter({
+                $0.mimeType.range(of: "audio/(G722|ILBC|PCMU|PCMA|CN|telephone-event)", options: .regularExpression) == nil
+            }).sorted(by: {
+                // WebRTC library doesn't activate RED for Opus by default, that's why we have to activate it
+                // explicitly through the `setCodecPreferences` (see `WebRtcConnection` class) by changing the
+                // order of codecs such that the RED payload appears before the Opus payload in the offer SDP.
+                $0.mimeType == "audio/red" && $1.mimeType != "audio/red"
+            })
+        }
+        if (videoCodecs == nil) {
+            videoCodecs = peerConnectionFactory.rtpSenderCapabilities(forKind: "video").codecs.filter({
+                $0.mimeType.range(of: "video/(H264|AV1)", options: .regularExpression) == nil
+            })
         }
         if (deviceRegistry == nil) {
             deviceRegistry = DeviceRegistry(peerConnectionFactory)
@@ -144,6 +161,14 @@ public class MindSDK {
      */
     public static func exit2(_ session: Session) {
         session.close()
+    }
+
+    static func getAudioCodecs() -> [RTCRtpCodecCapability]! {
+        return audioCodecs
+    }
+
+    static func getVideoCodecs() -> [RTCRtpCodecCapability]! {
+        return videoCodecs
     }
 
     static func getOptions() -> MindSDKOptions {
@@ -415,22 +440,6 @@ extension RTCDataChannel: RTCDataChannelDelegate {
 
     public func dataChannel(_ dataChannel: RTCDataChannel, didChangeBufferedAmount amount: UInt64) {
         onBufferedAmountChange(amount)
-    }
-
-}
-
-class DefaultVideoEncoderFactory: RTCDefaultVideoEncoderFactory {
-
-    override func supportedCodecs() -> [RTCVideoCodecInfo] {
-        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name), RTCVideoCodecInfo(name: kRTCVideoCodecVp9Name, parameters: [ "profile-id": "0" ]) ]
-    }
-
-}
-
-class DefaultVideoDecoderFactory: RTCDefaultVideoDecoderFactory {
-
-    override func supportedCodecs() -> [RTCVideoCodecInfo] {
-        return [ RTCVideoCodecInfo(name: kRTCVideoCodecVp8Name), RTCVideoCodecInfo(name: kRTCVideoCodecVp9Name, parameters: [ "profile-id": "0" ]) ]
     }
 
 }
