@@ -45,7 +45,7 @@ public class Session {
     private let id: Int
     private let uri: String
     private let token: String
-    private let listener: SessionListener
+    private var listener: SessionListener!
 
     private var state: SessionState
     private var destroyed: Bool!
@@ -60,7 +60,7 @@ public class Session {
 
     private var statistics: SessionStatistics
 
-    init(_ uri: String, _ token: String, _ listener: SessionListener) {
+    init(_ uri: String, _ token: String, _ listener: SessionListener!) {
         Session.LAST_SESSION_ID += 1
         self.id = Session.LAST_SESSION_ID
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
@@ -115,6 +115,18 @@ public class Session {
      */
     public func getConference() -> Conference {
         return conference
+    }
+
+    /**
+     * Sets the listener which should be notified of all events related to the conference session. The listener can be
+     * set at any moment.
+     *
+     * - Parameter listener: The listener which should be notified of all events related to the conference session.
+     *
+     * - Tag: Session.setListener
+     */
+    public func setListener(_ listener: SessionListener) {
+        self.listener = listener
     }
 
     func getApplicationId() -> String {
@@ -314,71 +326,105 @@ public class Session {
     }
 
     func fireOnConferenceNameChanged(_ conference: Conference) {
-        listener.onConferenceNameChanged(conference)
+        if (listener != nil) {
+            listener.onConferenceNameChanged(conference)
+        }
     }
 
     func fireOnConferenceRecordingStarted(_ conference: Conference) {
-        listener.onConferenceRecordingStarted(conference)
+        if (listener != nil) {
+            listener.onConferenceRecordingStarted(conference)
+        }
     }
 
     func fireOnConferenceRecordingStopped(_ conference: Conference) {
-        listener.onConferenceRecordingStopped(conference)
+        if (listener != nil) {
+            listener.onConferenceRecordingStopped(conference)
+        }
     }
 
     func fireOnConferenceEnded(_ conference: Conference) {
-        listener.onConferenceEnded(conference)
+        if (listener != nil) {
+            listener.onConferenceEnded(conference)
+        }
     }
 
     func fireOnParticipantJoined(_ participant: Participant) {
-        listener.onParticipantJoined(participant)
+        if (listener != nil) {
+            listener.onParticipantJoined(participant)
+        }
     }
 
     func fireOnParticipantExited(_ participant: Participant) {
-        listener.onParticipantExited(participant)
+        if (listener != nil) {
+            listener.onParticipantExited(participant)
+        }
     }
 
     func fireOnParticipantNameChanged(_ participant: Participant) {
-        listener.onParticipantNameChanged(participant)
+        if (listener != nil) {
+            listener.onParticipantNameChanged(participant)
+        }
     }
 
     func fireOnParticipantPriorityChanged(_ participant: Participant) {
-        listener.onParticipantPriorityChanged(participant)
+        if (listener != nil) {
+            listener.onParticipantPriorityChanged(participant)
+        }
     }
 
     func fireOnParticipantRoleChanged(_ participant: Participant) {
-        listener.onParticipantRoleChanged(participant)
+        if (listener != nil) {
+            listener.onParticipantRoleChanged(participant)
+        }
     }
 
     func fireOnParticipantMediaChanged(_ participant: Participant) {
-        listener.onParticipantMediaChanged(participant)
+        if (listener != nil) {
+            listener.onParticipantMediaChanged(participant)
+        }
     }
 
     func fireOnParticipantSecondaryMediaChanged(_ participant: Participant) {
-        listener.onParticipantSecondaryMediaChanged(participant)
+        if (listener != nil) {
+            listener.onParticipantSecondaryMediaChanged(participant)
+        }
     }
 
     func fireOnMeExpelled(_ me: Me) {
-        listener.onMeExpelled(me)
+        if (listener != nil) {
+            listener.onMeExpelled(me)
+        }
     }
 
     func fireOnMeNameChanged(_ me: Me) {
-        listener.onMeNameChanged(me)
+        if (listener != nil) {
+            listener.onMeNameChanged(me)
+        }
     }
 
     func fireOnMePriorityChanged(_ me: Me) {
-        listener.onMePriorityChanged(me)
+        if (listener != nil) {
+            listener.onMePriorityChanged(me)
+        }
     }
 
     func fireOnMeRoleChanged(_ me: Me) {
-        listener.onMeRoleChanged(me)
+        if (listener != nil) {
+            listener.onMeRoleChanged(me)
+        }
     }
 
     func fireOnMeReceivedMessageFromApplication(_ me: Me, _ message: String) {
-        listener.onMeReceivedMessageFromApplication(me, message)
+        if (listener != nil) {
+            listener.onMeReceivedMessageFromApplication(me, message)
+        }
     }
 
     func fireOnMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
-        listener.onMeReceivedMessageFromParticipant(me, message, participant)
+        if (listener != nil) {
+            listener.onMeReceivedMessageFromParticipant(me, message, participant)
+        }
     }
 
     func updateStatistics(_ report: [RTCStatistics]!) {
@@ -514,7 +560,9 @@ public class Session {
     private func setState(_ state: SessionState) {
         if (self.state != state) {
             self.state = state
-            listener.onSessionStateChanged(self)
+            if (listener != nil) {
+                listener.onSessionStateChanged(self)
+            }
         }
     }
 

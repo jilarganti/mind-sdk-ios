@@ -147,7 +147,7 @@ public class MindSDK {
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
             preconditionFailure("Conference URI is malformed")
         }
-        return Session(uri, token, listener ?? DefaultSessionListener()).open()
+        return Session(uri, token, listener).open()
     }
 
     /**

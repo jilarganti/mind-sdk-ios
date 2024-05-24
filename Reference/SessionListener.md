@@ -1,8 +1,9 @@
 # `protocol` SessionListener
 
-SessionListener can be used for getting notifications of all changes in the [Conference](Conference.md) made by the
-server part of your application and remote participants. For example, if one of the remote participants who played a
-role of a [moderator](ParticipantRole.md#moderator) changed the name of the conference, then
+SessionListener [can be used](Session.md#setlistenerlistener) for getting notifications of all events related to the
+[Session](Session.md). These include all changes in the [conference](Conference.md), [participants](Participant.md) and
+[me](Me.md) made by the server part of your application and remote participants. For example, if one of the remote
+participants who played a  role of a [moderator](ParticipantRole.md#moderator) changed the name of the conference, then
 [onConferenceNameChanged](#onconferencenamechangedconference) method of the listener would be called.
 
 Thread-Safety: all methods of SessionListener class are always called on the main thread.

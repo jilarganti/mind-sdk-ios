@@ -2,9 +2,10 @@ import Foundation
 
 /**
  * ***
- * SessionListener can be used for getting notifications of all changes in the
- * [Conference](x-source-tag://Conference) made by the server part of your application and remote participants. For
- * example, if one of the remote participants who played a role of a
+ * SessionListener [can be used](x-source-tag://Session.setListener) for getting notifications of all events related
+ * to the [Session](x-source-tag://Session). These include all changes in the [conference](x-source-tag://Conference),
+ * [participants](x-source-tag://Participant) and [me](x-source-tag://Me) made by the server part of your application
+ * and remote participants. For example, if one of the remote participants who played a role of a
  * [moderator](x-source-tag://ParticipantRole.MODERATOR) changed the name of the conference, then
  * [onConferenceNameChanged](x-source-tag://SessionListener.onConferenceNameChanged) method of the listener would be
  * called.

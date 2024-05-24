@@ -52,3 +52,13 @@ Returns the [conference](Conference.md).
 **Returns:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;The conference.
+
+## setListener(listener)
+
+Sets the listener which should be notified of all events related to the conference session. The listener can be
+set at any moment.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;listener – The listener which should be notified of all events related to the conference
+                                   session.
