@@ -1,7 +1,7 @@
 # `class` MindSDK
 
 MindSDK class is the entry point of Mind iOS SDK. It contains static methods for
-[joining](#static-join2uri-token-listener) and [leaving](#static-exit2session) conferences, for getting
+[joining](#static-joinuri-token-options) and [leaving](#static-exit2session) conferences, for getting
 [device registry](#static-getdeviceregistry), and for
 [creating local media streams](#static-createmediastreamaudiosupplier-videosupplier). But before you can do all this,
 the SDK should be initialized:
@@ -57,18 +57,17 @@ and no video, respectively, till they are acquired, and after they were released
 
 &nbsp;&nbsp;&nbsp;&nbsp;The created media stream.
 
-## `static` join2(uri, token, listener)
+## `static` join(uri, token, options)
 
 Establishes a participation session (aka joins the conference) on behalf of the participant with the specified token.
-The third argument is a listener which will be notified about all the changes in the conference. The establishment is
-an asynchronous operation, that's why this method returns a `Promise` that either resolves with a
+The establishment is an asynchronous operation, that's why this method returns a `Promise` that either resolves with a
 [participation session](Session.md) (if the operation succeeded) or rejects with an `Error` (if the operation failed).
 
 **Parameters:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;uri – The URI of the conference.  
 &nbsp;&nbsp;&nbsp;&nbsp;token – The token of the participant on behalf of whom we are joining the conference.  
-&nbsp;&nbsp;&nbsp;&nbsp;listener – The listener that should notifications about all the changes in the conference.
+&nbsp;&nbsp;&nbsp;&nbsp;options – The configuration options for the participation session.
 
 **Returns:**
 
@@ -76,7 +75,7 @@ an asynchronous operation, that's why this method returns a `Promise` that eithe
 
 ## `static` exit2(session)
 
-Terminates an [established participation session](#static-join2uri-token-listener) (aka leaves the conference). The
+Terminates an [established participation session](#static-joinuri-token-options) (aka leaves the conference). The
 termination is an idempotent synchronous operation. The session object itself and all other objects related to the
 session are not functional after the leaving.
 

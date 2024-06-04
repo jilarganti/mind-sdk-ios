@@ -57,13 +57,15 @@ class ConferenceViewController: UIViewController {
     @IBOutlet var conferenceVideo: Video!
 
     override func viewDidLoad() {
-        let options = MindSDKOptions()
-        MindSDK.initialize(options)
+        let mindSdkOptions = MindSDKOptions()
+        MindSDK.initialize(mindSdkOptions)
         let deviceRegistry = MindSDK.getDeviceRegistry()
         let camera = deviceRegistry.getCamera()
         let microphone = deviceRegistry.getMicrophone()
-        let listener = new SessionListener()
-        MindSDK.join2("<CONFERENCE_URI>", "<PARTICIPANT_TOKEN>", listener).then({ session in
+        let options = SessionOptions()
+        MindSDK.join("<CONFERENCE_URI>", "<PARTICIPANT_TOKEN>", options).then({ session in
+            let listener = SessionListener()
+            session.setListener(listener)
             let conference = session.getConference()
             let conferenceStream = conference.getMediaStream()
             self.conferenceVideo.setMediaStream(conferenceStream)
@@ -132,5 +134,6 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [ParticipantRole](../5.10.0/Reference/ParticipantRole.md)
   * [Session](../5.10.0/Reference/Session.md)
   * [SessionListener](../5.10.0/Reference/SessionListener.md)
+  * [SessionOptions](../5.10.0/reference/SessionOptions.md)
   * [SessionState](../5.10.0/Reference/SessionState.md)
   * [SessionStatistics](../5.10.0/Reference/SessionStatistics.md)

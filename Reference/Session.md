@@ -1,7 +1,7 @@
 # `class` Session
 
 Session class is used for representing a participation session of the [local participant](Me.md). You can get a
-representation of the participation session only as a result of [joining](MindSDK.md#static-join2uri-token-listener) a
+representation of the participation session only as a result of [joining](MindSDK.md#static-joinuri-token-options) a
 conference on behalf of one of the participants. It stays valid till you leave the conference in one of three ways:
 [exit the conference at your own will](MindSDK.md#static-exit2session), [being expelled from the
 conference](SessionListener.md#onmeexpelledme) or [witness the end of the
@@ -12,13 +12,17 @@ conference](SessionListener.md#onconferenceendedconference). Session class conta
 ```swift
 let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
 let participantToken = "<PARTICIPANT_TOKEN>"
-let sessionListener = SessionListener()
-MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
-    let sessionState = session.getState()
-    let sessionStatistics = session.getStatistics()
+let options = SessionOptions()
+MindSDK.join(conferenceURI, participantToken, options).then({ session in
+    let sessionListener = SessionListener()
+    session.setListener(sessionListener)
     let conference = session.getConference()
+    ...
 })
 ```
+
+Thread-Safety: all public methods of Session class can be called on the main thread only. Calling these methods on
+another thread will result in an `Error` or undefined behavior.
 
 ## getId()
 

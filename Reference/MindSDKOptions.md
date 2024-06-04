@@ -26,4 +26,4 @@ VP9 in SVC mode, otherwise — with VP8 in simulcast mode. The default value is 
 
 **Parameters:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;options – Whether VP9 codec should be used for sending video or not.
+&nbsp;&nbsp;&nbsp;&nbsp;useVp9ForSendingVideo – Whether VP9 codec should be used for sending video or not.

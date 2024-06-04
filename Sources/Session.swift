@@ -6,7 +6,7 @@ import WebRTC
 /**
  * ***
  * Session class is used for representing a participation session of the [local participant](x-source-tag://Me). You
- * can get a representation of the participation session only as a result of [joining](x-source-tag://MindSDK.join2) a
+ * can get a representation of the participation session only as a result of [joining](x-source-tag://MindSDK.join) a
  * conference on behalf of one of the participants. It stays valid till you leave the conference in one of three ways:
  * [exit the conference at your own will](x-source-tag://MindSDK.exit2),
  * [being expelled from the conference](x-source-tag://SessionListener.onMeExpelled) or
@@ -21,11 +21,12 @@ import WebRTC
  * ...
  * let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
  * let participantToken = "<PARTICIPANT_TOKEN>"
- * let sessionListener = SessionListener()
- * MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
- *     let sessionState = session.getState()
- *     let sessionStatistics = session.getStatistics()
+ * let options = SessionOptions()
+ * MindSDK.join(conferenceURI, participantToken, options).then({ session in
+ *     let sessionListener = SessionListener()
+ *     session.setListener(sessionListener)
  *     let conference = session.getConference()
+ *     ...
  * })
  * ```
  *
@@ -45,6 +46,7 @@ public class Session {
     private let id: Int
     private let uri: String
     private let token: String
+    private let options: SessionOptions
     private var listener: SessionListener!
 
     private var state: SessionState
@@ -60,12 +62,13 @@ public class Session {
 
     private var statistics: SessionStatistics
 
-    init(_ uri: String, _ token: String, _ listener: SessionListener!) {
+    init(_ uri: String, _ token: String, _ listener: SessionListener!, _ options: SessionOptions) {
         Session.LAST_SESSION_ID += 1
         self.id = Session.LAST_SESSION_ID
         self.uri = uri.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
         self.token = token
         self.listener = listener
+        self.options = SessionOptions(options)
         self.state = .NORMAL
         self.destroyed = true
         self.notifications = [String]()
@@ -139,6 +142,10 @@ public class Session {
 
     func getRecordingURL() -> String {
         return uri + "/recording?access_token=" + token
+    }
+
+    func getOptions() -> SessionOptions {
+        return options
     }
 
     func getWebRtcConnection() -> WebRtcConnection {

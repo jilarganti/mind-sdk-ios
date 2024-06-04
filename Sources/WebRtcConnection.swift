@@ -37,7 +37,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     init(_ session: Session) {
         self.session = session
-        self.useVP9 = MindSDK.getOptions().isUseVp9ForSendingVideo()
+        self.useVP9 = session.getOptions().isUseVp9ForSendingVideo() != nil ? session.getOptions().isUseVp9ForSendingVideo() : MindSDK.getOptions().isUseVp9ForSendingVideo()
         self.primaryPublication = WebRtcPublication()
         self.secondaryPublication = WebRtcPublication()
         self.negotiationWorkItem = nil

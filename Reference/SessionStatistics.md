@@ -8,8 +8,8 @@ updated about once a second. You can always get the latest statistics with a hel
 ```swift
 let conferenceURI = "https://api.mind.com/<APPLICATION_ID>/<CONFERENCE_ID>"
 let participantToken = "<PARTICIPANT_TOKEN>"
-let sessionListener = SessionListener()
-MindSDK.join2(conferenceURI, participantToken, sessionListener).then({ session in
+let options = SessionOptions()
+MindSDK.join(conferenceURI, participantToken, options).then({ session in
     let sessionStatistics = session.getStatistics()
 })
 ```

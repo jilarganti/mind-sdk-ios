@@ -4,7 +4,7 @@ import WebRTC
 /**
  * ***
  * MindSDK class is the entry point of Mind iOS SDK. It contains static methods for
- * [joining](x-source-tag://MindSDK.join2) and [leaving](x-source-tag://MindSDK.exit2) conferences, for getting
+ * [joining](x-source-tag://MindSDK.join) and [leaving](x-source-tag://MindSDK.exit2) conferences, for getting
  * [device registry](x-source-tag://MindSDK.getDeviceRegistry), and for
  * [creating local media streams](x-source-tag://MindSDK.createMediaStream). But before you can do all this, the SDK
  * should be initialized:
@@ -129,29 +129,38 @@ public class MindSDK {
 
     /**
      * Establishes a participation session (aka joins the conference) on behalf of the participant with the specified
-     * token. The third argument is a listener which will be notified about all the changes in the conference. The
-     * establishment is an asynchronous operation, that's why this method returns a `Promise` that either resolves with
-     * a [participation session](x-source-tag://Session) (if the operation succeeded) or rejects with an
+     * token. The establishment is an asynchronous operation, that's why this method returns a `Promise` that either
+     * resolves with a [participation session](x-source-tag://Session) (if the operation succeeded) or rejects with an
      * `Error` (if the operation failed).
      *
      * - Parameter uri: The URI of the conference.
      * - Parameter token: The token of the participant on behalf of whom we are joining the conference.
-     * - Parameter listener: The listener that should notifications about all the changes in the conference.
+     * - Parameter options: The configuration options for the participation session.
      *
      * - Returns: The promise that either resolves with a a participation session or rejects with an `Error`.
      *
-     * - Tag: MindSDK.join2
+     * - Tag: MindSDK.join
      */
-    public static func join2(_ uri: String, _ token: String, _ listener: SessionListener!) -> Promise<Session> {
-        class DefaultSessionListener: SessionListener {}
+    public static func join(_ uri: String, _ token: String, _ options: SessionOptions) -> Promise<Session> {
         if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
             preconditionFailure("Conference URI is malformed")
         }
-        return Session(uri, token, listener).open()
+        return Session(uri, token, nil, options).open()
+    }
+
+    @available(*, deprecated, message: "Use MindSDK.join instead")
+    public static func join2(_ uri: String, _ token: String, _ listener: SessionListener!) -> Promise<Session> {
+        print("MindSDK: MindSDK.join2 is deprecated and will be removed in the Mind iOS SDK 6.0.0")
+        if (uri.range(of: "^https?://[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$", options: .regularExpression) == nil) {
+            preconditionFailure("Conference URI is malformed")
+        }
+        let options = SessionOptions();
+        options.setUseVp9ForSendingVideo(nil);
+        return Session(uri, token, listener, options).open()
     }
 
     /**
-     * Terminates an [established participation session](x-source-tag://MindSDK.join2) (aka leaves the conference). The
+     * Terminates an [established participation session](x-source-tag://MindSDK.join) (aka leaves the conference). The
      * termination is an idempotent synchronous operation. The session object itself and all other objects related to
      * the session are not functional after the leaving.
      *
