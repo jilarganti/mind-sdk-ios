@@ -184,8 +184,9 @@ public class MindSDK {
         return MindSDK.options
     }
 
-    static func createPeerConnection() -> RTCPeerConnection {
+    static func createPeerConnection(_ iceServers: [RTCIceServer]) -> RTCPeerConnection {
         let configuration = RTCConfiguration()
+        configuration.iceServers = iceServers
         configuration.sdpSemantics = RTCSdpSemantics.unifiedPlan
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
         let pc = peerConnectionFactory.peerConnection(with: configuration, constraints: constraints, delegate: nil)!

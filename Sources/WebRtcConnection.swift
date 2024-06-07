@@ -14,6 +14,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
 
     // Thread-Safety: accessed on the main thread only
     private var pc: RTCPeerConnection! // Thread-Safety: accessed on the background thread and on the main thread
+    private var iceCandidatesGatheringCompletePromise: Promise<Void>!
     private var negotiationWorkItem: DispatchWorkItem!
     private var negotiations: Int32
     private var httpPost: URLSessionDataTask!
@@ -64,8 +65,16 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             self.onFailed(error)
         }
         if (pc == nil) {
-            pc = MindSDK.createPeerConnection()
+            var iceServers: [RTCIceServer] = []
+            if (session.getOptions().getStunServerURL() != nil) {
+                iceServers.append(RTCIceServer(urlStrings: [session.getOptions().getStunServerURL()]))
+            }
+            if (session.getOptions().getTurnServerURL() != nil) {
+                iceServers.append(RTCIceServer(urlStrings: [session.getOptions().getTurnServerURL()], username: session.getOptions().getTurnServerUsername(), credential: session.getOptions().getTurnServerPassword()))
+            }
+            pc = MindSDK.createPeerConnection(iceServers)
             let PC = pc
+            iceCandidatesGatheringCompletePromise = iceServers.isEmpty ? Promise(()) : Promise.pending();
             pc.onConnectionStateChange = { connectionState in
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
@@ -103,54 +112,58 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                                                         if let error = error {
                                                                             onFailed(error)
                                                                         } else {
-                                                                            localSdp = self.fixLocalSdpBeforeSending(localSdp)
-                                                                            let requestDTO = [ "sdp": localSdp ]
-                                                                            self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
+                                                                            self.iceCandidatesGatheringCompletePromise.then({
                                                                                 if (self.pc === PC) {
-                                                                                    // It is important to pass to `fixRemoteSdp` method the same local SDP, which was set into `PeerConnection` object
-                                                                                    // (but not the one that was modified with `fixLocalSdpBeforeSending` method afterward), because otherwise the simulcast
-                                                                                    // attributes for inactive video sections wouldn't be removed properly from the remote SDP.
-                                                                                    let remoteSdp = self.fixRemoteSdp(responseDTO["sdp"] as! String, self.pc.localDescription!.sdp)
-                                                                                    let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
-                                                                                    WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
+                                                                                    localSdp = self.fixLocalSdpBeforeSending(self.pc.localDescription!.sdp)
+                                                                                    let requestDTO = [ "sdp": localSdp ]
+                                                                                    self.session.newHttpPost("/", requestDTO, { httpPost in self.httpPost = httpPost }).then({ responseDTO in
                                                                                         if (self.pc === PC) {
-                                                                                            self.pc.setRemoteDescription(description, completionHandler: { error in
-                                                                                                self.session.executeOnMainThread {
-                                                                                                    if (self.pc === PC) {
-                                                                                                        if let error = error {
-                                                                                                            onFailed(error)
-                                                                                                        } else {
-                                                                                                            self.negotiations-=1
-                                                                                                            if (self.negotiations > 0) {
-                                                                                                                self.negotiations = 0
-                                                                                                                self.pc.onRenegotiationNeeded()
-                                                                                                            } else {
-                                                                                                                if (self.lagging) {
-                                                                                                                    self.lagging = false
-                                                                                                                    self.onStoppedLagging()
+                                                                                            // It is important to pass to `fixRemoteSdp` method the same local SDP, which was set into `PeerConnection` object
+                                                                                            // (but not the one that was modified with `fixLocalSdpBeforeSending` method afterward), because otherwise the simulcast
+                                                                                            // attributes for inactive video sections wouldn't be removed properly from the remote SDP.
+                                                                                            let remoteSdp = self.fixRemoteSdp(responseDTO["sdp"] as! String, self.pc.localDescription!.sdp)
+                                                                                            let description = RTCSessionDescription(type: .answer, sdp: remoteSdp)
+                                                                                            WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async {
+                                                                                                if (self.pc === PC) {
+                                                                                                    self.pc.setRemoteDescription(description, completionHandler: { error in
+                                                                                                        self.session.executeOnMainThread {
+                                                                                                            if (self.pc === PC) {
+                                                                                                                if let error = error {
+                                                                                                                    onFailed(error)
+                                                                                                                } else {
+                                                                                                                    self.negotiations-=1
+                                                                                                                    if (self.negotiations > 0) {
+                                                                                                                        self.negotiations = 0
+                                                                                                                        self.pc.onRenegotiationNeeded()
+                                                                                                                    } else {
+                                                                                                                        if (self.lagging) {
+                                                                                                                            self.lagging = false
+                                                                                                                            self.onStoppedLagging()
+                                                                                                                        }
+                                                                                                                    }
                                                                                                                 }
                                                                                                             }
                                                                                                         }
-                                                                                                    }
+                                                                                                    })
                                                                                                 }
-                                                                                            })
+                                                                                            }
                                                                                         }
-                                                                                    }
-                                                                                }
-                                                                            }).catch({ error in
-                                                                                if (self.pc === PC) {
-                                                                                    if (self.dataChannelOpened && (error as NSError).code == NSURLErrorTimedOut) {
-                                                                                        if (!self.lagging) {
-                                                                                            self.lagging = true
-                                                                                            self.onStartedLagging()
+                                                                                    }).catch({ error in
+                                                                                        if (self.pc === PC) {
+                                                                                            if (self.dataChannelOpened && (error as NSError).code == NSURLErrorTimedOut) {
+                                                                                                if (!self.lagging) {
+                                                                                                    self.lagging = true
+                                                                                                    self.onStartedLagging()
+                                                                                                }
+                                                                                                self.negotiations = 0
+                                                                                                self.pc.onRenegotiationNeeded()
+                                                                                            } else {
+                                                                                                onFailed(error)
+                                                                                            }
                                                                                         }
-                                                                                        self.negotiations = 0
-                                                                                        self.pc.onRenegotiationNeeded()
-                                                                                    } else {
-                                                                                        onFailed(error)
-                                                                                    }
+                                                                                    })
                                                                                 }
-                                                                            })
+                                                                            }) // We catch nothing here because iceCandidatesGatheringCompletePromise can't fail
                                                                         }
                                                                     }
                                                                 }
@@ -164,6 +177,15 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                                 }
                             }
                         }, 0)
+                    }
+                }
+            }
+            pc.onIceGatheringStateChange = { iceGatheringState in
+                self.session.executeOnMainThread {
+                    if (self.pc === PC) {
+                        if (!iceServers.isEmpty && iceGatheringState == .complete) {
+                            self.iceCandidatesGatheringCompletePromise.fulfill(())
+                        }
                     }
                 }
             }
@@ -484,6 +506,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             // We close PeerConnection on the background thread (i.e. out of the main thread) because it the closing could take significant amount of time (several hundreds ms).
             WebRtcConnection.BACKGROUND_DISPATCH_QUEUE.async { pc.close() }
             self.pc = nil
+            iceCandidatesGatheringCompletePromise = nil
             primaryPublication.setAudioTransceiver(nil)
             primaryPublication.setVideoTransceiver(nil)
             secondaryPublication.setAudioTransceiver(nil)
@@ -808,7 +831,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
     }
 
     private func fixLocalSdpBeforeSending(_ localSdp: String) -> String {
-        var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*", with: "", options: .regularExpression)
+        var localSdpSections = localSdp.replacingOccurrences(of: "\r\na=candidate:.*typ host.*", with: "", options: .regularExpression)
                                        .replacingOccurrences(of: "\r\nm=", with: "\r\n\0m=").components(separatedBy: "\0")
         if (dataChannelOpened) {
             for i in 2..<min(6, localSdpSections.count) {
