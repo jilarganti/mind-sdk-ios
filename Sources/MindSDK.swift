@@ -53,7 +53,9 @@ public class MindSDK {
             RTCInitFieldTrialDictionary(["WebRTC-LegacySimulcastLayerLimit": "Disabled" ])
             RTCInitializeSSL()
             peerConnectionFactory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory())
-            peerConnectionFactory.setOptions(RTCPeerConnectionFactoryOptions())
+            let peerConnnectionFactoryOptions = RTCPeerConnectionFactoryOptions()
+            peerConnnectionFactoryOptions.ignoreLoopbackNetworkAdapter = true
+            peerConnectionFactory.setOptions(peerConnnectionFactoryOptions)
         }
         if (audioCodecs == nil) {
             audioCodecs = peerConnectionFactory.rtpSenderCapabilities(forKind: "audio").codecs.filter({
