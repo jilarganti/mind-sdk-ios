@@ -66,15 +66,18 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         }
         if (pc == nil) {
             var iceServers: [RTCIceServer] = []
+            var desiredIceCandidateTypes = Set<String>()
             if (session.getOptions().getStunServerURL() != nil) {
+                desiredIceCandidateTypes.insert("srflx")
                 iceServers.append(RTCIceServer(urlStrings: [session.getOptions().getStunServerURL()]))
             }
             if (session.getOptions().getTurnServerURL() != nil) {
+                desiredIceCandidateTypes.insert("relay")
                 iceServers.append(RTCIceServer(urlStrings: [session.getOptions().getTurnServerURL()], username: session.getOptions().getTurnServerUsername(), credential: session.getOptions().getTurnServerPassword()))
             }
             pc = MindSDK.createPeerConnection(iceServers)
             let PC = pc
-            iceCandidatesGatheringCompletePromise = iceServers.isEmpty ? Promise(()) : Promise.pending();
+            iceCandidatesGatheringCompletePromise = Promise.pending();
             pc.onConnectionStateChange = { connectionState in
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
@@ -180,10 +183,20 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
                     }
                 }
             }
+            pc.onIceCandidate = { iceCandidate in
+                self.session.executeOnMainThread {
+                    if (self.pc === PC) {
+                        desiredIceCandidateTypes.remove(iceCandidate.sdp.replacingOccurrences(of: ".* typ ([^ ]+).*", with: "$1", options: .regularExpression))
+                        if (desiredIceCandidateTypes.isEmpty) {
+                            self.iceCandidatesGatheringCompletePromise.fulfill(())
+                        }
+                    }
+                }
+            }
             pc.onIceGatheringStateChange = { iceGatheringState in
                 self.session.executeOnMainThread {
                     if (self.pc === PC) {
-                        if (!iceServers.isEmpty && iceGatheringState == .complete) {
+                        if (iceGatheringState == .complete) {
                             self.iceCandidatesGatheringCompletePromise.fulfill(())
                         }
                     }
