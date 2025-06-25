@@ -5,7 +5,7 @@ Pod::Spec.new do |spec|
   spec.license          = { :type => "BSD 3-Clause", :file => "LICENSE" }
   spec.summary          = "Mind iOS SDK"
   spec.homepage         = "https://gitlab.com/mindlabs/api/sdk/ios"
-  spec.author           = "Mind Labs"
+  spec.author           = ""
   spec.platform         = :ios, "10.0"
   spec.source           = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git", :tag => spec.version }
   spec.source_files     = "Sources/**/*.{swift}"

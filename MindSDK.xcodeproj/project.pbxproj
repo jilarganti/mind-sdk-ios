@@ -267,7 +267,7 @@
 			attributes = {
 				LastSwiftUpdateCheck = 1030;
 				LastUpgradeCheck = 1030;
-				ORGANIZATIONNAME = "Mind Labs";
+				ORGANIZATIONNAME = "";
 				TargetAttributes = {
 					C17700FA22E86AAA0042291A = {
 						CreatedOnToolsVersion = 10.3;
