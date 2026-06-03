@@ -89,6 +89,15 @@ application or one of the remote participants who plays a role of a [moderator](
 
 &nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant whose priority was changed.
 
+## onParticipantLanguageChanged(participant)
+
+This method is called when the preferred language of a remote participant is changed by either the server part of your
+application or one of the remote participants who plays a role of a [moderator](ParticipantRole.md#moderator).
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant whose preferred language was changed.
+
 ## onParticipantRoleChanged(participant)
 
 This method is called when the role of a remote participant is changed by either the server part of your application or
@@ -143,6 +152,15 @@ application or one of the remote participants who plays a role of a [moderator](
 **Parameters:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;me – The local participant whose priority was changed.
+
+## onMeLanguageChanged(me)
+
+This method is called when the preferred language of the local participant is changed by either the server part of your
+application or one of the remote participants who plays a role of a [moderator](ParticipantRole.md#moderator).
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;me – The local participant whose preferred language was changed.
 
 ## onMeRoleChanged(me)
 

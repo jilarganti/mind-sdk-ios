@@ -380,6 +380,12 @@ public class Session {
         }
     }
 
+    func fireOnParticipantLanguageChanged(_ participant: Participant) {
+        if (listener != nil) {
+            listener.onParticipantLanguageChanged(participant)
+        }
+    }
+
     func fireOnParticipantRoleChanged(_ participant: Participant) {
         if (listener != nil) {
             listener.onParticipantRoleChanged(participant)
@@ -413,6 +419,12 @@ public class Session {
     func fireOnMePriorityChanged(_ me: Me) {
         if (listener != nil) {
             listener.onMePriorityChanged(me)
+        }
+    }
+
+    func fireOnMeLanguageChanged(_ me: Me) {
+        if (listener != nil) {
+            listener.onMeLanguageChanged(me)
         }
     }
 

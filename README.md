@@ -131,6 +131,7 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [MindSDK](../5.13.0/Reference/MindSDK.md)
   * [MindSDKOptions](../5.13.0/Reference/MindSDKOptions.md)
   * [Participant](../5.13.0/Reference/Participant.md)
+  * [ParticipantLanguage](../5.13.0/Reference/ParticipantLanguage.md)
   * [ParticipantRole](../5.13.0/Reference/ParticipantRole.md)
   * [Session](../5.13.0/Reference/Session.md)
   * [SessionListener](../5.13.0/Reference/SessionListener.md)

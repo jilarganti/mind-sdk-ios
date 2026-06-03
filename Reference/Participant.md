@@ -84,6 +84,31 @@ operation fails). The operation can succeed only if the [local participant](Me.m
 
 &nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
 
+## getLanguage()
+
+Returns the current [preferred language](ParticipantLanguage.md) of the remote participant. The preferred language is
+the code of a language that the remote participant speaks and prefers to hear from other participants.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The current preferred language of the remote participant.
+
+## setLanguage(language)
+
+Changes the [preferred language](ParticipantLanguage.md) of the remote participant. The preferred language is the code
+of a language that the remote participant speaks and prefers to hear from other participants. The preferred language
+changing is an asynchronous operation, that's why this method returns a `Promise` that either resolves with no value
+(if the operation succeeds) or rejects with an `Error` (if the operation fails). The operation can succeed only if the
+[local participant](Me.md) plays a role of a [moderator](ParticipantRole.md#moderator).
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;language – The new preferred language for the remote participant.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The promise that either resolves with no value or rejects with an `Error`.
+
 ## getRole()
 
 Returns the current [role](ParticipantRole.md) of the remote participant. The role defines a set of permissions which

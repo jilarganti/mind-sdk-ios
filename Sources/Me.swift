@@ -41,12 +41,12 @@ import Promises
 public class Me: Participant {
 
     override class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Me {
-        return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String))
+        return Me(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantLanguage.fromString(dto["language"] as! String), ParticipantRole.fromString(dto["role"] as! String))
 
     }
 
-    private init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole) {
-        super.init(session, id, name, priority, role, false, false, false, false)
+    private init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ language: ParticipantLanguage, _ role: ParticipantRole) {
+        super.init(session, id, name, priority, language, role, false, false, false, false)
     }
 
     /**
@@ -115,6 +115,37 @@ public class Me: Participant {
      */
     public override func setPriority(_ priority: Double) -> Promise<Void> {
         return super.setPriority(priority)
+    }
+
+    /**
+     * Returns the current [preferred language](x-source-tag://ParticipantLanguage) of the local participant. The
+     * preferred language is the code of a language that the local participant speaks and prefers to hear from other
+     * participants.
+     *
+     * - Returns: The current preferred language of the local participant.
+     *
+     * - Tag: Me.getLanguage
+     */
+    public override func getLanguage() -> ParticipantLanguage {
+        return super.getLanguage()
+    }
+
+    /**
+     * Changes the [preferred language](x-source-tag://ParticipantLanguage) of the local participant. The preferred
+     * language is the code of a language that the local participant speaks and prefers to hear from other
+     * participants. The preferred language changing is an asynchronous operation, that's why this method returns a
+     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
+     * operation fails). The operation can succeed only if the [local participant](x-source-tag://Me) plays a role of
+     * a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter language: The new preferred language for the local participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Me.setLanguage
+     */
+    public override func setLanguage(_ language: ParticipantLanguage) -> Promise<Void> {
+        return super.setLanguage(language)
     }
 
     /**
@@ -316,6 +347,11 @@ public class Me: Participant {
         if (self.priority != priority) {
             self.priority = priority
             session.fireOnMePriorityChanged(self)
+        }
+        let language = ParticipantLanguage.fromString(dto["language"] as! String);
+        if (self.language != language) {
+            self.language = language
+            session.fireOnMeLanguageChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {

@@ -110,6 +110,17 @@ public protocol SessionListener {
     func onParticipantPriorityChanged(_ participant: Participant)
 
     /**
+     * This method is called when the preferred language of a remote participant is changed by either the server part
+     * of your application or one of the remote participants who plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter participant: The remote participant whose preferred language was changed.
+     *
+     * - Tag: SessionListener.onParticipantLanguageChanged
+     */
+    func onParticipantLanguageChanged(_ participant: Participant)
+
+    /**
      * This method is called when the role of a remote participant is changed by either the server part of your
      * application or one of the remote participants who plays a role of a
      * [moderator](x-source-tag://ParticipantRole.MODERATOR).
@@ -172,6 +183,17 @@ public protocol SessionListener {
      * - Tag: SessionListener.onMePriorityChanged
      */
     func onMePriorityChanged(_ me: Me)
+
+    /**
+     * This method is called when the preferred language of the local participant is changed by either the server part
+     * of your application or one of the remote participants who plays a role of a
+     * [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter me: The local participant whose preferred language was changed.
+     *
+     * - Tag: SessionListener.onMeLanguageChanged
+     */
+    func onMeLanguageChanged(_ me: Me)
 
     /**
      * This method is called when the role of the local participant is changed by either the server part of your
@@ -245,6 +267,10 @@ public extension SessionListener {
         print("Participant \(participant.getId()) priority changed: \(participant.getPriority())")
     }
 
+    func onParticipantLanguageChanged(_ participant: Participant) {
+        print("Participant \(participant.getId()) language changed: \(participant.getLanguage())")
+    }
+
     func onParticipantRoleChanged(_ participant: Participant) {
         print("Participant \(participant.getId()) role changed: \(participant.getRole())")
     }
@@ -267,6 +293,10 @@ public extension SessionListener {
 
     func onMePriorityChanged(_ me: Me) {
         print("Me \(me.getId()) priority changed: \(me.getPriority())")
+    }
+
+    func onMeLanguageChanged(_ me: Me) {
+        print("Me \(me.getId()) language changed: \(me.getLanguage())")
     }
 
     func onMeRoleChanged(_ me: Me) {

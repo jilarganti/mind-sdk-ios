@@ -37,7 +37,7 @@ public class Participant {
     class func fromDTO(_ session: Session, _ dto: [String: Any]) -> Participant {
         let media = dto["media"] as! [ String: Any]
         let secondaryMedia = dto["secondaryMedia"] as! [ String: Any]
-        return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantRole.fromString(dto["role"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
+        return Participant(session, dto["id"] as! String, dto["name"] as! String, dto["priority"] as! Double, ParticipantLanguage.fromString(dto["language"] as! String), ParticipantRole.fromString(dto["role"] as! String), media["audio"] as! Bool, media["video"] as! Bool, secondaryMedia["audio"] as! Bool, secondaryMedia["video"] as! Bool)
     }
 
     // Thread-Safety: all methods of `session` except `executeOnMainThread` are accessed on the main thread only
@@ -46,15 +46,17 @@ public class Participant {
     private let id: String
     var name: String
     var priority: Double
+    var language: ParticipantLanguage
     var role: ParticipantRole
     private let mediaStream: MediaStream
     private let secondaryMediaStream: MediaStream
 
-    init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ role: ParticipantRole, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
+    init(_ session: Session, _ id: String, _ name: String, _ priority: Double, _ language: ParticipantLanguage, _ role: ParticipantRole, _ audio: Bool, _ video: Bool, _ secondaryAudio: Bool, _ secondaryVideo: Bool) {
         self.session = session
         self.id = id
         self.name = name
         self.priority = priority
+        self.language = language
         self.role = role
         self.mediaStream = MediaStream(id + "#primary", audio ? session.getWebRtcConnection() : nil, video ? session.getWebRtcConnection() : nil)
         self.secondaryMediaStream = MediaStream(id + "#secondary", secondaryAudio ? session.getWebRtcConnection() : nil, secondaryVideo ? session.getWebRtcConnection() : nil)
@@ -132,6 +134,40 @@ public class Participant {
         let requestDTO = [ "priority":  priority ]
         return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
             self.priority = priority
+        })
+    }
+
+    /**
+     * Returns the current [preferred language](x-source-tag://ParticipantLanguage) of the remote participant. The
+     * preferred language is the code of a language that the remote participant speaks and prefers to hear from other
+     * participants.
+     *
+     * - Returns: The current preferred language of the remote participant.
+     *
+     * - Tag: Participant.getLanguage
+     */
+    public func getLanguage() -> ParticipantLanguage {
+        return language
+    }
+
+    /**
+     * Changes the [preferred language](x-source-tag://ParticipantLanguage) of the remote participant. The preferred
+     * language is the code of a language that the remote participant speaks and prefers to hear from other
+     * participants. The preferred language changing is an asynchronous operation, that's why this method returns a
+     * `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
+     * operation fails). The operation can succeed only if the [local participant](x-source-tag://Me) * plays a role
+     * of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     *
+     * - Parameter language: The new preferred language for the remote participant.
+     *
+     * - Returns: The promise that either resolves with no value or rejects with an `Error`.
+     *
+     * - Tag: Participant.setLanguage
+     */
+    @discardableResult public func setLanguage(_ language: ParticipantLanguage) -> Promise<Void> {
+        let requestDTO = [ "language":  language.rawValue ]
+        return session.newHttpPatch("/participants/" + self.id, requestDTO).then({ responseDTO in
+            self.language = language
         })
     }
 
@@ -259,6 +295,11 @@ public class Participant {
         if (self.priority != priority) {
             self.priority = priority
             session.fireOnParticipantPriorityChanged(self)
+        }
+        let language = ParticipantLanguage.fromString(dto["language"] as! String);
+        if (self.language != language) {
+            self.language = language
+            session.fireOnParticipantLanguageChanged(self)
         }
         let role = ParticipantRole.fromString(dto["role"] as! String)
         if (self.role != role) {
