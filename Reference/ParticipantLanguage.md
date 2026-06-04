@@ -3,9 +3,9 @@
 ParticipantLanguage enumerates all available preferred languages for remote and local participants. The preferred
 language of a participant is the code of a language that the participant speaks and prefers to hear from other
 participants. If the local participant is a [moderator](ParticipantRole.md#moderator) than you can change the preferred
-language of the local participant with [setLanguage](Me.md#setlanguagelanguage) and the preferred language of any
-remote participants with [setLanguage](Participant.md#setlanguagelanguage) method of [Participant](Participant.md)
-class.
+language of the local participant with [setLanguage](Me.md#setlanguagelanguage) method of [Me](Me.md) class and the
+preferred language of any remote participant with [setLanguage](Participant.md#setlanguagelanguage) method of
+[Participant](Participant.md) class.
 
 ```swift
 let me = conference.getMe()

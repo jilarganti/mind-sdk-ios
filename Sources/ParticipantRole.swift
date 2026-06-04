@@ -3,8 +3,8 @@
  * ParticipantRole enumerates all available roles that can be assigned to participants. The role defines a set of
  * permissions which the assignee is granted. If the local participant is a
  * [moderator](x-source-tag://ParticipantRole.MODERATOR) than you can change the role of the local participant with
- * [setRole](x-source-tag://Me.setRole) and the role of any remote participants with
- * [setRole](x-source-tag://Participant.setRole) method of [Participant](x-source-tag://Participant) class.
+ * [setRole](x-source-tag://Me.setRole) method of [Me](x-source-tag://Me) class and the role of any remote participant
+ * with [setRole](x-source-tag://Participant.setRole) method of [Participant](x-source-tag://Participant) class.
  *
  * ```
  * let me = conference.getMe()

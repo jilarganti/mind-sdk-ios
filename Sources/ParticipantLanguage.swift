@@ -3,9 +3,9 @@
  * ParticipantLanguage enumerates all available preferred languages for remote and local participants. The preferred
  * language of a participant is the code of a language that the participant speaks and prefers to hear from other
  * participants. If the local participant is a [moderator](x-source-tag://ParticipantRole.MODERATOR) than you can
- * change the preferred language of the local participant with [setLanguage](x-source-tag://Me.setLanguage) and the
- * preferred language of any remote participants with [setLanguage](x-source-tag://Participant.setLanguage) method of
- * [Participant](x-source-tag://Participant) class.
+ * change the preferred language of the local participant with [setLanguage](x-source-tag://Me.setLanguage) method of
+ * [Me](x-source-tag://Me) class and the preferred language of any remote participant with
+ * [setLanguage](x-source-tag://Participant.setLanguage) method of [Participant](x-source-tag://Participant) class.
  *
  * ```
  * let me = conference.getMe()

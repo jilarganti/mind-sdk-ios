@@ -2,8 +2,8 @@
 
 ParticipantRole enumerates all available roles that can be assigned to participants. The role defines a set of
 permissions which the assignee is granted. If the local participant is a [moderator](#moderator) than you can change
-the role of the local participant with [setRole](Me.md#setrolerole) and the role of any remote participants with
-[setRole](Participant.md#setrolerole) method of [Participant](Participant.md) class.
+the role of the local participant with [setRole](Me.md#setrolerole) method of [Me](Me.md) class and the role of any
+remote participant with [setRole](Participant.md#setrolerole) method of [Participant](Participant.md) class.
 
 ```swift
 let me = conference.getMe()
