@@ -20,7 +20,7 @@
 public enum ParticipantLanguage: String, CustomStringConvertible {
 
     /**
-     *  Arabic language.
+     * Arabic language.
      *
      * - Tag: ParticipantLanguage.AR
      */
@@ -32,6 +32,13 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
      * - Tag: ParticipantLanguage.CS
      */
     case CS = "cs"
+
+    /**
+     * Danish language.
+     *
+     * - Tag: ParticipantLanguage.DA
+     */
+    case DA = "da"
 
     /**
      * German language.
@@ -55,6 +62,13 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
     case ES = "es"
 
     /**
+     * Finnish language.
+     *
+     * - Tag: ParticipantLanguage.FI
+     */
+    case FI = "fi"
+
+    /**
      * French language.
      *
      * - Tag: ParticipantLanguage.FR
@@ -74,6 +88,13 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
      * - Tag: ParticipantLanguage.HU
      */
     case HU = "hu"
+
+    /**
+     * Icelandic language.
+     *
+     * - Tag: ParticipantLanguage.IS
+     */
+    case IS = "is"
 
     /**
      * Italian language.
@@ -104,6 +125,13 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
     case NL = "nl"
 
     /**
+     * Norwegian language.
+     *
+     * - Tag: ParticipantLanguage.NO
+     */
+    case NO = "no"
+
+    /**
      * Polish language.
      *
      * - Tag: ParticipantLanguage.PL
@@ -118,11 +146,25 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
     case PT = "pt"
 
     /**
+     * Romanian language.
+     *
+     * - Tag: ParticipantLanguage.RO
+     */
+    case RO = "ro"
+
+    /**
      * Russian language.
      *
      * - Tag: ParticipantLanguage.RU
      */
     case RU = "ru"
+
+    /**
+     * Swedish language.
+     *
+     * - Tag: ParticipantLanguage.SV
+     */
+    case SV = "sv"
 
     /**
      * Turkish language.
@@ -132,7 +174,14 @@ public enum ParticipantLanguage: String, CustomStringConvertible {
     case TR = "tr"
 
     /**
-     * Chinese languge.
+     * Ukrainian language.
+     *
+     * - Tag: ParticipantLanguage.UK
+     */
+    case UK = "uk"
+
+    /**
+     * Chinese language.
      *
      * - Tag: ParticipantLanguage.ZH
      */

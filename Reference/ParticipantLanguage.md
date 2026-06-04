@@ -23,6 +23,10 @@ Arabic language.
 
 Czech language.
 
+## DA
+
+Danish language.
+
 ## DE
 
 German language.
@@ -35,6 +39,10 @@ English language.
 
 Spanish language.
 
+## FI
+
+Finnish language.
+
 ## FR
 
 French language.
@@ -46,6 +54,10 @@ Hindi language.
 ## HU
 
 Hungarian language.
+
+## IS
+
+Icelandic language.
 
 ## IT
 
@@ -63,6 +75,10 @@ Korean language.
 
 Dutch language.
 
+## NO
+
+Norwegian language.
+
 ## PL
 
 Polish language.
@@ -71,14 +87,26 @@ Polish language.
 
 Portuguese language.
 
+## RO
+
+Romanian language.
+
 ## RU
 
 Russian language.
+
+## SV
+
+Swedish language.
 
 ## TR
 
 Turkish language.
 
+## UK
+
+Ukrainian language.
+
 ## ZH
 
-Chinese languge.
+Chinese language.
