@@ -72,7 +72,7 @@ conference media stream and recording.
 
 Changes the priority of the remote participant. The priority defines a place which remote participant takes in
 conference media stream and recording. The priority changing is an asynchronous operation, that's why this method
-returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error (if the
+returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the
 operation fails). The operation can succeed only if the [local participant](Me.md) plays a role of a
 [moderator](ParticipantRole.md#moderator).
 
@@ -122,7 +122,7 @@ the remote participant is granted.
 
 Changes the [role](ParticipantRole.md) of the remote participant. The role defines a set of permissions which the
 remote participant is granted. The role changing is an asynchronous operation, that's why this method returns a
-`Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error (if the operation
+`Promise` that either resolves with no value (if the operation succeeds) or rejects with an `Error` (if the operation
 fails). The operation can succeed only if the [local participant](Me.md) plays a role of a
 [moderator](ParticipantRole.md#moderator).
 

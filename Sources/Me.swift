@@ -104,7 +104,7 @@ public class Me: Participant {
      * Changes the priority of the local participant. The priority defines a place which local participant takes in
      * conference media stream and recording. The priority changing is an asynchronous operation, that's why this
      * method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with an
-     * `Error (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
+     * `Error` (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
      * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
      * - Parameter priority: The new priority for the local participant.
@@ -164,8 +164,8 @@ public class Me: Participant {
      * Changes the [role](x-source-tag://ParticipantRole) of the local participant. The role defines a set of
      * permissions which the local participant is granted. The role changing is an asynchronous operation, that's why
      * this method returns a `Promise` that either resolves with no value (if the operation succeeds) or rejects with
-     * an `Error (if the operation fails). The operation can succeed only if the [local participant](x-source-tag://Me)
-     * plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
+     * an `Error` (if the operation fails). The operation can succeed only if the
+     * [local participant](x-source-tag://Me) plays a role of a [moderator](x-source-tag://ParticipantRole.MODERATOR).
      *
      * - Parameter role: The new role for the local participant.
      *
