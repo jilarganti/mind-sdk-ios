@@ -256,6 +256,15 @@ public protocol SessionListener {
      */
     func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant)
 
+    /**
+     * This method is called whenever the state of the translation changes.
+     *
+     * - Parameter state: The state of the translation.
+     *
+     * - Tag: SessionListener.onTranslationStateChanged
+     */
+    func onTranslationStateChanged(_ state: [String: Any])
+
 }
 
 public extension SessionListener {
@@ -346,6 +355,10 @@ public extension SessionListener {
 
     func onMeReceivedMessageFromParticipant(_ me: Me, _ message: String, _ participant: Participant) {
         print("Me \(me.getId()) received message from participant \(participant.getId()): \(message)")
+    }
+
+    func onTranslationStateChanged(_ state: [String: Any]) {
+        print("Translation state changed: \(String(data: try! JSONSerialization.data(withJSONObject: state, options: []), encoding: .utf8)!)")
     }
 
 }

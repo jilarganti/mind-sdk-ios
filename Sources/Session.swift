@@ -458,6 +458,12 @@ public class Session {
         }
     }
 
+    func fireOnTranslationStateChanged(_ state: [String: Any]) {
+        if (listener != nil) {
+            listener.onTranslationStateChanged(state)
+        }
+    }
+
     func updateStatistics(_ report: [RTCStatistics]!) {
         if (report != nil) {
             var selectedCandidatePair: RTCStatistics! = nil
@@ -559,6 +565,8 @@ public class Session {
             } else {
                 deleteModelItem(location)
             }
+        } else if (location.starts(with: "/translation/state")) {
+            fireOnTranslationStateChanged(dto)
         }
     }
 

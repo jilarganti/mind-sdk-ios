@@ -216,3 +216,11 @@ This method is called when the local participant receives a message from a remot
 &nbsp;&nbsp;&nbsp;&nbsp;me – The local participant whose received the message.  
 &nbsp;&nbsp;&nbsp;&nbsp;message – The text of the message.  
 &nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant who sent the message.
+
+## onTranslationStateChanged(state)
+
+This method is called whenever the state of the translation changes.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;state – The state of the translation.
