@@ -125,6 +125,20 @@ This method is called when a remote participant starts or stops streaming his se
 &nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant who started or stopped streaming his secondary audio
                                       or/and video.
 
+## onParticipantUtteranceTranslated(participant, utterance, timestamp, duration, id)
+
+This method is called when another utterance of a remote participant is translated to the preferred language of the
+local participant.
+
+**Parameters:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;participant – The remote participant whose utterance was translated.  
+&nbsp;&nbsp;&nbsp;&nbsp;utterance – The translated utterance.  
+&nbsp;&nbsp;&nbsp;&nbsp;timestamp – The starting timestamp of the origin utterance in milliseconds since epoch (i.e.,
+                                    since 00:00:00 UTC on 1 January 1970).  
+&nbsp;&nbsp;&nbsp;&nbsp;duration – The duration of the origin utterance in milliseconds.  
+&nbsp;&nbsp;&nbsp;&nbsp;id – The ID of the translated utterance.
+
 ## onMeExpelled(me)
 
 This method is called when the local participant is expelled from the conference by the server part of your

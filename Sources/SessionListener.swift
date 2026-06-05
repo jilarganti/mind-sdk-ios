@@ -151,6 +151,21 @@ public protocol SessionListener {
     func onParticipantSecondaryMediaChanged(_ participant: Participant)
 
     /**
+     * This method is called when another utterance of a remote participant is translated to the preferred language of
+     * the local participant.
+     *
+     * - Parameter participant: The remote participant whose utterance was translated.
+     * - Parameter utterance: The translated utterance.
+     * - Parameter timestamp: The starting timestamp of the origin utterance in milliseconds since epoch (i.e., since
+     *                        00:00:00 UTC on 1 January 1970).
+     * - Parameter duration: The duration of the origin utterance in milliseconds.
+     * - Parameter id: The ID of the translated utterance.
+     *
+     * - Tag: SessionListener.onParticipantUtteranceTranslated
+     */
+    func onParticipantUtteranceTranslated(_ participant: Participant, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ id: String)
+
+    /**
      * This method is called when the local participant is expelled from the conference by the server part of your
      * application. By the time of calling the conference object itself and all other objects related to the conference
      * aren't functional (like after a call of [exit](x-source-tag://MindSDK.exit2) method of
@@ -281,6 +296,10 @@ public extension SessionListener {
 
     func onParticipantSecondaryMediaChanged(_ participant: Participant) {
         print("Participant \(participant.getId()) secondary media changed: \(participant.isStreamingSecondaryAudio()), \(participant.isStreamingSecondaryVideo())")
+    }
+
+    func onParticipantUtteranceTranslated(_ participant: Participant, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ id: String) {
+        print("Participant \(participant.getId()) utterance \(id) translated: \(utterance), timestamp: \(timestamp), duration: \(duration)")
     }
 
     func onMeExpelled(_ me: Me) {
