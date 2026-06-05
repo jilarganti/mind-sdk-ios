@@ -151,6 +151,20 @@ public protocol SessionListener {
     func onParticipantSecondaryMediaChanged(_ participant: Participant)
 
     /**
+     * This method is called when another word of a remote participant is transcribed.
+     *
+     * - Parameter participant: The remote participant whose word was transcribed.
+     * - Parameter word: The transcribed word.
+     * - Parameter timestamp: The starting timestamp of the word in milliseconds since epoch (i.e., since 00:00:00 UTC
+     *                        on 1 January 1970).
+     * - Parameter duration: The duration of the word in milliseconds.
+     * - Parameter language: The language of the word or `nil` value if the language is unknown.
+     *
+     * - Tag: SessionListener.onParticipantWordTranscribed
+     */
+    func onParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!)
+
+    /**
      * This method is called when another utterance of a remote participant is translated to the preferred language of
      * the local participant.
      *
@@ -296,6 +310,10 @@ public extension SessionListener {
 
     func onParticipantSecondaryMediaChanged(_ participant: Participant) {
         print("Participant \(participant.getId()) secondary media changed: \(participant.isStreamingSecondaryAudio()), \(participant.isStreamingSecondaryVideo())")
+    }
+
+    func onParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!) {
+        print("Participant \(participant.getId()) word transcribed: \(word), timestamp: \(timestamp), duration: \(duration), language: \(language, default: "nil")")
     }
 
     func onParticipantUtteranceTranslated(_ participant: Participant, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ id: String) {
