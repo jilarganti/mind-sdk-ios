@@ -28,16 +28,16 @@ in SFU or MCU mode. The SFU mode assumes that primary and secondary media stream
 — each media stream separately, while in MCU mode audio and video of all participants are mixed inside Mind API
 (according to the desired layout) and received as a single media stream.
 
-Mind iOS SDK allows iOS-applications to [join](../5.14.0/Reference/MindSDK.md#static-join2uri-token-listener)
+Mind iOS SDK allows iOS-applications to [join](../5.15.0/Reference/MindSDK.md#static-join2uri-token-listener)
 conferences on behalf of participants only. A successful joining attempt results in getting an object of
-[Session](../5.14.0/Reference/Session.md) class, which represents a participation session. The conference (which
+[Session](../5.15.0/Reference/Session.md) class, which represents a participation session. The conference (which
 iOS-application is participating in) is represented with an object of
-[Conference](../5.14.0/Reference/Conference.md) class, whereas participants can be represented as objects of either
-[Participant](../5.14.0/Reference/Participant.md) or [Me](../4.16.0/Reference/Me.md) class. The latter is used for
+[Conference](../5.15.0/Reference/Conference.md) class, whereas participants can be represented as objects of either
+[Participant](../5.15.0/Reference/Participant.md) or [Me](../4.16.0/Reference/Me.md) class. The latter is used for
 representing the participant on behalf of whom iOS-application is participating in the conference (aka the local
 participant), the former — for all other participants (aka the remote participants). Messages are represented with
 standard [String](https://developer.apple.com/documentation/swift/string) objects, whereas media streams are
-represented with instances of [MediaStream](../5.14.0/Reference/MediaStream.md) class.
+represented with instances of [MediaStream](../5.15.0/Reference/MediaStream.md) class.
 
 # Supported Devices
 
@@ -95,7 +95,7 @@ add the following lines to the `target` section of the `Podfile`:
 ```config
 use_frameworks!
 
-pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.14.0'
+pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
 
 post_install do |installer|
     installer.pods_project.targets.each do |target|
@@ -114,27 +114,27 @@ disable Bitcode in `Build Settings` of your project, or rebuild the library with
 
 This is an index of all components (classes, protocols and enumerations) of Mind iOS SDK.
 
-  * [Camera](../5.14.0/Reference/Camera.md)
-  * [CameraFacing](../5.14.0/Reference/CameraFacing.md)
-  * [Conference](../5.14.0/Reference/Conference.md)
-  * [ConferenceLayout](../5.14.0/Reference/ConferenceLayout.md)
-  * [DeviceRegistry](../5.14.0/Reference/DeviceRegistry.md)
-  * [Me](../5.14.0/Reference/Me.md)
-  * [MediaStream](../5.14.0/Reference/MediaStream.md)
-  * [MediaStreamAudioConsumer](../5.14.0/Reference/MediaStreamAudioConsumer.md)
-  * [MediaStreamAudioStatistics](../5.14.0/Reference/MediaStreamAudioStatistics.md)
-  * [MediaStreamAudioSupplier](../5.14.0/Reference/MediaStreamAudioSupplier.md)
-  * [MediaStreamVideoConsumer](../5.14.0/Reference/MediaStreamVideoConsumer.md)
-  * [MediaStreamVideoStatistics](../5.14.0/Reference/MediaStreamVideoStatistics.md)
-  * [MediaStreamVideoSupplier](../5.14.0/Reference/MediaStreamVideoSupplier.md)
-  * [Microphone](../5.14.0/Reference/Microphone.md)
-  * [MindSDK](../5.14.0/Reference/MindSDK.md)
-  * [MindSDKOptions](../5.14.0/Reference/MindSDKOptions.md)
-  * [Participant](../5.14.0/Reference/Participant.md)
-  * [ParticipantLanguage](../5.14.0/Reference/ParticipantLanguage.md)
-  * [ParticipantRole](../5.14.0/Reference/ParticipantRole.md)
-  * [Session](../5.14.0/Reference/Session.md)
-  * [SessionListener](../5.14.0/Reference/SessionListener.md)
-  * [SessionOptions](../5.14.0/Reference/SessionOptions.md)
-  * [SessionState](../5.14.0/Reference/SessionState.md)
-  * [SessionStatistics](../5.14.0/Reference/SessionStatistics.md)
+  * [Camera](../5.15.0/Reference/Camera.md)
+  * [CameraFacing](../5.15.0/Reference/CameraFacing.md)
+  * [Conference](../5.15.0/Reference/Conference.md)
+  * [ConferenceLayout](../5.15.0/Reference/ConferenceLayout.md)
+  * [DeviceRegistry](../5.15.0/Reference/DeviceRegistry.md)
+  * [Me](../5.15.0/Reference/Me.md)
+  * [MediaStream](../5.15.0/Reference/MediaStream.md)
+  * [MediaStreamAudioConsumer](../5.15.0/Reference/MediaStreamAudioConsumer.md)
+  * [MediaStreamAudioStatistics](../5.15.0/Reference/MediaStreamAudioStatistics.md)
+  * [MediaStreamAudioSupplier](../5.15.0/Reference/MediaStreamAudioSupplier.md)
+  * [MediaStreamVideoConsumer](../5.15.0/Reference/MediaStreamVideoConsumer.md)
+  * [MediaStreamVideoStatistics](../5.15.0/Reference/MediaStreamVideoStatistics.md)
+  * [MediaStreamVideoSupplier](../5.15.0/Reference/MediaStreamVideoSupplier.md)
+  * [Microphone](../5.15.0/Reference/Microphone.md)
+  * [MindSDK](../5.15.0/Reference/MindSDK.md)
+  * [MindSDKOptions](../5.15.0/Reference/MindSDKOptions.md)
+  * [Participant](../5.15.0/Reference/Participant.md)
+  * [ParticipantLanguage](../5.15.0/Reference/ParticipantLanguage.md)
+  * [ParticipantRole](../5.15.0/Reference/ParticipantRole.md)
+  * [Session](../5.15.0/Reference/Session.md)
+  * [SessionListener](../5.15.0/Reference/SessionListener.md)
+  * [SessionOptions](../5.15.0/Reference/SessionOptions.md)
+  * [SessionState](../5.15.0/Reference/SessionState.md)
+  * [SessionStatistics](../5.15.0/Reference/SessionStatistics.md)
