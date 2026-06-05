@@ -134,4 +134,15 @@ of the conference at any time.
 
 **Returns:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;The media steam of the conference.
+&nbsp;&nbsp;&nbsp;&nbsp;The media stream of the conference.
+
+## getTranslatedMediaStream()
+
+Returns the translated [media stream](MediaStream.md) of the conference. The returned media stream contains only one
+audio — the loudest audio among the audios which participants are streaming at the moment (excluding the audio of the
+local participant) — translated to the preferred language of the local participant. The translated media stream of the
+conference contains no video, so you can get and play it at any time with an instance of the [Audio](Audio.md) class.
+
+**Returns:**
+
+&nbsp;&nbsp;&nbsp;&nbsp;The translated media stream of the conference.

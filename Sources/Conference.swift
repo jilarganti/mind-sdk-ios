@@ -52,6 +52,7 @@ public class Conference: Hashable {
     private var me: Me
     private var participants: [Participant]
     private let mediaStream: MediaStream
+    private let translatedMediaStream: MediaStream
     private var index: [String: Participant]
 
     private init(_ session: Session, _ id: String, _ name: String, _ layout: ConferenceLayout, _ recordingStarted: Bool, _ me: Me, _ participants: [Participant]) {
@@ -63,6 +64,7 @@ public class Conference: Hashable {
         self.me = me
         self.participants = participants
         self.mediaStream = MediaStream("conference", session.getWebRtcConnection(), session.getWebRtcConnection())
+        self.translatedMediaStream = MediaStream("translation", session.getWebRtcConnection(), nil)
         self.index = [String: Participant]()
         self.index[me.getId()] = me
         for participant in participants {
@@ -224,12 +226,27 @@ public class Conference: Hashable {
      * moment. The videos in the media stream are arranged using [current layout](x-source-tag://Conference.getLayout)
      * of the conference. You can get and play the media stream of the conference at any time.
      *
-     * - Returns: The media steam of the conference.
+     * - Returns: The media stream of the conference.
      *
      * - Tag: Conference.getMediaStream
      */
     public func getMediaStream() -> MediaStream {
         return mediaStream
+    }
+
+    /**
+     * Returns the translated [media stream](x-source-tag://MediaStream) of the conference. The returned media stream
+     * contains only one audio — the loudest audio among the audios which participants are streaming at the moment
+     * (excluding the audio of the local participant) — translated to the preferred language of the local participant.
+     * The translated media stream of the conference contains no video, so you can get and play it at any time with an
+     * instance of the [Audio](x-source-tag://Audio) class.
+     *
+     * - Returns: The translated media stream of the conference.
+     *
+     * - Tag: Conference.getTranslatedMediaStream
+     */
+    public func getTranslatedMediaStream() -> MediaStream {
+        return translatedMediaStream
     }
 
     func addParticipant(_ participant: Participant) {
@@ -271,6 +288,7 @@ public class Conference: Hashable {
         }
         mediaStream.setAudioSupplier(nil)
         mediaStream.setVideoSupplier(nil)
+        translatedMediaStream.setAudioSupplier(nil)
     }
 
     public func hash(into hasher: inout Hasher) {
