@@ -1,5 +1,5 @@
-Mind iOS SDK is a iOS library that includes everything you need to add [Mind API-powered](https://api.mind.com)
-real-time voice, video and text communication to your iOS-applications.
+Mind iOS SDK is an open-source iOS framework written in Swift that includes everything you need to add
+[Mind API-powered](https://api.mind.com) real-time voice, video and text communication to your iOS-applications.
 
 * [Introduction](#introduction)
 * [Supported Devices](#supported-devices)
@@ -82,7 +82,7 @@ class ConferenceViewController: UIViewController {
 ```
 
 The summary above is missing two mandatory identifiers: `<CONFERENCE_URI>` and `<PARTICIPANT_TOKEN>`. The former has to
-be replaced with an URI of an existent conference, the later with a token of an existent participant. Both of them
+be replaced with a URI of an existent conference, the latter with a token of an existent participant. Both of them
 should be created on behalf of server part of your application using application token.
 
 # Getting the SDK
