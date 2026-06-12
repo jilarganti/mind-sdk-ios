@@ -107,9 +107,10 @@ post_install do |installer|
 end
 ```
 
-The framework includes pre-built binaries of [WebRTC library (milestone 111)](https://webrtc.googlesource.com/src/) and
-the [script](WebRTC/build.sh) which was used for building it. The library was built without Bitcode, so you should
-either disable Bitcode in `Build Settings` of your project, or rebuild the library with Bitcode on your own.
+The framework includes pre-built binaries of
+[WebRTC library M124](https://webrtc.googlesource.com/src/+/refs/branch-heads/6367) and the [script](WebRTC/build.sh)
+which was used for building it. The library was built without Bitcode, so you should either disable Bitcode in `Build
+Settings` of your project, or rebuild the library with Bitcode on your own.
 
 # API Reference
 
