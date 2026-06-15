@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "MindSDK",
     platforms: [
-        .iOS(.v10)
+        .iOS(.v12)
     ],
     products: [
         .library(name: "MindSDK", targets: ["MindSDK"])
