@@ -1,9 +1,9 @@
 # `class` DeviceRegistry
 
 DeviceRegistry class provides access to all audio and video peripherals of the iOS device. It contains methods for
-getting the [camera](#static-getcamera) and the [microphone](#static-getmicrophone).
+getting the [camera](#getcamera) and the [microphone](#getmicrophone).
 
-## `static` getMicrophone()
+## getMicrophone()
 
 Returns the [microphone](Microphone.md) of the iOS device.
 
@@ -11,7 +11,7 @@ Returns the [microphone](Microphone.md) of the iOS device.
 
 &nbsp;&nbsp;&nbsp;&nbsp;The microphone of the iOS device.
 
-## `static` getCamera()
+## getCamera()
 
 Returns the [camera](Camera.md) of the iOS device.
 

@@ -2,7 +2,7 @@
 
 Camera class is used for representing all cameras of the iOS device. iOS doesn't allow capturing multiple cameras
 simultaneously, that's why Mind iOS SDK represents all cameras with a single [multi-facing](#setfacingfacing) instance
-of Camera class that can be got with [getCamera](DeviceRegistry.md#static-getcamera) method of
+of Camera class that can be got with [getCamera](DeviceRegistry.md#getcamera) method of
 [DeviceRegistry](DeviceRegistry.md) class. Camera class implements
 [MediaStreamVideoSupplier](MediaStreamVideoSupplier.md) protocol, so it can be used as a source of video for local
 [MediaStream](MediaStream.md).
