@@ -292,7 +292,13 @@ public class Me: Participant {
      *
      * - Tag: Me.setSecondaryMediaStream
      */
+    public func setSecondaryMediaStream(_ stream: MediaStream!) {
+        session.getWebRtcConnection().setSecondaryMediaStream(stream)
+    }
+
+    @available(*, deprecated, message: "Use Me.setSecondaryMediaStream(_ stream: MediaStream!) instead")
     public func setSecondaryMediaStream(stream: MediaStream!) {
+        print("MindSDK: Me.setSecondaryMediaStream(stream: MediaStream!) is deprecated and will be removed in the Mind iOS SDK 6.0.0")
         session.getWebRtcConnection().setSecondaryMediaStream(stream)
     }
 
