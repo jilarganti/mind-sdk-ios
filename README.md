@@ -86,8 +86,6 @@ should be created on behalf of server part of your application using application
 
 # Getting the SDK
 
-## iOS
-
 Mind iOS SDK framework is distributed as a [CocoaPod](https://guides.cocoapods.org/making/making-a-cocoapod.html)
 through GitLab. To plug in the latest stable version of the SDK to your application, make sure that
 [Git LFS is installed](https://github.com/git-lfs/git-lfs#installing), then add the following lines to the `target`
