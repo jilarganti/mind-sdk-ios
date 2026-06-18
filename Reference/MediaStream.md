@@ -6,8 +6,8 @@ still there is only one class to represent both of them.
 
 Local media streams are created explicitly with a help of
 [createMediaStream](MindSDK.md#static-createmediastreamaudiosupplier-videosupplier) method of [MindSDK](MindSDK.md)
-class. They can contain audio/video from local suppliers only (such as [Microphone](Microphone.md) and
-[Camera](Camera.md)). Local media streams are intended to be
+class. They can contain audio/video from local suppliers only (such as [Microphone](Microphone.md), [Camera](Camera.md)
+and [Screen](Screen.md). Local media streams are intended to be
 [streamed on behalf of the local participant](Me.md#setmediastreamstream) only.
 
 Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary media
@@ -24,6 +24,7 @@ decode both audio and video.
 
 ```swift
 @IBOutlet var myVideo: Video!
+@IBOutlet var mySecondaryStream: Video!
 @IBOutlet var participantVideo: Video!
 
 ...
@@ -34,6 +35,11 @@ let me = conference.getMe()
 let myStream = MindSDK.createMediaStream(microphone, camera)
 me.setMediaStream(myStream)
 self.myVideo.setMediaStream(myStream)
+
+// We assume that screen has been already acquired or will be acquired later
+let mySecondaryStream = MindSDK.createMediaStream(null, screen)
+me.setSecondaryMediaStream(mySecondaryStream)
+self.mySecondaryVideo.setMediaStream(mySecondaryStream)
 
 if let participant = conference.getParticipantById("<PARTICIPANT_ID>") {
     self.participantVideo.setMediaStream(participant.getMediaStream())

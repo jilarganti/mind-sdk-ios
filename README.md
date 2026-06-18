@@ -87,15 +87,24 @@ should be created on behalf of server part of your application using application
 # Getting the SDK
 
 Mind iOS SDK framework is distributed as a [CocoaPod](https://guides.cocoapods.org/making/making-a-cocoapod.html)
-through GitLab. To plug in the latest stable version of the SDK to your application, make sure that
-[Git LFS is installed](https://github.com/git-lfs/git-lfs#installing), then add the following lines to the `target`
-section of your `Podfile`:
+through GitLab. To plug in the latest stable version of the SDK to your Xcode project, make sure that
+[Git LFS is installed](https://github.com/git-lfs/git-lfs#installing), then add the following application `target`
+section to your `Podfile`:
 
-```config
-use_frameworks!
+```ruby
+target '<YOUR_APPLICATION_TARGET>' do
+    use_frameworks!
+    pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
+end
+```
 
-pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
+The framework includes pre-built binaries of
+[WebRTC library M124](https://webrtc.googlesource.com/src/+/refs/branch-heads/6367) and the [script](WebRTC/build.sh)
+which was used for building it. The library was built without Bitcode, so you should either rebuild the library with
+Bitcode on your own, or disable Bitcode in `Build Settings` of your Xcode project manually or automatically with the
+following `post_install` hook at the very bottom of your `Podfile`:
 
+```ruby
 post_install do |installer|
     installer.pods_project.targets.each do |target|
         target.build_configurations.each do |config|
@@ -105,10 +114,21 @@ post_install do |installer|
 end
 ```
 
-The framework includes pre-built binaries of
-[WebRTC library M124](https://webrtc.googlesource.com/src/+/refs/branch-heads/6367) and the [script](WebRTC/build.sh)
-which was used for building it. The library was built without Bitcode, so you should either disable Bitcode in `Build
-Settings` of your project, or rebuild the library with Bitcode on your own.
+If your application is intended to implement screen sharing with the `Screen` class, you must add a [Broadcast Upload
+Extension](https://developer.apple.com/documentation/technologyoverviews/app-extensions) target to your Xcode project,
+and include the following extension `target` section to your `Podfile`:
+
+```ruby
+target '<YOUR_BROADCAST_UPLOAD_EXTENSION_TARGET>' do
+    use_frameworks!
+    pod 'MindSDKExtension', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
+end
+```
+
+You also need to set the `MindSDKExtension.ScreenExtension` class as the principal class for your
+`<YOUR_BROADCAST_UPLOAD_EXTENSION_TARGET>` target: expand the `NSExtension` dictionary of the [Information Property
+List](https://developer.apple.com/documentation/bundleresources/information-property-list), and change the value of the
+`NSExtensionPrincipalClass` key to `MindSDKExtension.ScreenExtension`.
 
 # API Reference
 
@@ -133,6 +153,9 @@ This is an index of all components (classes, protocols and enumerations) of Mind
   * [Participant](Reference/Participant.md)
   * [ParticipantLanguage](Reference/ParticipantLanguage.md)
   * [ParticipantRole](Reference/ParticipantRole.md)
+  * [Screen](Reference/Screen.md)
+  * [ScreenExtension](Reference/ScreenExtension.md)
+  * [ScreenListener](Reference/ScreenListener.md)
   * [Session](Reference/Session.md)
   * [SessionListener](Reference/SessionListener.md)
   * [SessionOptions](Reference/SessionOptions.md)

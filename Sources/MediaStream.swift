@@ -8,13 +8,13 @@ import WebRTC
  *
  * Local media streams are created explicitly with a help of
  * [createMediaStream](x-source-tag://MindSDK.createMediaStream) method of [MindSDK](x-source-tag://MindSDK) class.
- * They can contain audio/video from local suppliers only (such as [Microphone](x-source-tag://Microphone) and
- * [Camera](x-source-tag://Camera)). Local media streams are intended to be
+ * They can contain audio/video from local suppliers only (such as [Microphone](x-source-tag://Microphone),
+ * [Camera](x-source-tag://Camera) and [Screen](x-source-tag://Screen). Local media streams are intended to be
  * [streamed on behalf of the local participant](x-source-tag://Me.setMediaStream) only.
  *
  * Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary
- * media streams of any remote participant
- * can be got with help of [getMediaStream](x-source-tag://Participant.getMediaStream) or
+ * media streams of any remote participant can be got with help of
+ * [getMediaStream](x-source-tag://Participant.getMediaStream) or
  * [getSecondaryMediaStream](x-source-tag://Participant.getSecondaryMediaStream) methods of
  * [Participant](x-source-tag://Participant) class, respectively. The media stream of the conference can be got with
  * [getMediaStream](x-source-tag://Conference.getMediaStream) method of [Conference](x-source-tag://Conference) class.
@@ -28,6 +28,7 @@ import WebRTC
  *
  * ```
  * @IBOutlet var myVideo: Video!
+ * @IBOutlet var mySecondaryStream: Video!
  * @IBOutlet var participantVideo: Video!
  *
  * ...
@@ -38,6 +39,11 @@ import WebRTC
  * let myStream = MindSDK.createMediaStream(microphone, camera)
  * me.setMediaStream(myStream)
  * self.myVideo.setMediaStream(myStream)
+ *
+ * // We assume that screen has been already acquired or will be acquired later
+ * let mySecondaryStream = MindSDK.createMediaStream(null, screen)
+ * me.setSecondaryMediaStream(mySecondaryStream)
+ * self.mySecondaryVideo.setMediaStream(mySecondaryStream)
  *
  * if let participant = conference.getParticipantById("<PARTICIPANT_ID>") {
  *     self.participantVideo.setMediaStream(participant.getMediaStream())

@@ -22,6 +22,15 @@ all(microphone.acquire(), camera.acquire()).catch({ error in
 
 ...
 
+let screen = deviceRegistry.getScreen()
+let mySecondaryStream = MindSDK.createMediaStream(nil, screen)
+me.setSecondaryMediaStream(mySecondaryStream)
+screen.acquire().catch({ error in
+    print("Can't acquire screen: \(error)")
+})
+
+...
+
 me.sendMessageToAll("Hello, everybody!")
 me.sendMessageToApplication("Hello, the server part of the application!")
 if let participant = conference.getParticipantById("<PARTICIPANT_ID>") {

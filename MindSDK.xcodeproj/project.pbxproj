@@ -39,12 +39,15 @@
 		C199B4742B7114BB00EB7FB3 /* DeviceRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C199B4732B7114BB00EB7FB3 /* DeviceRegistry.swift */; };
 		C19D1CEA25275F55007D2BA7 /* MediaStreamAudioBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */; };
 		C19D1CED25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */; };
+		C1A136B82FDF330600373A80 /* ScreenExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A136B72FDF330600373A80 /* ScreenExtension.swift */; };
+		C1A136BA2FDF332700373A80 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A136B92FDF332700373A80 /* Screen.swift */; };
 		C1A65CBA2FD0BD9500489B0B /* ParticipantLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A65CB92FD0BD9500489B0B /* ParticipantLanguage.swift */; };
 		C1B0FA5E2993CB9700EF3209 /* WebRtcTransceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B0FA5D2993CB9700EF3209 /* WebRtcTransceiver.swift */; };
 		C1B5AE3C271EB80300EC491E /* WebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; };
 		C1B5AE3D271EB80300EC491E /* WebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C1CC8011291B9AD800A7A3AC /* SessionStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CC8010291B9AD800A7A3AC /* SessionStatistics.swift */; };
 		C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */; };
+		C1EBB9A02FDF3E3300DF504E /* ScreenListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -107,11 +110,14 @@
 		C199B4732B7114BB00EB7FB3 /* DeviceRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistry.swift; sourceTree = "<group>"; };
 		C19D1CE925275F55007D2BA7 /* MediaStreamAudioBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamAudioBuffer.swift; sourceTree = "<group>"; };
 		C19D1CEC25275F6A007D2BA7 /* MediaStreamVideoBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaStreamVideoBuffer.swift; sourceTree = "<group>"; };
+		C1A136B72FDF330600373A80 /* ScreenExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenExtension.swift; sourceTree = "<group>"; };
+		C1A136B92FDF332700373A80 /* Screen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
 		C1A65CB92FD0BD9500489B0B /* ParticipantLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParticipantLanguage.swift; sourceTree = "<group>"; };
 		C1B0FA5D2993CB9700EF3209 /* WebRtcTransceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcTransceiver.swift; sourceTree = "<group>"; };
 		C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WebRTC.xcframework; path = WebRTC/WebRTC.xcframework; sourceTree = "<group>"; };
 		C1CC8010291B9AD800A7A3AC /* SessionStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStatistics.swift; sourceTree = "<group>"; };
 		C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcConnection.swift; sourceTree = "<group>"; };
+		C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenListener.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -188,6 +194,9 @@
 				C15BE52C22F2080A0035CD11 /* Participant.swift */,
 				C1A65CB92FD0BD9500489B0B /* ParticipantLanguage.swift */,
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
+				C1A136B92FDF332700373A80 /* Screen.swift */,
+				C1A136B72FDF330600373A80 /* ScreenExtension.swift */,
+				C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */,
 				C15BE53222F2080B0035CD11 /* Session.swift */,
 				C1439E6A2913BC7800548B88 /* SessionListener.swift */,
 				C16621A02C0E5615007A03A8 /* SessionOptions.swift */,
@@ -322,6 +331,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C15BE53F22F2080B0035CD11 /* Camera.swift in Sources */,
+				C1A136B82FDF330600373A80 /* ScreenExtension.swift in Sources */,
 				C1CC8011291B9AD800A7A3AC /* SessionStatistics.swift in Sources */,
 				C15BE53C22F2080B0035CD11 /* ConferenceLayout.swift in Sources */,
 				C1A65CBA2FD0BD9500489B0B /* ParticipantLanguage.swift in Sources */,
@@ -338,11 +348,13 @@
 				C16621A12C0E5615007A03A8 /* SessionOptions.swift in Sources */,
 				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,
 				C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */,
+				C1EBB9A02FDF3E3300DF504E /* ScreenListener.swift in Sources */,
 				C15BE54D22F2080B0035CD11 /* ParticipantRole.swift in Sources */,
 				C15BE54F22F2080B0035CD11 /* Conference.swift in Sources */,
 				C15BE54E22F2080B0035CD11 /* MediaStream.swift in Sources */,
 				C176BEAA24AC929400A0AB46 /* Audio.swift in Sources */,
 				C15BE54922F2080B0035CD11 /* Me.swift in Sources */,
+				C1A136BA2FDF332700373A80 /* Screen.swift in Sources */,
 				C107131729D9FC6A00F3A20A /* MindSDKOptions.swift in Sources */,
 				C15BE54422F2080B0035CD11 /* Video.swift in Sources */,
 				C15BE54722F2080B0035CD11 /* Session.swift in Sources */,

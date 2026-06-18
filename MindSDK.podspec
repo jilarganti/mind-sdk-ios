@@ -8,8 +8,9 @@ Pod::Spec.new do |spec|
   spec.author           = ""
   spec.platform         = :ios, "12.0"
   spec.source           = { :git => "https://gitlab.com/mindlabs/api/sdk/ios.git", :tag => spec.version }
-  spec.source_files     = "Sources/**/*.{swift}"
   spec.swift_version    = "5.0"
+  spec.source_files     = "Sources/*.swift"
+  spec.exclude_files    = "Sources/ScreenExtension.swift"
 
   spec.dependency "PromisesSwift", "~> 2.4.0"
 
