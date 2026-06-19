@@ -825,7 +825,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         // didn't equal `1.0` the encoder would fail during the reinitialization due to
         // <https://webrtc.googlesource.com/src/+/master/modules/video_coding/utility/simulcast_utility.cc#42>.
         parameters.degradationPreference = NSNumber(value: RTCDegradationPreference.maintainResolution.rawValue)
-        primaryPublication.getVideoTransceiver().setSendingParameters(parameters)
+        videoTransceiver.setSendingParameters(parameters)
     }
 
     private func fixLocalSdpBeforeSetting(_ localSdp: String) -> String {
