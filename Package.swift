@@ -18,13 +18,20 @@ let package = Package(
             name: "MindSDK",
             dependencies: [.product(name: "Promises", package: "promises"), "WebRTC"],
             path: "Sources",
-            exclude: ["ScreenExtension.swift"]
+            exclude: ["ScreenExtension.swift", "ScreenExtensionLifecycle.h", "ScreenExtensionLifecycle.m"]
         ),
         .target(
             name: "MindSDKExtension",
-            dependencies: [],
+            dependencies: ["ScreenExtensionLifecycle"],
             path: "Sources",
             sources: ["ScreenExtension.swift"]
+        ),
+        .target(
+            name: "ScreenExtensionLifecycle",
+            dependencies: [],
+            path: "Sources",
+            sources: ["ScreenExtensionLifecycle.h", "ScreenExtensionLifecycle.m"],
+            publicHeadersPath: "."
         ),
         .binaryTarget(
             name: "WebRTC",

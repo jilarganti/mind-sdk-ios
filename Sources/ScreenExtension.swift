@@ -2,6 +2,10 @@ import Foundation
 import Network
 import ReplayKit
 
+#if SWIFT_PACKAGE
+import ScreenExtensionLifecycle
+#endif
+
 /**
  * ***
  * The `ScreenExtension` class helps the [Screen](x-source-tag://Screen) class capture the content of the screen of
@@ -77,12 +81,12 @@ public class ScreenExtension: RPBroadcastSampleHandler {
                         if let data = serializeFrame(sampleBuffer) {
                             connection?.send(content: withUnsafeBytes(of: data.count) { Data($0) }, completion: .contentProcessed { error in
                                 if (error != nil) {
-                                    self.finishBroadcastWithError(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Explicit termination"]))
+                                    ScreenExtensionLifecycle.finishBroadcastGracefully(self)
                                 }
                             })
                             connection?.send(content: data, completion: .contentProcessed { error in
                                 if (error != nil) {
-                                    self.finishBroadcastWithError(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Explicit termination"]))
+                                    ScreenExtensionLifecycle.finishBroadcastGracefully(self)
                                 }
                             })
                         }
@@ -96,7 +100,7 @@ public class ScreenExtension: RPBroadcastSampleHandler {
         connection?.receive(minimumIncompleteLength: MemoryLayout<Int>.size * 2, maximumLength: MemoryLayout<Int>.size * 2) { [weak self] data, _, isComplete, error in
             guard let self = self else { return }
             if error != nil || isComplete {
-                self.finishBroadcastWithError(NSError(domain: "MindSDK", code: 0, userInfo: [NSLocalizedDescriptionKey : "Explicit termination"]))
+                ScreenExtensionLifecycle.finishBroadcastGracefully(self)
                 return
             }
             self.receiveFrameRequest()

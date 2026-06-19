@@ -46,6 +46,8 @@
 		C1B5AE3C271EB80300EC491E /* WebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; };
 		C1B5AE3D271EB80300EC491E /* WebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C1CC8011291B9AD800A7A3AC /* SessionStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CC8010291B9AD800A7A3AC /* SessionStatistics.swift */; };
+		C1D818452FE59E30005C94DC /* ScreenExtensionLifecycle.h in Headers */ = {isa = PBXBuildFile; fileRef = C1D818442FE59E30005C94DC /* ScreenExtensionLifecycle.h */; };
+		C1D818472FE59E3E005C94DC /* ScreenExtensionLifecycle.m in Sources */ = {isa = PBXBuildFile; fileRef = C1D818462FE59E3E005C94DC /* ScreenExtensionLifecycle.m */; };
 		C1E067C42695A1AB00F03956 /* WebRtcConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */; };
 		C1EBB9A02FDF3E3300DF504E /* ScreenListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */; };
 /* End PBXBuildFile section */
@@ -116,6 +118,8 @@
 		C1B0FA5D2993CB9700EF3209 /* WebRtcTransceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcTransceiver.swift; sourceTree = "<group>"; };
 		C1B5AE3B271EB80300EC491E /* WebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WebRTC.xcframework; path = WebRTC/WebRTC.xcframework; sourceTree = "<group>"; };
 		C1CC8010291B9AD800A7A3AC /* SessionStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStatistics.swift; sourceTree = "<group>"; };
+		C1D818442FE59E30005C94DC /* ScreenExtensionLifecycle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScreenExtensionLifecycle.h; sourceTree = "<group>"; };
+		C1D818462FE59E3E005C94DC /* ScreenExtensionLifecycle.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScreenExtensionLifecycle.m; sourceTree = "<group>"; };
 		C1E067C32695A1AB00F03956 /* WebRtcConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRtcConnection.swift; sourceTree = "<group>"; };
 		C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenListener.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -196,6 +200,8 @@
 				C15BE53822F2080B0035CD11 /* ParticipantRole.swift */,
 				C1A136B92FDF332700373A80 /* Screen.swift */,
 				C1A136B72FDF330600373A80 /* ScreenExtension.swift */,
+				C1D818442FE59E30005C94DC /* ScreenExtensionLifecycle.h */,
+				C1D818462FE59E3E005C94DC /* ScreenExtensionLifecycle.m */,
 				C1EBB99F2FDF3E3300DF504E /* ScreenListener.swift */,
 				C15BE53222F2080B0035CD11 /* Session.swift */,
 				C1439E6A2913BC7800548B88 /* SessionListener.swift */,
@@ -228,6 +234,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1D818452FE59E30005C94DC /* ScreenExtensionLifecycle.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -283,7 +290,7 @@
 				TargetAttributes = {
 					C17700FA22E86AAA0042291A = {
 						CreatedOnToolsVersion = 10.3;
-						LastSwiftMigration = 1030;
+						LastSwiftMigration = 2630;
 					};
 					C177010322E86AAA0042291A = {
 						CreatedOnToolsVersion = 10.3;
@@ -345,6 +352,7 @@
 				C1439E6B2913BC7800548B88 /* SessionListener.swift in Sources */,
 				C1906C9D249CAD7A00080D51 /* MediaStreamAudioSupplier.swift in Sources */,
 				C1B0FA5E2993CB9700EF3209 /* WebRtcTransceiver.swift in Sources */,
+				C1D818472FE59E3E005C94DC /* ScreenExtensionLifecycle.m in Sources */,
 				C16621A12C0E5615007A03A8 /* SessionOptions.swift in Sources */,
 				C15BE55022F2080B0035CD11 /* Microphone.swift in Sources */,
 				C1906C9F249CAD9400080D51 /* MediaStreamVideoSupplier.swift in Sources */,
