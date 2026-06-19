@@ -14,6 +14,8 @@ MindSDK.join(conferenceURI, participantToken, options).then({ session in
 })
 ```
 
+Thread-Safety: all methods of SessionStatistics class can be called on any thread.
+
 ## getTimestamp()
 
 Returns the creation timestamp of the statistics. The creation timestamp of the statistics is the number of

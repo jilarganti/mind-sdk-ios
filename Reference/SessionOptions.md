@@ -15,7 +15,7 @@ MindSDK.join(conferenceURI, participantToken, options).then({ session in
 })
 ```
 
-Thread-Safety: all methods of MindSDK class can be called on the main thread only.
+Thread-Safety: all methods of SessionOptions class can be called on any thread.
 
 ## setUseVp9ForSendingVideo(useVp9ForSendingVideo)
 

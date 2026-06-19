@@ -19,6 +19,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
+Thread-Safety: all methods of MindSDKOptions class can be called on any thread.
+
 ## setUseVp9ForSendingVideo(useVp9ForSendingVideo)
 
 Sets whether VP9 codec should be used for sending video or not. If `true` then any outgoing video will be encoded with

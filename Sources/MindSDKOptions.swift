@@ -5,6 +5,22 @@
  * can change any default value before passing the instance to the static
  * [initialize](x-source-tag://MindSDK.initialize) method of [MindSDK](x-source-tag://MindSDK) class:
  *
+ * ```
+ * @UIApplicationMain
+ * class AppDelegate: UIResponder, UIApplicationDelegate {
+ *
+ *     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+ *         let options = MindSDKOptions()
+ *         options.setUseVp9ForSendingVideo(true)
+ *         MindSDK.initialize(options)
+ *         return true
+ *     }
+ *
+ * }
+ * ```
+ *
+ * Thread-Safety: all methods of MindSDKOptions class can be called on any thread.
+ *
  * - Tag: MindSDKOptions
  */
 public class MindSDKOptions {
