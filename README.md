@@ -94,7 +94,7 @@ section to your `Podfile`:
 ```ruby
 target '<YOUR_APPLICATION_TARGET>' do
     use_frameworks!
-    pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
+    pod 'MindSDK', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.16.0'
 end
 ```
 
@@ -121,7 +121,7 @@ and include the following extension `target` section to your `Podfile`:
 ```ruby
 target '<YOUR_BROADCAST_UPLOAD_EXTENSION_TARGET>' do
     use_frameworks!
-    pod 'MindSDKExtension', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.15.0'
+    pod 'MindSDKExtension', :git => 'https://gitlab.com/mindlabs/api/sdk/ios.git', :tag => '5.16.0'
 end
 ```
 
