@@ -17,7 +17,7 @@ list (in the `Info.plist` file) of any application target which uses the `Screen
 ```swift
 let deviceRegistry = MindSDK.getDeviceRegistry()
 let screen = deviceRegistry.getScreen()
-screen.setMaxArea(1080 * 2400)
+screen.setMaxResolution(1080, 2400)
 screen.setMaxFps(5)
 screen.setMaxBitrate(5000000)
 let mySecondaryStream = MindSDK.createMediaStream(nil, screen)
