@@ -1,7 +1,7 @@
 /**
  * ***
  * ScreenListener [can be used](x-source-tag://Screen.setListener) for getting notifications of all events related to
- * the [Screen](x-source-tag://Session). For example, if the screen has been acquired and the user opened the "Control
+ * the [Screen](x-source-tag://Screen). For example, if the screen has been acquired and the user opened the "Control
  * Center" and taped the flashing "Screen Broadcasting/Record" button, then
  * [onScreenReleasedForcibly](x-source-tag://ScreenListener.onScreenReleasedForcibly) method of the listener would be
  * called.
