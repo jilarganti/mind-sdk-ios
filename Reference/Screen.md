@@ -1,18 +1,18 @@
 # `class` Screen
 
-The `Screen` class represents the screen of an iOS device. It can be used for producing a video with the content of the
-entire screen. The `Screen` class implements the [MediaStreamVideoSupplier](MediaStreamVideoSupplier.md) protocol, so
-it can be used as a source of video for a local [MediaStream](MediaStream.md). Each iOS device has a single screen,
-that's why there is only one instance of the `Screen` class which can be got with the
-[getScreen](DeviceRegistry.md#static-getscreen) method of the [DeviceRegistry](DeviceRegistry.md) class.
+The `Screen` class represents the screen of an iOS device. It allows capturing the content of the entire screen. The
+`Screen` class implements the [MediaStreamVideoSupplier](MediaStreamVideoSupplier.md) protocol, so it can be used as a
+source of video for a local [MediaStream](MediaStream.md). Each iOS device has a single screen, that's why there is
+only one instance of the `Screen` class which can be got with the [getScreen](DeviceRegistry.md#getscreen) method of
+the [DeviceRegistry](DeviceRegistry.md) class.
 
 The `Screen` class can't access the device screen directly because iOS applications operate within a sandbox that
 restricts access to content outside their own rendering context. That's why any application that wants to capture the
-screen with the `Screen` class must also set up the [screen extension](x-source-tag://ScreenExtension) that will
-capture raw video frames and push them across a shared
-[App Group](https://developer.apple.com/documentation/Xcode/configuring-app-groups) to the only instance of the `Screen`
-class. The identifier of that App Group must be specified with the `MindSDKAppGroup` key in the information property
-list (in the `Info.plist` file) of any application target which uses the `Screen` class.
+content of the screen with the `Screen` class, must also set up the [screen extension](x-source-tag://ScreenExtension)
+that will capture raw video frames and push them across a shared
+[App Group](https://developer.apple.com/documentation/Xcode/configuring-app-groups) to the only instance of the
+`Screen` class. The identifier of that App Group must be specified with the `MindSDKAppGroup` key in the information
+property list (in the `Info.plist` file) of any application target which uses the `Screen` class.
 
 ```swift
 let deviceRegistry = MindSDK.getDeviceRegistry()
@@ -50,7 +50,7 @@ exceed. The maximum frame rate can be changed at any moment regardless whether t
 
 &nbsp;&nbsp;&nbsp;&nbsp;maxFps – The maximum frame rate of the screen.
 
-## setMaxBitrate(bitrate)
+## setMaxBitrate(maxBitrate)
 
 Sets the maximum bitrate of the screen. The maximum bitrate of the screen is a number of bits which each second of
 video from the screen should not exceed while being transmitting over the network. The maximum bitrate can be changed

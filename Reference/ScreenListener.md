@@ -1,4 +1,4 @@
-# `interface` ScreenListener
+# `protocol` ScreenListener
 
 ScreenListener [can be used](Screen.md#setlistenerlistener) for getting notifications of all events related to the
 [Screen](Screen.md). For example, if the screen has been acquired and the user opened the "Control Center" and taped

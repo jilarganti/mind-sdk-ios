@@ -9,7 +9,7 @@ import WebRTC
  * Local media streams are created explicitly with a help of
  * [createMediaStream](x-source-tag://MindSDK.createMediaStream) method of [MindSDK](x-source-tag://MindSDK) class.
  * They can contain audio/video from local suppliers only (such as [Microphone](x-source-tag://Microphone),
- * [Camera](x-source-tag://Camera) and [Screen](x-source-tag://Screen). Local media streams are intended to be
+ * [Camera](x-source-tag://Camera) and [Screen](x-source-tag://Screen)). Local media streams are intended to be
  * [streamed on behalf of the local participant](x-source-tag://Me.setMediaStream) only.
  *
  * Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary

@@ -5,18 +5,17 @@ import WebRTC
 
 /**
  * ***
- * The `Screen` class represents the screen of an iOS device. It can be used for producing a video with the content of
- * the entire screen. The `Screen` class implements the
- * [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) protocol, so it can be used as a source of
- * video for a local [MediaStream](x-source-tag://MediaStream). Each iOS device has a single screen, that's why there
- * is only one instance of the `Screen` class which can be got with the
+ * The `Screen` class represents the screen of an iOS device.  It allows capturing the content of the entire screen.
+ * The `Screen` class implements the [MediaStreamVideoSupplier](x-source-tag://MediaStreamVideoSupplier) protocol, so
+ * it can be used as a source of video for a local [MediaStream](x-source-tag://MediaStream). Each iOS device has a
+ * single screen, that's why there is only one instance of the `Screen` class which can be got with the
  * [getScreen](x-source-tag://DeviceRegistry.getScreen) method of the [DeviceRegistry](x-source-tag://DeviceRegistry)
  * class.
  *
  * The `Screen` class can't access the device screen directly because iOS applications operate within a sandbox that
  * restricts access to content outside their own rendering context. That's why any application that wants to capture
- * the screen with the `Screen` class must also set up the [screen extension](x-source-tag://ScreenExtension) that will
- * capture raw video frames and push them across a shared
+ * the content of the screen with the `Screen` class, must also set up the
+ * [screen extension](x-source-tag://ScreenExtension) that will capture raw video frames and push them across a shared
  * [App Group](https://developer.apple.com/documentation/Xcode/configuring-app-groups) to the only instance of the
  * `Screen` class. The identifier of that App Group must be specified with the `MindSDKAppGroup` key in the information
  * property list (in the `Info.plist` file) of any application target which uses the `Screen` class.

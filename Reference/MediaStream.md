@@ -7,7 +7,7 @@ still there is only one class to represent both of them.
 Local media streams are created explicitly with a help of
 [createMediaStream](MindSDK.md#static-createmediastreamaudiosupplier-videosupplier) method of [MindSDK](MindSDK.md)
 class. They can contain audio/video from local suppliers only (such as [Microphone](Microphone.md), [Camera](Camera.md)
-and [Screen](Screen.md). Local media streams are intended to be
+and [Screen](Screen.md)). Local media streams are intended to be
 [streamed on behalf of the local participant](Me.md#setmediastreamstream) only.
 
 Remote media streams contain audio/video of remote participants or the conference. The primary and the secondary media
