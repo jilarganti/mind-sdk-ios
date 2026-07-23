@@ -15,8 +15,8 @@
 	<key>CFBundlePackageType</key>
 	<string>FMWK</string>
 	<key>CFBundleShortVersionString</key>
-	<string>5.17.0</string>
+	<string>5.18.0-SNAPSHOT</string>
 	<key>CFBundleVersion</key>
-	<string>5.17.0</string>
+	<string>5.18.0-SNAPSHOT</string>
 </dict>
 </plist>
