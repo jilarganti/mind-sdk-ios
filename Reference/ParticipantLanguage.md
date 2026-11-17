@@ -15,9 +15,37 @@ if me.getRole() == ParticipantRole.MODERATOR {
 }
 ```
 
+## AF
+
+Afrikaans language.
+
+## AM
+
+Amharic language.
+
 ## AR
 
 Arabic language.
+
+## AZ
+
+Azerbaijani language.
+
+## BE
+
+Belarusian language.
+
+## BG
+
+Bulgarian language.
+
+## BN
+
+Bengali language.
+
+## CA
+
+Catalan language.
 
 ## CS
 
@@ -31,6 +59,10 @@ Danish language.
 
 German language.
 
+## EL
+
+Greek language.
+
 ## EN
 
 English language.
@@ -38,6 +70,14 @@ English language.
 ## ES
 
 Spanish language.
+
+## ET
+
+Estonian language.
+
+## FA
+
+Persian language.
 
 ## FI
 
@@ -47,13 +87,41 @@ Finnish language.
 
 French language.
 
+## GL
+
+Galician language.
+
+## GU
+
+Gujarati language.
+
+## HA
+
+Hausa language.
+
+## HE
+
+Hebrew language.
+
 ## HI
 
 Hindi language.
 
+## HR
+
+Croatian language.
+
 ## HU
 
 Hungarian language.
+
+## HY
+
+Armenian language.
+
+## ID
+
+Indonesian language.
 
 ## IS
 
@@ -67,9 +135,65 @@ Italian language.
 
 Japanese language.
 
+## JV
+
+Javanese language.
+
+## KA
+
+Georgian language.
+
+## KK
+
+Kazakh language.
+
+## KM
+
+Khmer language.
+
+## KN
+
+Kannada language.
+
 ## KO
 
 Korean language.
+
+## LT
+
+Lithuanian language.
+
+## LV
+
+Latvian language.
+
+## MK
+
+Macedonian language.
+
+## ML
+
+Malayalam language.
+
+## MN
+
+Mongolian language.
+
+## MR
+
+Marathi language.
+
+## MS
+
+Malay language.
+
+## MY
+
+Burmese language.
+
+## NE
+
+Nepali language.
 
 ## NL
 
@@ -78,6 +202,10 @@ Dutch language.
 ## NO
 
 Norwegian language.
+
+## PA
+
+Punjabi language.
 
 ## PL
 
@@ -95,9 +223,37 @@ Romanian language.
 
 Russian language.
 
+## SD
+
+Sindhi language.
+
+## SK
+
+Slovak language.
+
+## SL
+
+Slovenian language.
+
+## SR
+
+Serbian language.
+
 ## SV
 
 Swedish language.
+
+## SW
+
+Swahili language.
+
+## TE
+
+Telugu language.
+
+## TH
+
+Thai language.
 
 ## TR
 
@@ -106,6 +262,14 @@ Turkish language.
 ## UK
 
 Ukrainian language.
+
+## UZ
+
+Uzbek language.
+
+## VI
+
+Vietnamese language.
 
 ## ZH
 
