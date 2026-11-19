@@ -543,7 +543,7 @@ public class Session {
             } else {
                 fireOnMeReceivedMessageFromParticipant(conference.getMe(), dto["text"] as! String, conference.getParticipantById(sentBy)!)
             }
-        } else if (location.starts(with: "/transcription/word")) {
+        } else if (location.starts(with: "/transcription/words")) {
             let participant = conference.getParticipantById(dto["participantId"] as! String)
             if participant != nil {
                 let language = dto["language"] != nil ? ParticipantLanguage.fromString(dto["language"] as! String) : nil
