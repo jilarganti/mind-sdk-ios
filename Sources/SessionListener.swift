@@ -165,6 +165,21 @@ public protocol SessionListener {
     func onParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!)
 
     /**
+     * This method is called when another utterance of a remote participant is transcribed.
+     *
+     * - Parameter participant: The remote participant whose utterance was transcribed.
+     * - Parameter id: The ID of the transcribed utterance.
+     * - Parameter utterance: The transcribed utterance.
+     * - Parameter timestamp: The starting timestamp of the utterance in milliseconds since epoch (i.e., since 00:00:00
+     *                        UTC on 1 January 1970).
+     * - Parameter duration: The duration of the utterance in milliseconds.
+     * - Parameter language: The language of the utterance or `nil` value if the language is unknown.
+     *
+     * - Tag: SessionListener.onParticipantUtteranceTranscribed
+     */
+    func onParticipantUtteranceTranscribed(_ participant: Participant, _ id: String, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!)
+
+    /**
      * This method is called when another utterance of a remote participant is translated to the preferred language of
      * the local participant.
      *
@@ -323,6 +338,10 @@ public extension SessionListener {
 
     func onParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!) {
         print("Participant \(participant.getId()) word transcribed: \(word), timestamp: \(timestamp), duration: \(duration), language: \(language, default: "nil")")
+    }
+
+    func onParticipantUtteranceTranscribed(_ participant: Participant, _ id: String, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!) {
+        print("Participant \(participant.getId()) utterance \(id) transcribed: \(utterance), timestamp: \(timestamp), duration: \(duration), language: \(language, default: "nil")")
     }
 
     func onParticipantUtteranceTranslated(_ participant: Participant, _ utterance: String, _ timestamp: Int64, _ duration: Int64, _ id: String) {
