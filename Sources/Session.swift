@@ -404,9 +404,9 @@ public class Session {
         }
     }
 
-    func fireOnParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!) {
+    func fireOnParticipantWordTranscribed(_ participant: Participant, _ word: String, _ timestamp: Int64, _ duration: Int64, _ language: ParticipantLanguage!, _ utteranceId: String) {
         if (listener != nil) {
-            listener.onParticipantWordTranscribed(participant, word, timestamp, duration, language)
+            listener.onParticipantWordTranscribed(participant, word, timestamp, duration, language, utteranceId)
         }
     }
 
@@ -547,7 +547,7 @@ public class Session {
             let participant = conference.getParticipantById(dto["participantId"] as! String)
             if participant != nil {
                 let language = dto["language"] != nil ? ParticipantLanguage.fromString(dto["language"] as! String) : nil
-                fireOnParticipantWordTranscribed(participant!, dto["text"] as! String, dto["timestamp"] as! Int64, dto["duration"] as! Int64, language)
+                fireOnParticipantWordTranscribed(participant!, dto["text"] as! String, dto["timestamp"] as! Int64, dto["duration"] as! Int64, language, dto["utteranceId"] as! String)
             }
         } else if (location.starts(with: "/transcription/utterances")) {
             let participant = conference.getParticipantById(dto["participantId"] as! String)
