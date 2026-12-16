@@ -36,13 +36,18 @@ then Mind iOS SDK will try to gather and use a reflexive Ice candidates for esta
 
 &nbsp;&nbsp;&nbsp;&nbsp;stunServerURL – The URL for connecting to the STUN server.
 
-## setTurnServer(turnServerURL, turnServerUsername, turnServerPassword)
+## setTurnServer(turnServerURL, turnServerUsername, turnServerPassword, forceTurn)
 
 Sets a TURN server which should be used for establishing a participation session. If it is set and if it is not `nil`,
-then Mind iOS SDK will try to gather and use a relay Ice candidates for establishing the participant session.
+then Mind iOS SDK will try to gather and use a relay Ice candidates for establishing the participant session. If
+`forceTurn` is `true`, then Mind iOS SDK will use relay Ice candidates only, i.e. the participation session will always
+be established through the TURN server, and if the TURN server is not reachable, the participation session won't be
+established at all. The `forceTurn` argument is optional (its default value is `false`) and it is ignored if the TURN
+server is `nil`.
 
 **Parameters:**
 
 &nbsp;&nbsp;&nbsp;&nbsp;turnServerURL – The URL for connecting to the TURN server.  
 &nbsp;&nbsp;&nbsp;&nbsp;turnServerUsername – The username for connecting to the TURN server.  
-&nbsp;&nbsp;&nbsp;&nbsp;turnServerPassword – The password for connecting to the TURN server.
+&nbsp;&nbsp;&nbsp;&nbsp;turnServerPassword – The password for connecting to the TURN server.  
+&nbsp;&nbsp;&nbsp;&nbsp;forceTurn – Whether relay Ice candidates only should be used or not.

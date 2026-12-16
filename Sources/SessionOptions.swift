@@ -27,6 +27,7 @@ public class SessionOptions {
     private var turnServerURL : String!
     private var turnServerUsername : String!
     private var turnServerPassword : String!
+    private var forceTurn : Bool
 
     public init() {
         self.useVp9ForSendingVideo = false
@@ -34,6 +35,7 @@ public class SessionOptions {
         self.turnServerURL = nil;
         self.turnServerUsername = nil;
         self.turnServerPassword = nil;
+        self.forceTurn = false;
     }
 
     init(_ options: SessionOptions) {
@@ -42,6 +44,7 @@ public class SessionOptions {
         self.turnServerURL = options.getTurnServerURL()
         self.turnServerUsername = options.getTurnServerUsername()
         self.turnServerPassword = options.getTurnServerPassword()
+        self.forceTurn = options.isForceTurn()
     }
 
     /**
@@ -74,18 +77,23 @@ public class SessionOptions {
     /**
      * Sets a TURN server which should be used for establishing a participation session. If it is set and if it is not
      * `nil`, then Mind iOS SDK will try to gather and use a relay Ice candidates for establishing the participant
-     * session.
+     * session. If `forceTurn` is `true`, then Mind iOS SDK will use relay Ice candidates only, i.e. the participation
+     * session will always be established through the TURN server, and if the TURN server is not reachable, the
+     * participation session won't be established at all. The `forceTurn` argument is optional (its default value is
+     * `false`) and it is ignored if the TURN server is `nil`.
      *
      * - Parameter turnServerURL: The URL for connecting to the TURN server.
      * - Parameter turnServerUsername: The username for connecting to the TURN server.
      * - Parameter turnServerPassword: The password for connecting to the TURN server.
+     * - Parameter forceTurn: Whether relay Ice candidates only should be used or not.
      *
      * - Tag: SessionOptions.setTurnServer
      */
-    public func setTurnServer(_ turnServerURL: String!, _ turnServerUsername: String!, _ turnServerPassword: String!) {
+    public func setTurnServer(_ turnServerURL: String!, _ turnServerUsername: String!, _ turnServerPassword: String!, _ forceTurn: Bool = false) {
         self.turnServerURL = turnServerURL
         self.turnServerUsername = turnServerUsername
         self.turnServerPassword = turnServerPassword
+        self.forceTurn = forceTurn
     }
 
     func isUseVp9ForSendingVideo() -> Bool! {
@@ -106,6 +114,10 @@ public class SessionOptions {
 
     func getTurnServerPassword() -> String! {
         return turnServerPassword
+    }
+
+    func isForceTurn() -> Bool {
+        return forceTurn
     }
 
 }

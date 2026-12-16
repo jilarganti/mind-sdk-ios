@@ -66,6 +66,7 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
         }
         if (pc == nil) {
             var iceServers: [RTCIceServer] = []
+            var iceTransportPolicy = RTCIceTransportPolicy.all
             var desiredIceCandidateTypes = Set<String>()
             if (session.getOptions().getStunServerURL() != nil) {
                 desiredIceCandidateTypes.insert("srflx")
@@ -74,8 +75,13 @@ class WebRtcConnection: MediaStreamAudioConsumer, MediaStreamVideoConsumer, Medi
             if (session.getOptions().getTurnServerURL() != nil) {
                 desiredIceCandidateTypes.insert("relay")
                 iceServers.append(RTCIceServer(urlStrings: [session.getOptions().getTurnServerURL()], username: session.getOptions().getTurnServerUsername(), credential: session.getOptions().getTurnServerPassword()))
+                if (session.getOptions().isForceTurn()) {
+                    // WebRTC gathers no reflexive Ice candidates if only relay ones are permitted
+                    desiredIceCandidateTypes.remove("srflx")
+                    iceTransportPolicy = RTCIceTransportPolicy.relay
+                }
             }
-            pc = MindSDK.createPeerConnection(iceServers)
+            pc = MindSDK.createPeerConnection(iceServers, iceTransportPolicy)
             let PC = pc
             iceCandidatesGatheringCompletePromise = Promise.pending();
             pc.onConnectionStateChange = { connectionState in
